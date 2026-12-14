@@ -159,7 +159,7 @@ def cmd_build_index(_args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="cli.py", description="Sözleşme Risk Tarayıcı (hukuki tavsiye değildir)")
+    parser = argparse.ArgumentParser(prog="cli.py", description=f"Sözleşme Risk Tarayıcı — {config.DISCLAIMER}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("scan", help="Tek bir sözleşmeyi tara")
