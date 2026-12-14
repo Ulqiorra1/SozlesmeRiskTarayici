@@ -23,8 +23,7 @@ LABELS_PATH = DATA_DIR / "labels" / "gold_labels.csv"
 FEEDBACK_DIR = DATA_DIR / "feedback"
 FEEDBACK_PATH = FEEDBACK_DIR / "feedback.jsonl"
 RESULTS_DIR = DATA_DIR / "results"
-RAG_INDEX_PATH = RESULTS_DIR / "rag_index.pkl"
-LLM_CACHE_PATH = RESULTS_DIR / "llm_cache.json"
+LLM_CACHE_PATH = RESULTS_DIR / "llm_cache.sqlite3"
 
 # --------------------------------------------------------------------------
 # Günlükleme
@@ -96,10 +95,6 @@ CATEGORY_LABELS: dict[str, str] = {
     "sorumluluk_reddi": "Sorumluluk Reddi / Sınırlama",
     "gizlilik_rekabet_yasagi": "Gizlilik / Rekabet Yasağı",
 }
-# gold_labels.csv sütun sırası
-CATEGORIES_ORDER_FOR_LABELS = [
-    "tek_tarafli_fesih", "cezai_sart", "otomatik_yenileme", "sorumluluk_reddi", "gizlilik_rekabet_yasagi",
-]
 
 # --------------------------------------------------------------------------
 # Taraf perspektifi ("Ben hangi tarafım?")
@@ -166,7 +161,16 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 LLM_TIMEOUT_SECONDS = 60
 LLM_AVAILABILITY_TIMEOUT = 3
+# Harici (OpenAI-uyumlu) API kullanılırken gösterilen TEK uyarı metni (arayüz onay kutusu ve CLI)
+EXTERNAL_API_WARNING = (
+    "Seçili yapay zekâ sağlayıcısı harici bir API: sözleşme maddeleri bu bilgisayardan çıkıp "
+    "üçüncü taraf bir sunucuya gönderilecek."
+)
 LLM_TEMPERATURE = 0.1
+# Bir taramadaki tüm LLM çağrılarının toplam süre sınırı (sn); aşılırsa kalan maddeler hazır metinle açıklanır
+LLM_TOTAL_BUDGET_SECONDS = 180
+# Bu kadar ardışık LLM hatasından sonra devre kesici açılır (kalan maddeler hazır metinle açıklanır)
+LLM_MAX_CONSECUTIVE_FAILURES = 3
 LLM_SEED = 42
 
 # Çalışma modları
@@ -192,6 +196,10 @@ OCR_TESSERACT_CONFIG = "--oem 3 --psm 6"
 OCR_DPI = 300
 OCR_MIN_PAGE_CHARS = 30          # bir PDF sayfasında bundan az metin varsa sayfa "taranmış" sayılır
 OCR_LOW_CONFIDENCE = 60.0        # ortalama güven bunun altındaysa arayüzde uyarı gösterilir
+OCR_MAX_PAGES = 30               # bir belgede OCR uygulanacak en fazla sayfa/fotoğraf sayısı
+# Bir görüntünün en fazla piksel sayısı (A4 @ 600 DPI ≈ 35 milyon). Bunu aşan görüntüler (sıkıştırma
+# bombası olabilir) açılmadan reddedilir; PIL'in uyarı verdiği aralık da hata sayılır.
+OCR_MAX_IMAGE_PIXELS = 50_000_000
 
 # Tek ve kısa hukuki uyarı (arayüzde, raporda ve CLI'da yalnızca bu sabit kullanılır)
 DISCLAIMER = "Hukuki tavsiye içermez."

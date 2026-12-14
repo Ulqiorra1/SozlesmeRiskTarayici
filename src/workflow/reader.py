@@ -134,6 +134,8 @@ def _read_pdf(data: bytes) -> ReadResult:
     scanned = [i for i, p in enumerate(pages) if len(p.strip()) < config.OCR_MIN_PAGE_CHARS]
     all_scanned = len(scanned) == len(pages)
     result = ReadResult(text="", page_spans=[])
+    if scanned and ocr.is_ocr_available():
+        _check_ocr_page_limit(len(scanned))
     if scanned:
         if not ocr.is_ocr_available():
             if all_scanned:
@@ -147,6 +149,8 @@ def _read_pdf(data: bytes) -> ReadResult:
         else:
             try:
                 ocr_results = ocr.ocr_pdf_detail(data, scanned)
+            except ocr.OcrUnavailableError as exc:
+                raise DocumentReadError(str(exc)) from exc
             except Exception as exc:  # noqa: BLE001
                 raise DocumentReadError(f"OCR sırasında hata oluştu: {exc}") from exc
             used: list[ocr.OcrPageResult] = []
@@ -212,14 +216,14 @@ def _read_docx(data: bytes) -> tuple[str, list[tuple[int, int]]]:
 
 def _read_txt(data: bytes) -> tuple[str, list[tuple[int, int]]]:
     """Düz metni UTF-8, olmazsa cp1254 ile çözer."""
-    for encoding in ("utf-8-sig", "cp1254", "latin-1"):
+    for encoding in ("utf-8-sig", "cp1254"):
         try:
             text = data.decode(encoding)
             break
         except UnicodeDecodeError:
             continue
-    else:  # pragma: no cover - latin-1 her zaman çözer
-        raise DocumentReadError("Metin dosyasının karakter kodlaması çözülemedi.")
+    else:
+        text = data.decode("latin-1")  # latin-1 her baytı çözer; son çare
     if not text.strip():
         raise DocumentReadError("Metin dosyası boş.")
     return text, [(0, len(text))]
@@ -233,23 +237,56 @@ def _natural_key(name: str) -> list:
     return [int(t) if t.isdigit() else t.lower() for t in _NATURAL_SPLIT.split(name)]
 
 
-def _read_images(items: list[tuple[str, bytes]]) -> ReadResult:
-    """Bir veya daha fazla fotoğrafı dosya adı sırasıyla OCR ile okur; her fotoğraf bir sayfadır."""
+def _check_ocr_page_limit(n_pages: int) -> None:
+    """OCR uygulanacak sayfa sayısı sınırı aşıyorsa açık bir hata verir (OCR başlamadan)."""
+    if n_pages > config.OCR_MAX_PAGES:
+        raise DocumentReadError(
+            f"Bu belgede OCR gerektiren {n_pages} sayfa var; en fazla {config.OCR_MAX_PAGES} sayfa OCR ile "
+            "okunabilir. Belgeyi bölerek veya metin katmanı olan (dijital) bir sürümünü yükleyerek deneyin."
+        )
+
+
+def open_image_safely(data: bytes, name: str = "görüntü"):
+    """Görüntüyü piksel sınırıyla açar; sıkıştırma bombası ve bozuk dosyalar DocumentReadError olur.
+
+    PIL `MAX_IMAGE_PIXELS` sınırının 1–2 katı arasında yalnızca uyarı verir; burada o uyarı da hata sayılır.
+    """
+    import warnings
+
     from PIL import Image, UnidentifiedImageError
 
+    too_big = (
+        f"Görüntü çok büyük ({name}): en fazla {config.OCR_MAX_IMAGE_PIXELS:,} piksel kabul edilir. "
+        "Fotoğrafı küçültüp tekrar deneyin."
+    ).replace(",", ".")
+    previous = Image.MAX_IMAGE_PIXELS
+    Image.MAX_IMAGE_PIXELS = config.OCR_MAX_IMAGE_PIXELS
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            image = Image.open(io.BytesIO(data))
+            image.load()
+        return image
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise DocumentReadError(too_big) from exc
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        raise DocumentReadError(f"Görüntü açılamadı ({name}): {exc}") from exc
+    finally:
+        Image.MAX_IMAGE_PIXELS = previous
+
+
+def _read_images(items: list[tuple[str, bytes]]) -> ReadResult:
+    """Bir veya daha fazla fotoğrafı dosya adı sırasıyla OCR ile okur; her fotoğraf bir sayfadır."""
     from src.workflow import ocr
 
     if not ocr.is_ocr_available():
         raise DocumentReadError(ocr.OCR_MISSING_MESSAGE)
+    _check_ocr_page_limit(len(items))
     items = sorted(items, key=lambda it: _natural_key(Path(it[0]).name))
     pages: list[str] = []
     results: list[ocr.OcrPageResult] = []
     for name, data in items:
-        try:
-            image = Image.open(io.BytesIO(data))
-            image.load()
-        except (UnidentifiedImageError, OSError) as exc:
-            raise DocumentReadError(f"Görüntü açılamadı ({name}): {exc}") from exc
+        image = open_image_safely(data, name)
         try:
             res = ocr.ocr_image_detail(image)
         except Exception as exc:  # noqa: BLE001

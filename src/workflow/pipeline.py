@@ -138,6 +138,7 @@ def run_workflow(
         ocr_raw_text=read.ocr_text,
         category_weights=dict(weights),
         perspective=perspective,
+        lexicon_version=lexicon.version,
     )
 
 

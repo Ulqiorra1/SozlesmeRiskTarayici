@@ -24,7 +24,6 @@ import argparse
 import csv
 import difflib
 import logging
-import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -37,11 +36,12 @@ from src.evaluation.metrics import compute_metrics
 from src.models import Clause, ScanResult
 from src.tools.llm_client import LLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
+from src.utils import norm
 from src.workflow.scanner import RiskLexicon
 
 logger = logging.getLogger(__name__)
 
-CATS = config.CATEGORIES_ORDER_FOR_LABELS
+CATS = config.CATEGORIES
 RAG_KEEP_SCORE = 40.0
 LLM_KEEP_SCORE = 50.0
 FUZZY_THRESHOLD = 0.85
@@ -57,10 +57,6 @@ def load_gold(path: Path | str = config.LABELS_PATH) -> dict[str, list[dict[str,
     return by_file
 
 
-def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
-
-
 def align(clauses: list[Clause], gold_rows: list[dict[str, Any]]) -> list[Clause | None]:
     """Her gold satırı için eşleşen maddeyi bulur.
 
@@ -70,12 +66,12 @@ def align(clauses: list[Clause], gold_rows: list[dict[str, Any]]) -> list[Clause
     matched: list[Clause | None] = []
     used: set[int] = set()
     for row in gold_rows:
-        prefix = _norm(row["clause_text_prefix"])
+        prefix = norm(row["clause_text_prefix"])
         number = row["clause_number"].strip()
         best: Clause | None = None
         candidates = [c for c in clauses if c.id not in used and number and (c.number or "") == number]
         for c in candidates:
-            if difflib.SequenceMatcher(None, prefix, _norm(c.text)[: len(prefix)]).ratio() >= FUZZY_THRESHOLD:
+            if difflib.SequenceMatcher(None, prefix, norm(c.text)[: len(prefix)]).ratio() >= FUZZY_THRESHOLD:
                 best = c
                 break
         if best is None:
@@ -83,7 +79,7 @@ def align(clauses: list[Clause], gold_rows: list[dict[str, Any]]) -> list[Clause
             for c in clauses:
                 if c.id in used:
                     continue
-                ratio = difflib.SequenceMatcher(None, prefix, _norm(c.text)[: len(prefix)]).ratio()
+                ratio = difflib.SequenceMatcher(None, prefix, norm(c.text)[: len(prefix)]).ratio()
                 if ratio > best_ratio:
                     best_ratio, best = ratio, c
             if best_ratio < FUZZY_THRESHOLD:

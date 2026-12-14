@@ -8,3 +8,12 @@ data/results/*
 !data/results/.gitkeep
 data/feedback/*
 !data/feedback/.gitkeep
+
+# Gizli ve yerel dosyalar (sırlar, kapsam ve log çıktıları)
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.coverage
+.coverage.*
+htmlcov/
+*.log

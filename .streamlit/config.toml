@@ -5,3 +5,7 @@ secondaryBackgroundColor = "#141414"
 textColor = "#EDEDED"
 primaryColor = "#4F8BF9"
 font = "sans serif"
+
+[server]
+# Yüklenebilecek en büyük dosya (MB); taranmış sözleşmeler için yeterli, kötüye kullanıma karşı sınırlı
+maxUploadSize = 25
