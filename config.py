@@ -158,7 +158,21 @@ MODE_LABELS = {
     "regex_rag_llm": "Regex + RAG + LLM (önerilen)",
 }
 
-SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt")
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt", *IMAGE_EXTENSIONS)
+
+# --------------------------------------------------------------------------
+# OCR (Tesseract) — taranmış PDF ve fotoğraflar için
+# --------------------------------------------------------------------------
+# Boşsa önce PATH'te aranır, sonra Windows varsayılan yolu denenir.
+TESSERACT_CMD = os.getenv("TESSERACT_CMD", "").strip().strip('"')
+TESSERACT_WINDOWS_DEFAULT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+OCR_LANG = "tur+eng"
+OCR_REQUIRED_LANG = "tur"
+OCR_TESSERACT_CONFIG = "--oem 3 --psm 6"
+OCR_DPI = 300
+OCR_MIN_PAGE_CHARS = 30          # bir PDF sayfasında bundan az metin varsa sayfa "taranmış" sayılır
+OCR_LOW_CONFIDENCE = 60.0        # ortalama güven bunun altındaysa arayüzde uyarı gösterilir
 
 # Tek ve kısa hukuki uyarı (arayüzde, raporda ve CLI'da yalnızca bu sabit kullanılır)
 DISCLAIMER = "Hukuki tavsiye içermez."

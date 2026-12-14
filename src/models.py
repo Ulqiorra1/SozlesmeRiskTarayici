@@ -212,6 +212,11 @@ class ScanResult:
     trace: list[dict[str, Any]] = field(default_factory=list)
     score_explanation: str = ""
     llm_calls: int = 0
+    # OCR bilgisi (taranmış PDF / fotoğraf)
+    used_ocr: bool = False
+    ocr_confidence: float | None = None
+    ocr_pages: list[int] = field(default_factory=list)
+    ocr_raw_text: str = ""
 
     @property
     def risky_findings(self) -> list[Finding]:
@@ -234,6 +239,9 @@ class ScanResult:
             "disclaimer": self.disclaimer,
             "score_explanation": self.score_explanation,
             "llm_calls": self.llm_calls,
+            "used_ocr": self.used_ocr,
+            "ocr_confidence": self.ocr_confidence,
+            "ocr_pages": list(self.ocr_pages),
             "trace": list(self.trace),
             "clauses": [c.to_dict() for c in self.clauses],
             "findings": [f.to_dict() for f in self.findings],

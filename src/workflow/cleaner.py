@@ -147,13 +147,86 @@ def clean_page_lines(page: str, repeated: set[str]) -> str:
     return "\n".join(kept)
 
 
+# --------------------------------------------------------------------------
+# OCR'a özgü düzeltmeler (yalnızca used_ocr=True iken uygulanır)
+# --------------------------------------------------------------------------
+_WORD_CHARS = "A-Za-zÇĞİÖŞÜçğıöşü0-9"
+
+# "Madde" kelimesinin bozuk okunuşları: Madcle, Maclde, Madcie, Maddc, Mad de, MADCLE …
+_OCR_MADDE = re.compile(
+    r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])([Mm])a(?:dcl|cld|dcI|cId|dc1|c1d|dci|cid|ddc|cl|ld|d\s?d)(?:e|c)(?![a-zçğıöşü])"
+)
+_OCR_MADDE_UPPER = re.compile(r"(?<![A-ZÇĞİÖŞÜ])MA(?:DCL|CLD|DCI|CID|DDC|CL|LD|D\s?D)(?:E|C)(?![A-ZÇĞİÖŞÜa-zçğıöşü])")
+# "Madde l" / "MADDE |" → "Madde 1" (büyük I, Romen rakamı olabileceği için dokunulmaz)
+_OCR_MADDE_ONE = re.compile(r"\b(Madde|MADDE|madde)\s+[l|](?=$|[\s.:\-–)])", re.MULTILINE)
+# Rakam içeren sayı belirteçlerinde l / I / | → 1, O / o → 0 (ör. "l0.0O0" → "10.000")
+_OCR_NUMBER_TOKEN = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?=[0-9lI|Oo.,]*[0-9])[0-9lI|Oo]+(?:[.,][0-9lI|Oo]+)*(?![{_WORD_CHARS}])"
+)
+_OCR_DIGIT_MAP = str.maketrans({"l": "1", "I": "1", "|": "1", "O": "0", "o": "0"})
+# "25. 000 TL" → "25.000 TL" (binlik ayırıcıdan sonra kopan boşluk)
+_OCR_THOUSANDS = re.compile(r"(\d)([.,]) (\d{3})(?!\d)")
+# "25.000T L", "25.000 T L", "25.000TL", "25.000 TI" → "25.000 TL"
+_OCR_TL = re.compile(r"(\d)\s*T\s?[LIl1](?![A-Za-zÇĞİÖŞÜçğıöşü])")
+# Tek başına kalan anlamsız simgeler (kenar gölgeleri, tarama lekeleri)
+_OCR_LONE_SYMBOLS = re.compile(r"(?:(?<=\s)|^)[|¦~_^`°¬•·«»\\]+(?=\s|$)", re.MULTILINE)
+# Satır başındaki tek küçük harf + boşluk + rakam ("i 3.2 Kiracı" → "3.2 Kiracı"); "a) " gibi bentlere dokunmaz
+_OCR_LEADING_LETTER = re.compile(r"^[a-zçğıöşü] (?=\d)", re.MULTILINE)
+# Satır sonunda kalan tek harf/simge (". ;", " |", " -" gibi) — noktalamadan sonra
+_OCR_TRAILING_JUNK = re.compile(r"(?<=[.,;:!?)]) +[|;:,.\-–'\"]{1,2}$", re.MULTILINE)
+# Tireli kopma: "söz-\nleşme", "söz¬\nleşme", "söz- \nleşme"
+_OCR_HYPHEN_BREAK = re.compile(r"([a-zçğıöşü])[-¬]\s*\n\s*([a-zçğıöşü])")
+
+
+def _fix_number_token(match: re.Match) -> str:
+    token = match.group(0)
+    return token.translate(_OCR_DIGIT_MAP)
+
+
+def fix_ocr_errors(text: str) -> str:
+    """OCR çıktısındaki tipik hataları düzeltir.
+
+    - Satır sonu kopmaları (tireli bölünme, boşluklu tire, "¬")
+    - "Madde" kelimesinin "Madcle" / "Maclde" / "MADCLE" gibi okunması
+    - Sayı bağlamında "1" ile "l" / "I" / "|", "0" ile "O" karışması
+    - "TL" öncesi ve binlik ayırıcı sonrası bozuk boşluklar ("25. 000 T L")
+    - Tek başına kalan anlamsız karakterler ve yalnızca simgeden oluşan satırlar
+    """
+    text = _OCR_HYPHEN_BREAK.sub(r"\1\2", text)
+    text = _OCR_MADDE.sub(lambda m: m.group(1) + "adde", text)
+    text = _OCR_MADDE_UPPER.sub("MADDE", text)
+    text = _OCR_MADDE_ONE.sub(r"\1 1", text)
+    text = _OCR_NUMBER_TOKEN.sub(_fix_number_token, text)
+    text = _OCR_THOUSANDS.sub(r"\1\2\3", text)
+    text = _OCR_TL.sub(r"\1 TL", text)
+    text = _OCR_LONE_SYMBOLS.sub("", text)
+    text = _OCR_LEADING_LETTER.sub("", text)
+    text = _OCR_TRAILING_JUNK.sub("", text)
+    lines = []
+    for line in text.split("\n"):
+        stripped = line.strip()
+        # yalnızca simge/noktalamadan oluşan veya tek karakterlik anlamsız satırlar atılır
+        if stripped and not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü0-9]{2,}", stripped) and not re.fullmatch(r"\d", stripped):
+            continue
+        lines.append(re.sub(r"[ ]{2,}", " ", line).rstrip())
+    return "\n".join(lines)
+
+
 def clean_text(
-    text: str, page_spans: list[tuple[int, int]] | None = None
+    text: str, page_spans: list[tuple[int, int]] | None = None, ocr: bool = False
 ) -> tuple[str, list[tuple[int, int]]]:
-    """Metni temizler ve temizlenmiş metindeki yeni sayfa aralıklarını döndürür."""
+    """Metni temizler ve temizlenmiş metindeki yeni sayfa aralıklarını döndürür.
+
+    Args:
+        text: Ham metin.
+        page_spans: Sayfa aralıkları (yoksa tek sayfa).
+        ocr: Metin OCR ile okunduysa True; OCR'a özgü düzeltmeler yalnızca bu durumda uygulanır.
+    """
     if not page_spans:
         page_spans = [(0, len(text))]
     pages = [normalize_unicode(text[s:e]) for s, e in page_spans]
+    if ocr:
+        pages = [fix_ocr_errors(p) for p in pages]
     repeated = find_repeated_lines(pages)
     cleaned_pages = [
         collapse_whitespace(join_broken_lines(clean_page_lines(p, repeated))) for p in pages
@@ -178,3 +251,4 @@ if __name__ == "__main__":
     sample = "İŞVEREN, söz-\nleşmeyi\nfeshedebilir.\n\nSayfa 1 / 3\n- 2 -\nMADDE 5 – FESİH"
     print(tr_lower("İŞVEREN IŞIK"))
     print(clean_text(sample)[0])
+    print(fix_ocr_errors("Madcle l – CEZAİ ŞART\nKiracı l0.0O0 T L öder. |\ni 3.2 Ücret 25. 000TL'dir.\n~ |\nsöz-\nleşme"))
