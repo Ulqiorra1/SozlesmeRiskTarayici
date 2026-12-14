@@ -217,6 +217,9 @@ class ScanResult:
     ocr_confidence: float | None = None
     ocr_pages: list[int] = field(default_factory=list)
     ocr_raw_text: str = ""
+    # Skorda kullanılan kategori ağırlıkları (kaynak: risk_lexicon.json) ve kullanıcının tarafı
+    category_weights: dict[str, float] = field(default_factory=dict)
+    perspective: str = "zayif"
 
     @property
     def risky_findings(self) -> list[Finding]:
@@ -232,6 +235,8 @@ class ScanResult:
             "total_score": self.total_score,
             "level": self.level,
             "category_scores": dict(self.category_scores),
+            "category_weights": dict(self.category_weights),
+            "perspective": self.perspective,
             "mode": self.mode,
             "elapsed_seconds": round(self.elapsed_seconds, 3),
             "timestamp": self.timestamp,

@@ -177,9 +177,10 @@ def get_ocr_status() -> tuple[bool, str]:
     return ok, ocr_status_message()
 
 
-def get_orchestrator(mode: str) -> Orchestrator:
+def get_orchestrator(mode: str, perspective: str = config.DEFAULT_PERSPECTIVE) -> Orchestrator:
     return Orchestrator(
         mode,
+        perspective=perspective,
         lexicon=get_lexicon(),
         kb=get_kb() if mode != "regex" else None,
         llm=get_llm() if mode == "regex_rag_llm" else None,
@@ -259,7 +260,7 @@ def run_scan(mode: str, file_bytes: bytes | list[tuple[str, bytes]] | None, file
 
     try:
         with st.spinner("Sözleşme taranıyor…"):
-            orch = get_orchestrator(mode)
+            orch = get_orchestrator(mode, perspective)
             result = orch.scan(file_bytes, file_name=file_name, text=text, progress=on_progress)
     except DocumentReadError as exc:
         progress.empty()
@@ -363,6 +364,16 @@ with st.sidebar:
         help="Skor her modda aynıdır; modlar yalnızca açıklama ve hukuki dayanak katmanlarını değiştirir.",
     )
     mode = {v: k for k, v in config.MODE_LABELS.items()}[mode_label]
+    perspective_keys = list(config.PERSPECTIVES)
+    perspective_label = st.radio(
+        "Ben hangi tarafım?",
+        [config.PERSPECTIVES[p] for p in perspective_keys],
+        index=perspective_keys.index(config.DEFAULT_PERSPECTIVE),
+        key="perspective_label",
+        help="Fesih ve yenileme maddelerinde hakkın kime tanındığı bu seçime göre değerlendirilir: "
+             "size tanınan haklar risk sayılmaz, hakkınızı kısıtlayan koşullar risk sayılır.",
+    )
+    perspective = {v: k for k, v in config.PERSPECTIVES.items()}[perspective_label]
     st.markdown("---")
     st.subheader("Yapay zekâ (LLM) durumu")
     llm = get_llm()
@@ -489,7 +500,9 @@ def page_result() -> None:
     m2.metric("Seviye", f"{config.LEVEL_EMOJI[result.level]} {tr_upper(result.level)}", level_hint(result.level))
     m3.metric("Riskli madde", len({f.clause.id for f in risky}), f"{len(result.clauses)} maddeden")
     m4.metric("Süre", f"{result.elapsed_seconds:.2f} sn", config.MODE_LABELS[result.mode])
-    st.caption(f"Sözleşme türü (tahmini): **{result.contract_type}** · LLM sorgusu: {result.llm_calls}")
+    st.caption(f"Sözleşme türü (tahmini): **{result.contract_type}** · "
+               f"Taraf: **{config.PERSPECTIVES.get(result.perspective, result.perspective)}** · "
+               f"LLM sorgusu: {result.llm_calls}")
     g1, g2 = st.columns(2)
     g1.plotly_chart(gauge(result.total_score, result.level), **PLOT)
     g2.plotly_chart(category_bar(result), **PLOT)
@@ -569,7 +582,7 @@ def page_compare() -> None:
     fb = cb.file_uploader("Sözleşme B", type=types, key="cmp_b")
     if st.button("Karşılaştır", type="primary", disabled=not (fa and fb)):
         try:
-            orch = get_orchestrator("regex_rag")
+            orch = get_orchestrator("regex_rag", perspective)
             ra = orch.scan(fa.getvalue(), file_name=fa.name)
             rb = orch.scan(fb.getvalue(), file_name=fb.name)
             st.session_state["comparison"] = compare_results(ra, rb)

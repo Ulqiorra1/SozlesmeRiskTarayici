@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+import config
 from config import DISCLAIMER
 from src.models import ScanResult
 from src.workflow.cleaner import clean_text
@@ -56,6 +57,7 @@ def run_workflow(
     file_name: str | None = None,
     text: str | None = None,
     progress: ProgressCallback | None = None,
+    perspective: str = config.DEFAULT_PERSPECTIVE,
 ) -> ScanResult:
     """Workflow'u çalıştırır ve (henüz ajan çıktısı olmadan) `ScanResult` döndürür.
 
@@ -66,6 +68,7 @@ def run_workflow(
         file_name: Görünen dosya adı (bayt girdisinde uzantı için gerekli).
         text: Doğrudan yapıştırılmış metin (dosya yerine).
         progress: (adım_adı, oran) alan isteğe bağlı ilerleme fonksiyonu.
+        perspective: Kullanıcının tarafı ("zayif": kiracı/çalışan/abone, "guclu": karşı taraf).
     """
     def report(name: str, ratio: float) -> None:
         if progress:
@@ -98,7 +101,7 @@ def run_workflow(
     t = _step(trace, "Maddelere bölme", t, f"{len(clauses)} madde")
 
     report("Kategori taraması", 0.3)
-    findings = scan_clauses(clauses, lexicon)
+    findings = scan_clauses(clauses, lexicon, perspective)
     contract_type = detect_contract_type(cleaned)
     t = _step(trace, "Kategori taraması", t, f"{len(findings)} aday bulgu, tür: {contract_type}")
 
@@ -108,7 +111,8 @@ def run_workflow(
     t = _step(trace, "Tutar/süre/tarih çıkarımı", t)
 
     report("Risk skoru hesaplanıyor", 0.45)
-    total, level, cats = score_all(findings)
+    weights = lexicon.weights
+    total, level, cats = score_all(findings, weights)
     findings.sort(key=lambda f: (-f.clause_score, f.clause.id))
     t = _step(trace, "Risk skoru", t, f"toplam {total} ({level})")
 
@@ -127,18 +131,18 @@ def run_workflow(
         disclaimer=DISCLAIMER,
         full_text=cleaned,
         trace=trace,
-        score_explanation=explain_score(findings, cats, total),
+        score_explanation=explain_score(findings, cats, total, weights, level),
         used_ocr=read.used_ocr,
         ocr_confidence=read.ocr_confidence,
         ocr_pages=list(read.ocr_pages),
         ocr_raw_text=read.ocr_text,
+        category_weights=dict(weights),
+        perspective=perspective,
     )
 
 
 if __name__ == "__main__":
     import sys
-
-    import config
 
     config.setup_logging()
     res = run_workflow(sys.argv[1], RiskLexicon())

@@ -278,12 +278,16 @@ PDF'ler Türkçe karakterler için **DejaVuSans** fontuyla üretilir (sistemde y
 streamlit run app.py
 ```
 
-Uygulama **🏠 Ana Sayfa** ile açılır; sayfalar: **📄 Sözleşme Tara** (dosya yükle — PDF, DOCX, TXT, JPG, JPEG, PNG; birden fazla fotoğraf seçilebilir — / örnek seç / metin yapıştır) · **📊 Son Sonuç** (OCR bilgisi ve okunan ham metin, (gösterge, kategori grafiği, filtrelenebilir bulgular, vurgulu tam metin, geri bildirim, nihai karar, HTML/JSON indirme, ajan izi) · **⚖️ Karşılaştır** · **🧪 Değerlendirme** · **ℹ️ Hakkında**.
+Kenar çubuğundaki **“Ben hangi tarafım?”** seçimi (varsayılan: *kiracı / çalışan / abone — zayıf taraf*) fesih ve yenileme maddelerinin kimin lehine olduğunu belirler (bkz. §7 “Taraf perspektifi”). Uygulama **🏠 Ana Sayfa** ile açılır; sayfalar: **📄 Sözleşme Tara** (dosya yükle — PDF, DOCX, TXT, JPG, JPEG, PNG; birden fazla fotoğraf seçilebilir — / örnek seç / metin yapıştır) · **📊 Son Sonuç** (OCR bilgisi ve okunan ham metin, (gösterge, kategori grafiği, filtrelenebilir bulgular, vurgulu tam metin, geri bildirim, nihai karar, HTML/JSON indirme, ajan izi) · **⚖️ Karşılaştır** · **🧪 Değerlendirme** · **ℹ️ Hakkında**.
 
 ### Komut satırı
 
 ```bash
 python cli.py scan data/contracts/kira_sozlesmesi_1.docx --mode regex_rag_llm --html out.html --json out.json
+```
+
+```bash
+python cli.py scan data/contracts/kira_sozlesmesi_1.docx --taraf guclu
 ```
 
 ```bash
@@ -306,7 +310,7 @@ python cli.py evaluate --modes regex regex_rag regex_rag_llm
 python cli.py build-index
 ```
 
-Konsol çıktısı `rich` kuruluysa renkli tablolarla, değilse düz metinle gösterilir. `scan --save` JSON'u `data/results/{dosya}_{zaman}.json` olarak kaydeder.
+`scan`, `scan-dir` ve `compare` komutları `--taraf zayif|guclu` alır (varsayılan `zayif`: kiracı / çalışan / abone; `guclu`: kiraya veren / işveren / şirket). Konsol çıktısı `rich` kuruluysa renkli tablolarla, değilse düz metinle gösterilir. `scan --save` JSON'u `data/results/{dosya}_{zaman}.json` olarak kaydeder.
 
 ---
 
@@ -328,7 +332,8 @@ $$
 
 - İki güçlü eşleşme (ağırlık 1,0 + 1,0) tam doygunluk sağlar. Aynı kuralın bir maddede birden çok eşleşmesi **tek** sayılır; çakışan eşleşmelerden en ağırı tutulur.
 - **Artırıcılar (amplifier):** “derhal”, “gerekçe göstermeksizin”, “tazminatsız”, “süresiz”, “hiçbir şekilde” vb.
-- **Negatif kurallar:** “taraflardan her biri”, “haklı/geçerli neden”, “KVKK'ya uygun”, “kusurları oranında”, “TÜFE” vb. Riski siler değil, **yarıya** indirir.
+- **Negatif kurallar:** “taraflardan her biri”, “haklı/geçerli neden”, “KVKK'ya uygun”, “kusurları oranında”, “TÜFE” vb. Riski siler değil, **yarıya** indirir. Negatif kural **yalnızca pozitif eşleşmeyle aynı cümlede** geçerse sayılır; maddenin sonuna eklenen ilgisiz bir “taraflardan her biri …” cümlesi puanı düşürmez.
+- **Olumsuz fiiller:** Tetik fiili olumsuz olan eşleşmeler (“feshedemez”, “sona erdiremez”, “iptal edemez”, “sınırlanamaz”, “sınırlı değildir”; *-mez/-maz/-emez/-amaz/-meyecek* ekleri) pozitif sayılmaz. Bir cümledeki fesih/sınırlama/yenileme fiillerinin hepsi olumsuzsa o cümledeki diğer ipuçları (“gerekçe göstermeksizin”) da sayılmaz.
 - **ext — çıkarılan değer bonusu** (eşikler `config.py` içinde; toplam en fazla 0,3):
 
 | Koşul | Kategori | Bonus |
@@ -336,12 +341,36 @@ $$
 | Cezai şart tutarı ≥ 100.000 TL / ≥ 25.000 TL | Cezai şart | +0,3 / +0,2 |
 | Aylık bedelin ≥ 3 katı (“3 aylık kira bedeli”) | Cezai şart | +0,2 |
 | Bildirim süresi ≤ 7 gün / ≤ 15 gün | Tek taraflı fesih, otomatik yenileme | +0,3 / +0,15 |
-| Rekabet yasağı süresi > 2 yıl (TBK m. 444–447 ile ilişkili) | Gizlilik / rekabet | +0,3 |
+| Rekabet yasağı süresi > 2 yıl (TBK m. 444–447 ile ilişkili) — yalnızca maddede “rekabet / rakip / çalışmayacak / faaliyette bulunmayacak / ayrıldıktan sonra” gibi bağlam varsa | Gizlilik / rekabet | +0,3 |
 | Yıllıklandırılmış faiz/artış oranı ≥ %50 (“aylık %8” → %96) | Cezai şart, otomatik yenileme | +0,2 |
+
+**Değer çıkarımı:** Süreler gün cinsine çevrilir: ondalıklar (“1,5 yıl” → 547 gün, “0,5 ay” → 15 gün), yazıyla sayılar (yalnızca tam kelime: “son gün” 10 gün sayılmaz) ve ardışık birimler tek süre olarak toplanır (“2 yıl 6 ay” → 910 gün, “1 ay 15 gün” → 45 gün). USD / EUR / GBP tutarları `config.FX_RATES_TRY` içindeki **yaklaşık, sabit kurla** (güncel kur değildir; yalnızca bonus eşiklerini karşılaştırmak için) TL'ye çevrilir: “500.000 USD” TL eşiklerine göre değerlendirilir.
 
 **Kategori puanı:** $\text{kat}_k = \min\big(100,\ \max_i s_i + 0{,}15 \sum_{j \ne \max} s_j\big)$
 
-**Toplam skor:** $\text{toplam} = \sum_k \frac{w_k}{100}\,\text{kat}_k$ — ağırlıklar: tek taraflı fesih **25**, cezai şart **25**, sorumluluk reddi **20**, otomatik yenileme **15**, gizlilik/rekabet **15** (toplam 100). Sonuç tek ondalığa yuvarlanır.
+**Toplam skor:**
+
+$$
+\text{ağırlıklı\_ortalama} = \sum_k \frac{w_k}{100}\,\text{kat}_k, \qquad
+\text{toplam} = \min\Big(100,\ \max\big(\text{ağırlıklı\_ortalama},\ 0{,}8 \times \max_i s_i\big)\Big)
+$$
+
+- $w_k$ kategori ağırlıklarıdır ve **tek kaynağı `data/risk_lexicon.json`** dosyasındaki `weight` alanıdır (şu an: tek taraflı fesih **25**, cezai şart **25**, sorumluluk reddi **20**, otomatik yenileme **15**, gizlilik/rekabet **15**). Toplam 100 değilse sözlük yüklenirken `LexiconError` verilir.
+- $\max_i s_i$ sözleşmedeki en yüksek madde puanıdır: tek bir kritik madde ağırlıklı ortalamada “seyrelip” toplamı düşük gösteremez (100 puanlık tek madde → toplam en az 80).
+- **Seviye tabanı:** Herhangi bir madde *kritik* (≥ 75) ise sözleşme seviyesi en az **yüksek** olur (`config.CRITICAL_CLAUSE_MIN_LEVEL`).
+- Sonuç tek ondalığa yuvarlanır.
+
+### Taraf perspektifi
+
+Kullanıcı arayüzde (“Ben hangi tarafım?”) veya CLI'da (`--taraf`) tarafını seçer: `zayif` = kiracı / çalışan / abone (varsayılan), `guclu` = kiraya veren / işveren / şirket. Sözlükte `"party_sensitive": true` olan kategorilerde (tek taraflı fesih, otomatik yenileme) her cümlenin öznesi taraf kelimelerinden çıkarılır (`src/workflow/perspective.py`; ek almamış ilk taraf kelimesi: kiraya veren/kiracı, işveren/işçi, şirket/abone/üye …):
+
+| Cümlenin öznesi | Sonuç |
+|---|---|
+| Karşı taraf (“Kiraya veren dilediği zaman feshedebilir”) veya taraf yok (“Sözleşme kendiliğinden yenilenir”) | Kural olduğu gibi uygulanır |
+| Kullanıcı, kısıtlama yok (“Üye dilediği zaman sona erdirebilir”, cayma hakkı) | Kullanıcı lehine — risk sayılmaz |
+| Kullanıcı, kısıtlama var (“Abone **ancak** 60 gün önceden sona erdirebilir”, “Kiracı **en az 90 gün önce** bildirimde bulunmadıkça … yenilenir”) | Risk sayılır (`user_restriction_rules`) |
+
+Özne tespiti sezgiseldir; yan cümleli veya edilgen yapılarda yanılabilir.
 
 ### Örnek hesap (`kira_sozlesmesi_1.docx`)
 
@@ -357,7 +386,8 @@ Madde 8.1: *“Kiraya Veren, herhangi bir gerekçe göstermeksizin ve tazminat �
 
 Kategori puanları: fesih 100,0 · cezai şart 86,5 · sorumluluk 100,0 · yenileme 88,2 · gizlilik 70,0
 
-Toplam = 0,25·100 + 0,25·86,5 + 0,20·100 + 0,15·88,2 + 0,15·70 = **90,4 → Kritik (uzmana danış)**
+Ağırlıklı ortalama = 0,25·100 + 0,25·86,5 + 0,20·100 + 0,15·88,2 + 0,15·70 = **90,4**; 0,8 × en yüksek madde puanı = 0,8 × 100 = 80,0
+Toplam = max(90,4; 80,0) = **90,4 → Kritik (uzmana danış)** (kiracı perspektifi; `--taraf guclu` ile kiraya verenin fesih hakkı risk sayılmaz ve toplam 72,0 → Yüksek olur)
 
 Arayüz ve HTML rapordaki **“Skor nasıl hesaplandı?”** bölümü bu dökümü her sözleşme için otomatik üretir (`explain_score()`).
 
@@ -377,7 +407,9 @@ Arayüz ve HTML rapordaki **“Skor nasıl hesaplandı?”** bölümü bu dökü
 - Türkçe çekim eklerini kapsamak için `\w*` veya alternatifler kullanın: `fesh(ed|et)(ebilir|me\s+hakkı)`.
 - JSON içinde ters bölü işaretleri çift yazılır (`\\s`).
 - `weight`: 0,4 (zayıf ipucu) – 1,0 (açık ifade). `negative_rules` girdileri ağırlık almaz (puanı yarıya indirir); `amplifiers` girdileri `bonus` alır.
-- Kategori ağırlıklarının (`weight`) toplamı 100 olmalıdır; aksi halde `LexiconError` fırlatılır.
+- Kategori ağırlıklarının (`weight`) **tek kaynağı bu dosyadır** (`config.py`'de ağırlık yoktur); toplamları 100 olmalıdır, aksi halde `LexiconError` fırlatılır. Kategori anahtarları `config.CATEGORIES` ile aynı olmalıdır.
+- Desendeki kaçış dizileri (`\S`, `\W`, `\D` …) küçültülmez; yalnızca harfler `tr_lower` ile küçültülür.
+- `"party_sensitive": true` kategorilerde `user_restriction_rules` (kullanıcıyı kısıtlayan ifadeler) ve `user_restriction_mode` tanımlanır: `"replace"` (fesih — kısıtlama varsa yalnızca kısıtlama kuralları sayılır) veya `"keep"` (yenileme — asıl kurallar da korunur, çünkü yenileme yine kendiliğinden işler). Bkz. §7 “Taraf perspektifi”.
 - Ekledikten sonra testleri ve değerlendirmeyi çalıştırın: `pytest -v` ve `python cli.py evaluate`.
 
 ### Yeni hukuki not
@@ -437,6 +469,8 @@ Geliştirme ortamındaki sonuç (Tesseract 5.3.4, `tur+eng`; üç yapıda da ayn
 | Dijital (DOCX) | 1,000 | 1,000 | 1,000 | 0 | 90,4 | — |
 | Taranmış PDF (OCR) | 1,000 | 1,000 | 1,000 | 0 | 87,4 | %95 |
 
+OCR ön işleme, görüntüyü DPI bilgisinden bağımsız olarak en fazla **2480 px** genişliğe (A4 @ 300 DPI) büyütür; daha geniş görüntüler büyütülmez.
+
 Yorum: Bu örnekte OCR madde düzeyindeki tespitleri değiştirmedi; toplam skordaki küçük fark, bazı değerlerin (ör. “%2” oranı) OCR'da hatalı okunup değer bonusunun düşmesinden kaynaklanıyor. Örnek, temiz bir yazıcı çıktısından üretildiği için gerçek telefon fotoğraflarında sonuçlar daha düşük olabilir.
 
 **Tablo nasıl okunur?**
@@ -447,13 +481,17 @@ Yorum: Bu örnekte OCR madde düzeyindeki tespitleri değiştirmedi; toplam skor
 - **Kaçırma oranı** = FN / (TP + FN): gerçekte riskli olup sistemin “risk yok” dediği maddelerin oranı (Liu vd., 2025'te açık kaynaklı LLM'lerin sıkça düştüğü hata türü).
 - **Ort. süre (sn)** ve **LLM çağrısı:** maliyet/verim karşılaştırması.
 
-**Geliştirme ortamında elde edilen sonuç** (138 madde; LLM erişilemediği için (C) hazır metinlerle çalıştı):
+**Geliştirme ortamında elde edilen sonuç** (138 madde, kiracı/çalışan/abone perspektifi; LLM erişilemediği için (C) hazır metinlerle çalıştı):
 
 | Yapı | Precision | Recall | F1 (mikro) | F1 (makro) | Kaçırma oranı | Ort. süre (sn) |
 |---|---|---|---|---|---|---|
-| Yalnızca regex | 0,720 | 0,878 | 0,791 | 0,785 | 0,122 | 0,07 |
-| Regex + RAG | 0,720 | 0,878 | 0,791 | 0,785 | 0,122 | 0,07 |
+| Yalnızca regex | 0,792 | 0,927 | 0,854 | 0,846 | 0,073 | 0,08 |
+| Regex + RAG | 0,792 | 0,927 | 0,854 | 0,846 | 0,073 | 0,07 |
 | Regex + RAG + LLM | (Ollama çalışırken yeniden ölçülmeli) | | | | | |
+
+Kategori bazında (regex): tek taraflı fesih P 0,600 / R 1,000 (önceki sürüm: 0,333 / 0,667), cezai şart 0,833 / 0,909, otomatik yenileme 0,800 / 0,800, sorumluluk reddi 0,833 / 0,909, gizlilik/rekabet 0,889 / 1,000.
+
+> ⚠️ **Döngüsellik uyarısı:** Önceki sürüm P 0,720 / R 0,878 / F1 0,791 idi. Artış büyük ölçüde taraf perspektifinden ve olumsuz fiil işlenmesinden geliyor; sözlüğe eklenen kalıplar test sözleşmelerinden kopyalanmamış genel kalıplardır, ancak kurallar yine **aynı 138 maddelik etiketli küme** gözetilerek gözden geçirilmiştir. Bu sayılar bağımsız bir test kümesi sonucu değildir; genellenebilirlik için ayrı, daha büyük bir etiketli küme gerekir. Kalan hatalara örnek: kanuni 15 günlük yenileme bildirimi (TBK m. 347) kiracıya yük olarak sayılıyor; “taraflar … haklı nedenle derhal feshedebilir” (öznesi “taraflar”) ve deneme süresindeki karşılıklı fesih hâlâ yanlış alarm veriyor.
 
 Yorum: Kural tabanlı tarayıcı yüksek recall (düşük kaçırma oranı) sağlıyor; yanlış alarmların büyük kısmı dengeli sözleşmelerdeki karşılıklı/sınırlı maddelerden (ör. tazminatlı 1 yıllık rekabet yasağı, kanuni 15 günlük yenileme bildirimi) geliyor. Kategori bonusu nedeniyle RAG'in getirdiği en iyi not neredeyse her zaman bulgu kategorisiyle uyumlu olduğundan (B), bu veri setinde (A) ile aynı sonucu verdi. Bu yanlış alarmlar tam da (C)'deki LLM ikinci görüşünün azaltması beklenen türdendir; Ollama kurulu bir makinede `python cli.py evaluate` ile ölçülmelidir.
 
@@ -465,7 +503,7 @@ Yorum: Kural tabanlı tarayıcı yüksek recall (düşük kaçırma oranı) sağ
 pytest -v
 ```
 
-`tests/` altında 100'den fazla test vardır: bölücü (farklı başlık biçimleri, alt maddeler, kısaltmalarda bölünmeme, PDF satır kaydırması), tarayıcı (her kategori için pozitif/negatif cümleler, `tr_lower`), çıkarıcı (`"150.000,00 TL"→150000.0`, `"on beş (15) gün"→15`, `"1 Ocak 2027"→2027-01-01`, `"yüzde yirmi"→20`), skorlayıcı (deterministiklik, 24/25/49/50/74/75 sınırları, ağırlık toplamı), RAG (“cezai şart” sorgusunda TBK m. 179 notunun ilk sırada gelmesi, önbelleğin yenilenmesi), ajanlar (`NullLLMClient` ile tam akış, sahte LLM ile Denetçi uyarıları, skorun ajanlardan sonra değişmemesi, bozuk JSON'da hazır metne düşme) metrikler (elle hesaplanmış P/R/F1) ve OCR (`tests/test_ocr.py`: taranmış PDF'ten “cezai şart” ve “fesih” okunması, taramanın en az 3 kategori bulması, fotoğrafların dosya adı sırasıyla birleştirilmesi, OCR temizlik kuralları, Tesseract yokken anlaşılır hata). Tesseract gerektiren OCR testleri, Tesseract veya Türkçe dil paketi yoksa otomatik atlanır. Testler ağa çıkmaz.
+`tests/` altında 200'den fazla test vardır: bölücü (farklı başlık biçimleri, alt maddeler, kısaltmalarda bölünmeme, PDF satır kaydırması), tarayıcı (her kategori için pozitif/negatif cümleler, `tr_lower`), çıkarıcı (`"150.000,00 TL"→150000.0`, `"on beş (15) gün"→15`, `"1 Ocak 2027"→2027-01-01`, `"yüzde yirmi"→20`), skorlayıcı (deterministiklik, 24/25/49/50/74/75 sınırları, ağırlık toplamı), RAG (“cezai şart” sorgusunda TBK m. 179 notunun ilk sırada gelmesi, önbelleğin yenilenmesi), ajanlar (`NullLLMClient` ile tam akış, sahte LLM ile Denetçi uyarıları, skorun ajanlardan sonra değişmemesi, bozuk JSON'da hazır metne düşme) metrikler (elle hesaplanmış P/R/F1) ve OCR (`tests/test_ocr.py`: taranmış PDF'ten “cezai şart” ve “fesih” okunması, taramanın en az 3 kategori bulması, fotoğrafların dosya adı sırasıyla birleştirilmesi, OCR temizlik kuralları, Tesseract yokken anlaşılır hata). `tests/test_review_fixes.py` inceleme raporundaki hataların regresyon testlerini içerir (tek kritik maddenin toplamı düşük gösterememesi, ağırlıkların tek kaynağı, ondalık/ardışık süreler ve dövizli tutarlar, rekabet yasağı bağlamı, olumsuz fiiller ve aynı cümle kuralı, taraf perspektifi, sözlük genelleme kalıpları, Ollama etiket kontrolü, OCR büyütme sınırı). Tesseract gerektiren OCR testleri, Tesseract veya Türkçe dil paketi yoksa otomatik atlanır. Testler ağa çıkmaz.
 
 ---
 

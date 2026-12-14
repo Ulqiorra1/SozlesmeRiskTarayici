@@ -15,7 +15,11 @@ Kategori puanı:
     kat_puanı = min(100, max_s + 0.15 * Σ(diğer s))
 
 Toplam skor:
-    toplam = Σ_k (ağırlık_k / 100 * kat_puanı_k)    # ağırlıkların toplamı 100
+    ağırlıklı_ortalama = Σ_k (ağırlık_k / 100 * kat_puanı_k)   # ağırlıklar risk_lexicon.json'da, toplam 100
+    toplam = min(100, max(ağırlıklı_ortalama, 0.8 * en_yüksek_madde_puanı))
+
+Sözleşme seviyesi:
+    seviye = level_for(toplam); herhangi bir madde "kritik" ise seviye en az "yüksek".
 
 LLM bu skoru belirlemez ve değiştirmez.
 """
@@ -26,8 +30,14 @@ import re
 import config
 from src.models import ExtractedValue, Finding
 from src.workflow.cleaner import tr_lower, tr_upper
+from src.workflow.extractor import to_try
 
 _NOTICE_HINT = re.compile(r"bildirim|ihbar|önce(den)?|ihtar")
+# Süre bonusunun rekabet yasağı sayılması için maddede bulunması gereken bağlam
+_NONCOMPETE_HINT = re.compile(
+    r"rekabet|rakip|çalışma(?:yacak|z)|çalışama(?:z|yacak)|faaliyet\w*\s+(?:bulunma|gösterme)"
+    r"|ayrıl\w*\s+(?:sonra|itibaren)|ayrılış\w*"
+)
 
 
 def level_for(score: float) -> str:
@@ -59,7 +69,10 @@ def _annual_rate(v: ExtractedValue) -> float:
 def extracted_bonus(category: str, values: list[ExtractedValue], clause_text: str = "") -> float:
     """Çıkarılan değerlere göre 0–0.3 arası ek puan hesaplar (eşikler `config` içinde)."""
     bonus = 0.0
-    amounts = [float(v.value) for v in values if v.kind == "amount" and v.unit == "TL"]
+    # Dövizli tutarlar config.FX_RATES_TRY'deki yaklaşık sabit kurla TL'ye çevrilir
+    amounts = [
+        tl for tl in (to_try(float(v.value), v.unit) for v in values if v.kind == "amount") if tl is not None
+    ]
     multipliers = [float(v.value) for v in values if v.kind == "multiplier"]
     durations = [float(v.value) for v in values if v.kind == "duration"]
     rates = [_annual_rate(v) for v in values if v.kind == "percentage"]
@@ -80,7 +93,7 @@ def extracted_bonus(category: str, values: list[ExtractedValue], clause_text: st
             bonus += 0.3
         elif shortest <= config.NOTICE_SHORT_DAYS:
             bonus += 0.15
-    if category == "gizlilik_rekabet_yasagi" and durations:
+    if category == "gizlilik_rekabet_yasagi" and durations and _NONCOMPETE_HINT.search(lowered):
         if max(durations) > config.NONCOMPETE_MAX_DAYS:
             bonus += 0.3
     if category in ("cezai_sart", "otomatik_yenileme") and rates:
@@ -132,55 +145,99 @@ def category_scores(findings: list[Finding]) -> dict[str, float]:
     return result
 
 
-def total_score(cat_scores: dict[str, float]) -> float:
-    """Ağırlıklı toplam skor (0–100)."""
-    total = sum(config.CATEGORY_WEIGHTS[k] / 100.0 * cat_scores.get(k, 0.0) for k in config.CATEGORIES)
-    return round(min(100.0, total), 1)
+def weighted_average(cat_scores: dict[str, float], weights: dict[str, float]) -> float:
+    """Kategori puanlarının ağırlıklı ortalaması (ağırlıklar risk sözlüğünden, toplam 100)."""
+    return sum(weights[k] / 100.0 * cat_scores.get(k, 0.0) for k in config.CATEGORIES)
 
 
-def score_all(findings: list[Finding]) -> tuple[float, str, dict[str, float]]:
-    """Tüm bulguları puanlar ve (toplam, seviye, kategori_puanları) döndürür."""
+def total_score(cat_scores: dict[str, float], weights: dict[str, float], max_clause_score: float = 0.0) -> float:
+    """Toplam skor = min(100, max(ağırlıklı ortalama, 0,8 × en yüksek madde puanı)).
+
+    İkinci terim, tek bir felaket maddenin (ör. 5 milyon TL cezai şart) beş kategoriye
+    bölünerek "düşük risk" görünmesini engeller.
+    """
+    floor = config.TOTAL_MAX_CLAUSE_FACTOR * max_clause_score
+    return round(min(100.0, max(weighted_average(cat_scores, weights), floor)), 1)
+
+
+def contract_level(total: float, findings: list[Finding]) -> str:
+    """Sözleşme seviyesi: skora göre seviye; herhangi bir madde kritikse en az `CRITICAL_CLAUSE_MIN_LEVEL`."""
+    level = level_for(total)
+    floor = config.CRITICAL_CLAUSE_MIN_LEVEL
+    if any(f.severity == "kritik" for f in findings) and config.LEVEL_ORDER[level] < config.LEVEL_ORDER[floor]:
+        return floor
+    return level
+
+
+def score_all(findings: list[Finding], weights: dict[str, float]) -> tuple[float, str, dict[str, float]]:
+    """Tüm bulguları puanlar ve (toplam, seviye, kategori_puanları) döndürür.
+
+    `weights`: kategori ağırlıkları (`RiskLexicon.weights`, tek kaynak risk_lexicon.json).
+    """
     for f in findings:
         score_finding(f)
     cats = category_scores(findings)
-    total = total_score(cats)
-    return total, level_for(total), cats
+    top = max((f.clause_score for f in findings), default=0.0)
+    total = total_score(cats, weights, top)
+    return total, contract_level(total, findings), cats
 
 
-def explain_score(findings: list[Finding], cat_scores: dict[str, float], total: float) -> str:
+def _tr_num(value: float) -> str:
+    return f"{value:g}".replace(".", ",")
+
+
+def explain_score(
+    findings: list[Finding],
+    cat_scores: dict[str, float],
+    total: float,
+    weights: dict[str, float],
+    level: str | None = None,
+) -> str:
     """Skorun nasıl oluştuğunu adım adım Türkçe metin olarak açıklar."""
+    factor = _tr_num(config.TOTAL_MAX_CLAUSE_FACTOR)
+    level = level or level_for(total)
+    avg = weighted_average(cat_scores, weights)
+    top = max((f.clause_score for f in findings), default=0.0)
     lines = [
         "Skor nasıl hesaplandı?",
         "1) Her madde, risk sözlüğündeki kurallarla tarandı. Madde puanı = "
         "100 × min(1, taban + artırıcı + değer_bonusu) × negatif_çarpan.",
         "   taban = min(1, Σ kural ağırlığı / 2); artırıcı ≤ 0,5; değer bonusu ≤ 0,3; "
-        "karşılıklılık gibi negatif bir ifade varsa çarpan 0,5.",
+        "aynı cümlede karşılıklılık gibi negatif bir ifade varsa çarpan 0,5.",
         "2) Kategori puanı = en yüksek madde puanı + 0,15 × diğer maddelerin puanları (en fazla 100).",
-        "3) Toplam skor = Σ (kategori ağırlığı / 100 × kategori puanı).",
+        "3) Ağırlıklı ortalama = Σ (kategori ağırlığı / 100 × kategori puanı); ağırlıklar risk_lexicon.json'dan.",
+        f"4) Toplam skor = max(ağırlıklı ortalama, {factor} × en yüksek madde puanı), en fazla 100.",
+        f"5) Herhangi bir madde kritikse sözleşme seviyesi en az {tr_upper(config.CRITICAL_CLAUSE_MIN_LEVEL)} olur.",
         "",
         "Kategori katkıları:",
     ]
     for cat in config.CATEGORIES:
-        w = config.CATEGORY_WEIGHTS[cat]
+        w = weights.get(cat, 0.0)
         cs = cat_scores.get(cat, 0.0)
         n = sum(1 for f in findings if f.category == cat)
         lines.append(
             f"  • {config.CATEGORY_LABELS[cat]} (ağırlık {w:g}): kategori puanı {cs:.1f}, "
             f"{n} madde → katkı {w / 100 * cs:.1f}"
         )
-    top = sorted(findings, key=lambda f: -f.clause_score)[:5]
-    if top:
+    ranked = sorted(findings, key=lambda f: -f.clause_score)[:5]
+    if ranked:
         lines.append("")
         lines.append("En yüksek puanlı maddeler:")
-        for f in top:
+        for f in ranked:
             b = f.score_breakdown
             lines.append(
                 f"  • {f.clause.label} / {config.CATEGORY_LABELS.get(f.category, f.category)}: "
                 f"taban {b.get('base', 0):.2f} + artırıcı {b.get('amp', 0):.2f} + değer {b.get('ext', 0):.2f}, "
                 f"çarpan {b.get('neg', 1):.1f} → {f.clause_score:.1f}"
             )
+    floor = config.TOTAL_MAX_CLAUSE_FACTOR * top
     lines.append("")
-    lines.append(f"Toplam skor: {total:.1f} / 100 → seviye: {tr_upper(level_for(total))} ({level_hint(level_for(total))})")
+    lines.append(f"Ağırlıklı ortalama: {round(avg, 1):.1f}")
+    lines.append(f"{factor} × en yüksek madde puanı: {factor} × {top:.1f} = {round(floor, 1):.1f}")
+    note = ""
+    if level != level_for(total):
+        note = f" — kritik madde bulunduğu için seviye en az {tr_upper(config.CRITICAL_CLAUSE_MIN_LEVEL)}"
+    lines.append(f"Toplam skor: {total:.1f} / 100 → seviye: {tr_upper(level)} ({level_hint(level)}){note}")
     return "\n".join(lines)
 
 

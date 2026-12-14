@@ -3,6 +3,7 @@
 
 Örnekler:
     python cli.py scan data/contracts/kira_sozlesmesi_1.docx --mode regex_rag_llm --html out.html --json out.json
+    python cli.py scan data/contracts/kira_sozlesmesi_1.docx --taraf guclu   # kiraya veren gözüyle
     python cli.py scan-dir data/contracts --mode regex
     python cli.py compare a.pdf b.docx
     python cli.py evaluate --modes regex regex_rag regex_rag_llm
@@ -39,7 +40,8 @@ RICH_LEVEL_STYLE = {"düşük": "bold green", "orta": "bold yellow", "yüksek": 
 def print_result(result: ScanResult, verbose: bool = True) -> None:
     """Tarama sonucunu konsola renkli (rich) veya düz metin olarak yazar."""
     risky = result.risky_findings
-    head = (f"{result.file_name} · tür: {result.contract_type} · mod: {config.MODE_LABELS[result.mode]}\n"
+    head = (f"{result.file_name} · tür: {result.contract_type} · mod: {config.MODE_LABELS[result.mode]} · "
+            f"taraf: {config.PERSPECTIVES.get(result.perspective, result.perspective)}\n"
             f"Skor: {result.total_score:.1f} / 100 → {tr_upper(result.level)} ({level_hint(result.level)}) · "
             f"riskli madde: {len({f.clause.id for f in risky})}/{len(result.clauses)} · süre: {result.elapsed_seconds:.2f} sn")
     if console is None:
@@ -60,11 +62,11 @@ def print_result(result: ScanResult, verbose: bool = True) -> None:
     cat_table.add_column("Kategori")
     cat_table.add_column("Ağırlık", justify="right")
     cat_table.add_column("Puan", justify="right")
+    from src.workflow.scorer import level_for
+
     for k in config.CATEGORIES:
         v = result.category_scores.get(k, 0.0)
-        from src.workflow.scorer import level_for
-
-        cat_table.add_row(config.CATEGORY_LABELS[k], f"{config.CATEGORY_WEIGHTS[k]:g}",
+        cat_table.add_row(config.CATEGORY_LABELS[k], f"{result.category_weights.get(k, 0):g}",
                           f"[{RICH_LEVEL_STYLE[level_for(v)]}]{v:.1f}[/]")
     console.print(cat_table)
     if verbose and risky:
@@ -82,7 +84,7 @@ def print_result(result: ScanResult, verbose: bool = True) -> None:
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode)
+    orch = Orchestrator(args.mode, perspective=args.taraf)
     try:
         result = orch.scan(Path(args.file))
     except DocumentReadError as exc:
@@ -99,7 +101,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 def cmd_scan_dir(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode)
+    orch = Orchestrator(args.mode, perspective=args.taraf)
     files = sorted(p for p in Path(args.directory).iterdir() if p.suffix.lower() in config.SUPPORTED_EXTENSIONS)
     if not files:
         print("Klasörde desteklenen dosya bulunamadı.", file=sys.stderr)
@@ -129,7 +131,7 @@ def cmd_scan_dir(args: argparse.Namespace) -> int:
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode)
+    orch = Orchestrator(args.mode, perspective=args.taraf)
     try:
         a, b = orch.scan(Path(args.file_a)), orch.scan(Path(args.file_b))
     except DocumentReadError as exc:
@@ -171,6 +173,14 @@ def cmd_build_index(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_party_option(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--taraf", default=config.DEFAULT_PERSPECTIVE, choices=list(config.PERSPECTIVES),
+        help="Ben hangi tarafım? " + "; ".join(f"{k} = {v}" for k, v in config.PERSPECTIVES.items())
+        + f" (varsayılan: {config.DEFAULT_PERSPECTIVE})",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cli.py", description=f"Sözleşme Risk Tarayıcı — {config.DISCLAIMER}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -181,6 +191,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--html", help="HTML rapor yolu")
     p.add_argument("--json", help="JSON çıktı yolu")
     p.add_argument("--save", action="store_true", help="JSON'u data/results altına kaydet")
+    _add_party_option(p)
     p.set_defaults(func=cmd_scan)
 
     p = sub.add_parser("scan-dir", help="Klasördeki tüm sözleşmeleri tara")
@@ -188,12 +199,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mode", default="regex", choices=config.MODES)
     p.add_argument("--save", action="store_true")
     p.add_argument("--verbose", action="store_true", help="Her dosya için riskli maddeleri de yaz")
+    _add_party_option(p)
     p.set_defaults(func=cmd_scan_dir)
 
     p = sub.add_parser("compare", help="İki sözleşmeyi karşılaştır")
     p.add_argument("file_a")
     p.add_argument("file_b")
     p.add_argument("--mode", default="regex_rag", choices=config.MODES)
+    _add_party_option(p)
     p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("evaluate", help="3 yapıyı P/R/F1 ile karşılaştır")

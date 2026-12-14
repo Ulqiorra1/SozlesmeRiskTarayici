@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
+import config
 from src.models import ExtractedValue
 from src.workflow.cleaner import tr_lower
 
@@ -22,7 +23,6 @@ TENS = {
 MULTIPLIERS = {"yüz": 100, "bin": 1000, "milyon": 1_000_000}
 NUMBER_WORDS = set(ONES) | set(TENS) | set(MULTIPLIERS)
 _NUM_WORD_ALT = "|".join(sorted(NUMBER_WORDS, key=len, reverse=True))
-WORD_NUMBER_RE = re.compile(rf"\b(?:(?:{_NUM_WORD_ALT})\s*)+\b")
 
 MONTHS = {
     "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
@@ -79,25 +79,30 @@ def parse_tr_number(raw: str) -> float | None:
 # Desenler (tr_lower edilmiş metne uygulanır)
 # --------------------------------------------------------------------------
 NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?"
-WORDNUM = rf"(?:(?:{_NUM_WORD_ALT})\s*)+"
-CURRENCY = r"(?:tl|türk\s+lirası|₺|try|usd|abd\s+doları|dolar|\$|eur|euro|avro|€)"
+# Yazıyla sayı: her sayı kelimesi tam kelime olmalı ("son" içindeki "on", "onay" içindeki "on" sayılmaz)
+WORDNUM = rf"\b(?:(?:{_NUM_WORD_ALT})\b\s*)+"
+CURRENCY = (
+    r"(?:tl|türk\s+lirası|₺|try|usd|abd\s+doları|dolar|\$|eur|euro|avro|€"
+    r"|gbp|ingiliz\s+sterlini|sterlin|£)"
+)
 CURRENCY_NORMALIZE = {
     "tl": "TL", "türk lirası": "TL", "₺": "TL", "try": "TL",
     "usd": "USD", "abd doları": "USD", "dolar": "USD", "$": "USD",
     "eur": "EUR", "euro": "EUR", "avro": "EUR", "€": "EUR",
+    "gbp": "GBP", "ingiliz sterlini": "GBP", "sterlin": "GBP", "£": "GBP",
 }
 
 AMOUNT_RE = re.compile(
-    rf"(?P<pre>₺|\$|€)\s?(?P<n1>{NUM})"
+    rf"(?P<pre>₺|\$|€|£)\s?(?P<n1>{NUM})"
     rf"|(?P<n2>{NUM})\s?(?:\([^)]{{0,60}}\)\s?)?(?P<cur>{CURRENCY})(?![a-zçğıöşü])"
-    rf"|(?P<w>{WORDNUM})(?P<cur2>türk\s+lirası|tl|dolar|euro|avro)(?![a-zçğıöşü])"
+    rf"|(?P<w>{WORDNUM})(?P<cur2>türk\s+lirası|tl|dolar|euro|avro|sterlin)(?![a-zçğıöşü])"
 )
 MULTIPLIER_RE = re.compile(
     rf"(?P<n>\d+|{WORDNUM})\s*(?:\([^)]{{0,20}}\)\s*)?(?:aylık|yıllık|katı|misli)\s+"
     rf"(?P<what>kira|ücret|hizmet|abonelik|brüt|net|aidat)\w*(?:\s+bedel\w*|\s+ücret\w*)?"
 )
 DURATION_RE = re.compile(
-    rf"(?P<n>\d+|{WORDNUM})\s*(?:\((?P<paren>[^)]{{1,25}})\)\s*)?"
+    rf"(?P<n>(?<![\d.,])(?:{NUM})|{WORDNUM})\s*(?:\((?P<paren>[^)]{{1,25}})\)\s*)?"
     rf"(?P<unit>iş\s+günü|gün|hafta|ay|yıl|sene)(?![a-zçğıöşü])(?!\s*(?:lık|lik|luk|lük))"
 )
 DATE_NUM_RE = re.compile(r"(?<!\d)(?P<d>\d{1,2})[./-](?P<m>\d{1,2})[./-](?P<y>\d{4})(?!\d)")
@@ -107,6 +112,18 @@ DATE_TEXT_RE = re.compile(
 PERCENT_RE = re.compile(rf"%\s?(?P<n>{NUM})|yüzde\s+(?P<n2>{NUM}|{WORDNUM})")
 
 DAYS_PER_UNIT = {"gün": 1, "iş günü": 1, "hafta": 7, "ay": 30, "yıl": 365, "sene": 365}
+# Ardışık süreler ("2 yıl 6 ay") büyükten küçüğe birim sırasıyla yazılmışsa tek süre olarak toplanır
+UNIT_RANK = {"yıl": 4, "sene": 4, "ay": 3, "hafta": 2, "gün": 1, "iş günü": 1}
+_DURATION_JOIN = re.compile(r"\s*(?:ve\s+)?")
+
+
+def to_try(value: float, unit: str | None) -> float | None:
+    """Tutarı TL'ye çevirir. Döviz için `config.FX_RATES_TRY`'deki YAKLAŞIK, SABİT kur kullanılır
+    (güncel kur değildir). Bilinmeyen para biriminde None döner."""
+    if unit == "TL":
+        return float(value)
+    rate = config.FX_RATES_TRY.get(unit or "")
+    return float(value) * rate if rate else None
 
 
 def _number_from(raw: str) -> float | None:
@@ -147,7 +164,12 @@ def extract_multipliers(text: str, lowered: str) -> list[ExtractedValue]:
 
 
 def extract_durations(text: str, lowered: str) -> list[ExtractedValue]:
-    out = []
+    """Süreleri gün cinsinden çıkarır.
+
+    - Ondalık süreler desteklenir: "1,5 yıl" → 547 gün, "0,5 ay" → 15 gün (tam güne aşağı yuvarlanır).
+    - Ardışık süreler toplanır: "2 yıl 6 ay" → 910 gün, "1 yıl ve 6 ay" → 545 gün.
+    """
+    parts: list[tuple[int, int, float, int]] = []  # (başlangıç, bitiş, gün, birim sırası)
     for m in DURATION_RE.finditer(lowered):
         n_raw = m.group("n")
         value = _number_from(n_raw)
@@ -159,9 +181,19 @@ def extract_durations(text: str, lowered: str) -> list[ExtractedValue]:
         if m.group("paren") and m.group("paren").strip().isdigit():
             value = float(m.group("paren").strip())
         unit = re.sub(r"\s+", " ", m.group("unit"))
-        days = value * DAYS_PER_UNIT[unit]
-        out.append(ExtractedValue("duration", text[m.start():m.end()], float(days), "gün"))
-    return out
+        parts.append((m.start(), m.end(), value * DAYS_PER_UNIT[unit], UNIT_RANK[unit]))
+
+    merged: list[tuple[int, int, float, int]] = []
+    for start, end, days, rank in parts:
+        if merged:
+            p_start, p_end, p_days, p_rank = merged[-1]
+            if rank < p_rank and _DURATION_JOIN.fullmatch(lowered[p_end:start]):
+                merged[-1] = (p_start, end, p_days + days, rank)
+                continue
+        merged.append((start, end, days, rank))
+    return [
+        ExtractedValue("duration", text[start:end], float(int(days)), "gün") for start, end, days, _ in merged
+    ]
 
 
 def extract_dates(text: str, lowered: str) -> list[ExtractedValue]:
@@ -209,5 +241,6 @@ if __name__ == "__main__":
     for s in [
         "150.000,00 TL cezai şart", "on beş (15) gün içinde", "1 Ocak 2027 tarihinde",
         "yüzde yirmi oranında", "3 aylık kira bedeli tutarında", "beş bin Türk Lirası", "₺1.250",
+        "1,5 yıl süreyle", "2 yıl 6 ay boyunca", "son gün", "£2.000",
     ]:
         print(s, "→", [(v.kind, v.value, v.unit) for v in extract_values(s)])

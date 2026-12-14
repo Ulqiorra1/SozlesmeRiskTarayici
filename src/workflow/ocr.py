@@ -202,9 +202,12 @@ def preprocess_image(img: ImageLike, dpi: float | None = None):
         factor = config.OCR_DPI / dpi
     else:  # DPI bilgisi yok (fotoğraf): genişliği A4 @ 300 DPI'a yaklaştır
         factor = A4_WIDTH_300DPI / w if w < A4_WIDTH_300DPI * 0.8 else 1.0
-    factor = min(MAX_UPSCALE, factor)
+    # DPI'dan bağımsız üst sınır: büyütme hedef genişliği A4 @ 300 DPI'ı (2480 px) aşmasın;
+    # zaten daha geniş görüntüler hiç büyütülmez.
+    factor = min(MAX_UPSCALE, factor, A4_WIDTH_300DPI / w)
     if factor > 1.05:
-        gray = cv2.resize(gray, (int(w * factor), int(h * factor)), interpolation=cv2.INTER_CUBIC)
+        new_size = (int(round(w * factor)), int(round(h * factor)))
+        gray = cv2.resize(gray, new_size, interpolation=cv2.INTER_CUBIC)
 
     binary = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 15)
     angle = estimate_skew(binary)
