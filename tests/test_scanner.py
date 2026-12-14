@@ -92,8 +92,9 @@ def test_match_spans_point_to_original_text(lexicon):
     text = "KİRAYA VEREN, sözleşmeyi DİLEDİĞİ ZAMAN feshedebilir."
     clause = Clause(0, None, None, text, 0, len(text))
     findings = scan_clause(clause, lexicon)
-    assert findings
-    for m in findings[0].matches:
+    finding = next(f for f in findings if f.category == "tek_tarafli_fesih")
+    assert finding.matches
+    for m in finding.matches:
         assert text[m.span[0]:m.span[1]] == m.matched_text
 
 

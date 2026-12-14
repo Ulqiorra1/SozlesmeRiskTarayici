@@ -2,7 +2,12 @@
 """LLM istemcileri: Ollama (yerel), OpenAI-uyumlu API ve Null (LLM yok).
 
 LLM yalnızca açıklama ve ikinci görüş üretir; skoru belirlemez.
-Yanıtlar `data/results/llm_cache.json` dosyasında önbelleğe alınır.
+
+Önbellek (`data/results/llm_cache.sqlite3`, SQLite):
+- Yalnızca doğrulayıcıdan (şema kontrolü) geçen yanıtlar yazılır; bozuk yanıt önbelleği kirletmez.
+- Anahtar: sağlayıcı + model + temperature + seed + json_mode + istemler. İstemdeki rastgele veri
+  etiketi (<madde_xxxxxxxxxxxx>) anahtardan çıkarılır; böylece aynı madde tekrar sorulduğunda önbellek çalışır.
+- SQLite yazımları atomiktir (yarım yazılmış dosya oluşmaz) ve iş parçacıkları arasında güvenlidir.
 """
 from __future__ import annotations
 
@@ -10,16 +15,21 @@ import hashlib
 import json
 import logging
 import re
+import sqlite3
 import threading
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import requests
 
 import config
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
+# Her çağrıda değişen veri etiketi; önbellek anahtarına girmez
+_DATA_TAG_RE = re.compile(r"madde_[0-9a-f]{12}")
 
 
 class LLMError(Exception):
@@ -46,34 +56,53 @@ def extract_json(text: str) -> dict[str, Any] | None:
 
 
 class LLMCache:
-    """İstem özeti (SHA-256) → yanıt önbelleği (JSON dosyası)."""
+    """Anahtar (SHA-256) → doğrulanmış yanıt önbelleği (SQLite).
 
-    _lock = threading.Lock()
+    Dosya açılamaz veya bozuksa önbellek sessizce devre dışı kalır (yalnızca uyarı loglanır).
+    """
 
     def __init__(self, path: Path | str = config.LLM_CACHE_PATH) -> None:
         self.path = Path(path)
-        self._data: dict[str, str] = {}
-        if self.path.exists():
-            try:
-                self._data = json.loads(self.path.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
-                logger.warning("LLM önbelleği okunamadı; boş önbellekle devam ediliyor.")
+        self._lock = threading.Lock()
+        self._con: sqlite3.Connection | None = None
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            con = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
+            con.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            con.commit()
+            self._con = con
+        except (sqlite3.Error, OSError) as exc:
+            logger.warning("LLM önbelleği açılamadı (%s); önbelleksiz devam ediliyor.", exc)
 
     @staticmethod
     def key(*parts: str) -> str:
         return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
 
     def get(self, key: str) -> str | None:
-        return self._data.get(key)
+        if self._con is None:
+            return None
+        try:
+            with self._lock:
+                row = self._con.execute("SELECT value FROM cache WHERE key = ?", (key,)).fetchone()
+        except sqlite3.Error as exc:
+            logger.warning("LLM önbelleği okunamadı: %s", exc)
+            return None
+        return row[0] if row else None
 
     def set(self, key: str, value: str) -> None:
+        if self._con is None:
+            return
+        try:
+            with self._lock, self._con:  # işlem: ya tamamen yazılır ya hiç
+                self._con.execute("INSERT OR REPLACE INTO cache (key, value) VALUES (?, ?)", (key, value))
+        except sqlite3.Error as exc:
+            logger.warning("LLM önbelleği yazılamadı: %s", exc)
+
+    def __len__(self) -> int:
+        if self._con is None:
+            return 0
         with self._lock:
-            self._data[key] = value
-            try:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                self.path.write_text(json.dumps(self._data, ensure_ascii=False, indent=1), encoding="utf-8")
-            except OSError as exc:
-                logger.warning("LLM önbelleği yazılamadı: %s", exc)
+            return int(self._con.execute("SELECT COUNT(*) FROM cache").fetchone()[0])
 
 
 class LLMClient(ABC):
@@ -81,10 +110,15 @@ class LLMClient(ABC):
 
     name: str = "soyut"
     model: str = ""
+    # True: metin kullanıcının makinesinden çıkıp dış bir sunucuya gider (açık onay gerekir)
+    external: bool = False
 
     def __init__(self, cache: LLMCache | None = None) -> None:
         self.cache = cache
-        self.call_count = 0  # gerçek (önbellek dışı) çağrı sayısı
+        self.temperature: float = config.LLM_TEMPERATURE
+        self.seed: int = config.LLM_SEED
+        # Tek isteğin zaman aşımı (sn); Açıklayıcı ajan kalan zaman bütçesine göre düşürür
+        self.timeout: float = config.LLM_TIMEOUT_SECONDS
 
     @abstractmethod
     def _call(self, system: str, user: str, json_mode: bool) -> str:
@@ -94,31 +128,54 @@ class LLMClient(ABC):
     def is_available(self) -> bool:
         """Sağlayıcıya erişilebiliyor mu?"""
 
+    def cache_key(self, system: str, user: str, json_mode: bool) -> str:
+        """Önbellek anahtarı: sağlayıcı, model, temperature, seed, json_mode ve istemler."""
+        return LLMCache.key(
+            self.name, self.model, repr(float(self.temperature)), str(self.seed), str(json_mode),
+            _DATA_TAG_RE.sub("madde_ETIKET", system), _DATA_TAG_RE.sub("madde_ETIKET", user),
+        )
+
     def generate(self, system: str, user: str, json_mode: bool = True) -> str:
-        """Metin üretir; önbellekte varsa önbellekten döndürür."""
-        key = LLMCache.key(self.name, self.model, system, user, str(json_mode))
-        if self.cache:
+        """Önbelleğe bakmadan ham metin üretir."""
+        return self._call(system, user, json_mode)
+
+    def generate_validated(
+        self,
+        system: str,
+        user: str,
+        validate: Callable[[dict[str, Any], str], T | None],
+        retry_suffix: str = "",
+    ) -> tuple[T, str]:
+        """JSON yanıt üretir ve `validate(veri, ham)` ile doğrular.
+
+        - Önbellekte geçerli bir yanıt varsa onu döndürür.
+        - Bozuk JSON veya şema hatasında 1 kez (`retry_suffix` eklenerek) yeniden ister.
+        - Yalnızca doğrulamadan geçen yanıt önbelleğe yazılır; iki deneme de başarısızsa LLMError.
+        """
+        key = self.cache_key(system, user, True)
+        if self.cache is not None:  # boş önbellek de geçerlidir (LLMCache.__len__ == 0 → falsy)
             cached = self.cache.get(key)
             if cached is not None:
-                return cached
-        response = self._call(system, user, json_mode)
-        self.call_count += 1
-        if self.cache and response:
-            self.cache.set(key, response)
-        return response
+                data = extract_json(cached)
+                value = validate(data, cached) if data is not None else None
+                if value is not None:
+                    return value, cached
+        prompts = (user, user + retry_suffix)
+        for attempt, prompt in enumerate(prompts):
+            raw = self.generate(system, prompt, json_mode=True)
+            data = extract_json(raw)
+            value = validate(data, raw) if data is not None else None
+            if value is not None:
+                if self.cache is not None:
+                    self.cache.set(key, raw)
+                return value, raw
+            if attempt == 0:
+                logger.warning("%s şemaya uymayan yanıt döndürdü; 1 kez yeniden isteniyor.", self.name)
+        raise LLMError("LLM şemaya uyan geçerli bir JSON üretmedi.")
 
     def generate_json(self, system: str, user: str, retry_suffix: str = "") -> tuple[dict[str, Any], str]:
-        """JSON yanıt üretir. Bozuk JSON'da 1 kez yeniden ister; yine olmazsa LLMError fırlatır."""
-        raw = self.generate(system, user, json_mode=True)
-        data = extract_json(raw)
-        if data is not None:
-            return data, raw
-        logger.warning("%s bozuk JSON döndürdü; yeniden isteniyor.", self.name)
-        raw = self.generate(system, user + retry_suffix, json_mode=True)
-        data = extract_json(raw)
-        if data is None:
-            raise LLMError("LLM geçerli JSON üretmedi.")
-        return data, raw
+        """Herhangi bir JSON nesnesi üretir (şema kontrolü olmadan)."""
+        return self.generate_validated(system, user, lambda data, raw: data, retry_suffix)
 
     @property
     def display_name(self) -> str:
@@ -171,12 +228,12 @@ class OllamaClient(LLMClient):
             "model": self.model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "stream": False,
-            "options": {"temperature": config.LLM_TEMPERATURE, "seed": config.LLM_SEED},
+            "options": {"temperature": self.temperature, "seed": self.seed},
         }
         if json_mode:
             payload["format"] = "json"
         try:
-            resp = requests.post(f"{self.host}/api/chat", json=payload, timeout=config.LLM_TIMEOUT_SECONDS)
+            resp = requests.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
             resp.raise_for_status()
             return resp.json().get("message", {}).get("content", "")
         except requests.RequestException as exc:
@@ -186,10 +243,11 @@ class OllamaClient(LLMClient):
 class OpenAICompatibleClient(LLMClient):
     """OpenAI-uyumlu uç noktalar (OpenAI, Groq, LM Studio vb.).
 
-    DİKKAT: Bu sağlayıcı seçildiğinde sözleşme metni harici bir API'ye gönderilir.
+    DİKKAT: Bu sağlayıcı seçildiğinde sözleşme metni dış bir sunucuya gönderilir (config.EXTERNAL_API_WARNING).
     """
 
     name = "openai"
+    external = True
 
     def __init__(self, base_url: str = config.OPENAI_BASE_URL, api_key: str = config.OPENAI_API_KEY,
                  model: str = config.OPENAI_MODEL, cache: LLMCache | None = None) -> None:
@@ -231,10 +289,9 @@ class OpenAICompatibleClient(LLMClient):
         try:
             from openai import OpenAI  # type: ignore
 
-            client = OpenAI(base_url=self.base_url, api_key=self.api_key or "yok",
-                            timeout=config.LLM_TIMEOUT_SECONDS)
+            client = OpenAI(base_url=self.base_url, api_key=self.api_key or "yok", timeout=self.timeout)
             kwargs: dict[str, Any] = {"model": self.model, "messages": messages,
-                                      "temperature": config.LLM_TEMPERATURE, "seed": config.LLM_SEED}
+                                      "temperature": self.temperature, "seed": self.seed}
             if json_mode:
                 kwargs["response_format"] = {"type": "json_object"}
             completion = client.chat.completions.create(**kwargs)
@@ -244,12 +301,12 @@ class OpenAICompatibleClient(LLMClient):
         except Exception as exc:  # noqa: BLE001
             raise LLMError(f"OpenAI-uyumlu çağrı başarısız: {exc}") from exc
         payload: dict[str, Any] = {"model": self.model, "messages": messages,
-                                   "temperature": config.LLM_TEMPERATURE, "seed": config.LLM_SEED}
+                                   "temperature": self.temperature, "seed": self.seed}
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
         try:
             resp = requests.post(f"{self.base_url}/chat/completions", headers=self._headers(),
-                                 json=payload, timeout=config.LLM_TIMEOUT_SECONDS)
+                                 json=payload, timeout=self.timeout)
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"] or ""
         except (requests.RequestException, KeyError, IndexError) as exc:
@@ -275,18 +332,19 @@ class NullLLMClient(LLMClient):
 def get_llm_client(provider: str | None = None, use_cache: bool = True) -> LLMClient:
     """`LLM_PROVIDER` değerine göre istemci döndürür; erişilemezse NullLLMClient'a düşer."""
     provider = (provider or config.LLM_PROVIDER).lower().strip()
-    cache = LLMCache() if use_cache else None
     client: LLMClient
     if provider == "ollama":
-        client = OllamaClient(cache=cache)
+        client = OllamaClient()
     elif provider == "openai":
-        client = OpenAICompatibleClient(cache=cache)
+        client = OpenAICompatibleClient()
     else:
         return NullLLMClient("LLM_PROVIDER=none: hazır açıklama metinleri kullanılacak.")
     if not client.is_available():
         msg = getattr(client, "status_message", "")
         logger.warning("LLM sağlayıcısı '%s' kullanılamıyor (%s); hazır metinlere düşülüyor.", provider, msg)
         return NullLLMClient(f"{msg} Hazır açıklama metinleri kullanılacak.")
+    if use_cache:  # önbellek dosyası yalnızca gerçekten bir LLM kullanılacaksa açılır
+        client.cache = LLMCache()
     return client
 
 

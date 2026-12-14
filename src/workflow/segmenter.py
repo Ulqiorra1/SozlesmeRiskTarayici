@@ -100,7 +100,7 @@ def _find_numbered(text: str, start: int, end: int, regex: re.Pattern) -> list[t
     out = []
     for m in regex.finditer(text, start, end):
         num = m.group("num")
-        out.append((m.start("num") if "(" not in num else m.start("num"), num.rstrip("."), _title_from_rest(m.group("rest"))))
+        out.append((m.start("num"), num.rstrip("."), _title_from_rest(m.group("rest"))))
     return out
 
 

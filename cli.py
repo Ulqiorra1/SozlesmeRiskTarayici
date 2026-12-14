@@ -6,12 +6,16 @@
     python cli.py scan data/contracts/kira_sozlesmesi_1.docx --taraf guclu   # kiraya veren gözüyle
     python cli.py scan-dir data/contracts --mode regex
     python cli.py compare a.pdf b.docx
-    python cli.py evaluate --modes regex regex_rag regex_rag_llm
-    python cli.py build-index
+    python cli.py evaluate --modes regex regex_rag regex_rag_llm   # (src.evaluation.evaluate ile aynı seçenekler)
+
+Beklenen hatalar (dosya yok, belge okunamadı, OCR yok, sözlük geçersiz, LLM hatası) Türkçe bir
+mesajla ve 2 çıkış koduyla bildirilir; `scan-dir` bir dosyada hata alınca diğerlerine devam eder
+ve sonda özet verir (hatalı dosya varsa çıkış kodu 1).
 """
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -21,20 +25,58 @@ from src.compare import compare_results, format_comparison
 from src.models import ScanResult
 from src.report.html_report import save_html
 from src.report.json_report import save_json
-from src.workflow.reader import DocumentReadError
+from src.tools.llm_client import LLMError
 from src.workflow.cleaner import tr_upper
-from src.workflow.scorer import level_hint
+from src.workflow.ocr import OcrUnavailableError
+from src.workflow.reader import DocumentReadError
+from src.workflow.scanner import LexiconError
+from src.workflow.scorer import level_for, level_hint
 
 try:
     from rich.console import Console
     from rich.panel import Panel
     from rich.table import Table
+    from rich.text import Text
 
     console: Console | None = Console()
 except ImportError:  # rich yoksa düz metin
     console = None
 
+logger = logging.getLogger("cli")
+
 RICH_LEVEL_STYLE = {"düşük": "bold green", "orta": "bold yellow", "yüksek": "bold dark_orange", "kritik": "bold red"}
+
+EXIT_OK, EXIT_PARTIAL, EXIT_ERROR, EXIT_UNEXPECTED = 0, 1, 2, 3
+
+
+def friendly_error(exc: BaseException) -> str:
+    """Beklenen hata türlerini kullanıcıya gösterilecek Türkçe mesaja çevirir."""
+    if isinstance(exc, LexiconError):
+        return f"Risk sözlüğü geçersiz: {exc}"
+    if isinstance(exc, DocumentReadError):
+        return f"Belge okunamadı: {exc}"
+    if isinstance(exc, OcrUnavailableError):
+        return f"OCR kullanılamıyor: {exc}"
+    if isinstance(exc, LLMError):
+        return f"Yapay zekâ (LLM) hatası: {exc}"
+    if isinstance(exc, FileNotFoundError):
+        return f"Dosya bulunamadı: {exc.filename or exc}"
+    if isinstance(exc, PermissionError):
+        return f"Dosyaya erişim izni yok: {exc.filename or exc}"
+    if isinstance(exc, OSError):
+        return f"Dosya işlemi başarısız: {exc}"
+    if isinstance(exc, ValueError):
+        return f"Geçersiz değer: {exc}"
+    return f"Beklenmeyen hata ({exc.__class__.__name__}): {exc}"
+
+
+EXPECTED_ERRORS: tuple[type[BaseException], ...] = (
+    LexiconError, DocumentReadError, OcrUnavailableError, LLMError, OSError, ValueError,
+)
+
+
+def _err(message: str) -> None:
+    print(f"Hata: {message}", file=sys.stderr)
 
 
 def print_result(result: ScanResult, verbose: bool = True) -> None:
@@ -57,39 +99,46 @@ def print_result(result: ScanResult, verbose: bool = True) -> None:
         print(config.DISCLAIMER)
         return
     style = RICH_LEVEL_STYLE[result.level]
-    console.print(Panel(head, title="Sözleşme Risk Tarayıcı", border_style=style.split()[-1]))
+    # Dosya adı ve uyarılar rich biçimlendirmesi olarak yorumlanmasın
+    console.print(Panel(Text(head), title="Sözleşme Risk Tarayıcı", border_style=style.split()[-1]))
     cat_table = Table(title="Kategori puanları")
     cat_table.add_column("Kategori")
     cat_table.add_column("Ağırlık", justify="right")
     cat_table.add_column("Puan", justify="right")
-    from src.workflow.scorer import level_for
-
     for k in config.CATEGORIES:
         v = result.category_scores.get(k, 0.0)
         cat_table.add_row(config.CATEGORY_LABELS[k], f"{result.category_weights.get(k, 0):g}",
                           f"[{RICH_LEVEL_STYLE[level_for(v)]}]{v:.1f}[/]")
     console.print(cat_table)
     if verbose and risky:
+        from rich.markup import escape
+
         table = Table(title="Riskli maddeler (≥ 25 puan)")
         for col in ("Seviye", "Puan", "Madde", "Kategori", "Değerler"):
             table.add_column(col)
         for f in risky:
             values = "; ".join(v.display() for v in f.extracted[:3])
             table.add_row(f"[{RICH_LEVEL_STYLE[f.severity]}]{f.severity}[/]", f"{f.clause_score:.1f}",
-                          f.clause.label, config.CATEGORY_LABELS[f.category], values)
+                          escape(f.clause.label), config.CATEGORY_LABELS[f.category], escape(values))
         console.print(table)
     for w in result.warnings:
-        console.print(f"[yellow]• {w}[/]")
-    console.print(f"[italic]{config.DISCLAIMER}[/]")
+        console.print(f"• {w}", style="yellow", markup=False)
+    console.print(config.DISCLAIMER, style="italic", markup=False)
+
+
+def _orchestrator(args: argparse.Namespace) -> Orchestrator:
+    orch = Orchestrator(args.mode, perspective=args.taraf, allow_external_llm=args.harici_api_onayi)
+    if getattr(orch.llm, "external", False) and orch.llm.is_available():
+        if args.harici_api_onayi:
+            print(f"Uyarı: {config.EXTERNAL_API_WARNING}", file=sys.stderr)
+        else:
+            print(f"Uyarı: {config.EXTERNAL_API_WARNING} Onay verilmediği için yapay zekâ görüşü alınmayacak "
+                  "(onaylamak için --harici-api-onayi).", file=sys.stderr)
+    return orch
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode, perspective=args.taraf)
-    try:
-        result = orch.scan(Path(args.file))
-    except DocumentReadError as exc:
-        print(f"Hata: {exc}", file=sys.stderr)
-        return 2
+    result = _orchestrator(args).scan(Path(args.file))
     print_result(result)
     if args.html:
         print(f"HTML rapor: {save_html(result, args.html)}")
@@ -97,87 +146,74 @@ def cmd_scan(args: argparse.Namespace) -> int:
         print(f"JSON çıktı: {save_json(result, args.json)}")
     elif args.save:
         print(f"JSON çıktı: {save_json(result)}")
-    return 0
+    return EXIT_OK
 
 
 def cmd_scan_dir(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode, perspective=args.taraf)
-    files = sorted(p for p in Path(args.directory).iterdir() if p.suffix.lower() in config.SUPPORTED_EXTENSIONS)
+    directory = Path(args.directory)
+    if not directory.is_dir():
+        raise FileNotFoundError(2, "Klasör bulunamadı", str(directory))
+    files = sorted(p for p in directory.iterdir() if p.suffix.lower() in config.SUPPORTED_EXTENSIONS)
     if not files:
-        print("Klasörde desteklenen dosya bulunamadı.", file=sys.stderr)
-        return 1
-    rows = []
+        _err(f"Klasörde desteklenen dosya bulunamadı ({', '.join(config.SUPPORTED_EXTENSIONS)}).")
+        return EXIT_PARTIAL
+    orch = _orchestrator(args)
+    rows: list[tuple[str, str, float, str, int]] = []
+    failed: list[tuple[str, str]] = []
     for path in files:
         try:
             result = orch.scan(path)
-        except DocumentReadError as exc:
-            print(f"{path.name}: okunamadı ({exc})", file=sys.stderr)
+            if args.save:
+                save_json(result)
+        except Exception as exc:  # noqa: BLE001 - bir dosyadaki hata diğerlerini durdurmaz
+            if not isinstance(exc, EXPECTED_ERRORS):
+                logger.exception("%s taranırken beklenmeyen hata", path.name)
+            failed.append((path.name, friendly_error(exc)))
+            _err(f"{path.name}: {friendly_error(exc)}")
             continue
         print_result(result, verbose=args.verbose)
-        if args.save:
-            save_json(result)
         rows.append((path.name, result.contract_type, result.total_score, result.level, len(result.risky_findings)))
-    if console is not None:
+    if console is not None and rows:
         table = Table(title="Özet")
         for col in ("Dosya", "Tür", "Skor", "Seviye", "Riskli bulgu"):
             table.add_column(col)
         for name, ctype, score, level, n in rows:
             table.add_row(name, ctype, f"{score:.1f}", f"[{RICH_LEVEL_STYLE[level]}]{level}[/]", str(n))
         console.print(table)
-    else:
+    elif rows:
         for row in rows:
             print(" | ".join(str(x) for x in row))
-    return 0
+    print(f"\nÖzet: {len(rows)} dosya tarandı, {len(failed)} dosya okunamadı.")
+    for name, message in failed:
+        print(f"  ✗ {name}: {message}")
+    return EXIT_PARTIAL if failed else EXIT_OK
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
-    orch = Orchestrator(args.mode, perspective=args.taraf)
-    try:
-        a, b = orch.scan(Path(args.file_a)), orch.scan(Path(args.file_b))
-    except DocumentReadError as exc:
-        print(f"Hata: {exc}", file=sys.stderr)
-        return 2
+    orch = _orchestrator(args)
+    a, b = orch.scan(Path(args.file_a)), orch.scan(Path(args.file_b))
     print(format_comparison(compare_results(a, b)))
     print(config.DISCLAIMER)
-    return 0
+    return EXIT_OK
 
 
 def cmd_evaluate(args: argparse.Namespace) -> int:
-    from src.evaluation.evaluate import (
-        OCR_COLUMNS,
-        SUMMARY_COLUMNS,
-        load_ocr_rows,
-        run_evaluation,
-        summary_rows,
-        to_markdown,
-    )
+    """Değerlendirmeyi `src.evaluation.evaluate.main`'e devreder (seçenekler ve çıktı tek yerde)."""
+    from src.evaluation import evaluate
 
-    results, paths = run_evaluation(args.modes, include_ocr=args.include_ocr)
-    print(to_markdown(summary_rows(results), SUMMARY_COLUMNS + ["LLM çağrısı", "Not"]))
-    if args.include_ocr:
-        if "ocr" in paths:
-            print("\nOCR etkisi (dijital ve taranmış sürüm):")
-            print(to_markdown(load_ocr_rows(paths["ocr"]), OCR_COLUMNS))
-        else:
-            print("\nOCR karşılaştırması yapılamadı (Tesseract kurulu değil veya taranmış örnek yok).")
-    for key, p in paths.items():
-        print(f"{key}: {p}")
-    return 0
+    return evaluate.main(list(args.eval_args))
 
 
-def cmd_build_index(_args: argparse.Namespace) -> int:
-    from src.tools.rag import KnowledgeBase
-
-    kb = KnowledgeBase(force_rebuild=True)
-    print(f"RAG indeksi kuruldu: {len(kb.notes)} not → {config.RAG_INDEX_PATH}")
-    return 0
-
-
-def _add_party_option(p: argparse.ArgumentParser) -> None:
+def _add_common_options(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--taraf", default=config.DEFAULT_PERSPECTIVE, choices=list(config.PERSPECTIVES),
         help="Ben hangi tarafım? " + "; ".join(f"{k} = {v}" for k, v in config.PERSPECTIVES.items())
         + f" (varsayılan: {config.DEFAULT_PERSPECTIVE})",
+    )
+    p.add_argument(
+        "--harici-api-onayi", action="store_true",
+        help="LLM sağlayıcısı harici bir API ise (OpenAI-uyumlu) sözleşme metninin gönderilmesine açıkça izin ver. "
+             "Verilmezse yalnızca kural tabanlı açıklamalar kullanılır.",
     )
 
 
@@ -191,38 +227,50 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--html", help="HTML rapor yolu")
     p.add_argument("--json", help="JSON çıktı yolu")
     p.add_argument("--save", action="store_true", help="JSON'u data/results altına kaydet")
-    _add_party_option(p)
+    _add_common_options(p)
     p.set_defaults(func=cmd_scan)
 
-    p = sub.add_parser("scan-dir", help="Klasördeki tüm sözleşmeleri tara")
+    p = sub.add_parser("scan-dir", help="Klasördeki tüm sözleşmeleri tara (hatalı dosyaları atlayıp devam eder)")
     p.add_argument("directory")
     p.add_argument("--mode", default="regex", choices=config.MODES)
     p.add_argument("--save", action="store_true")
     p.add_argument("--verbose", action="store_true", help="Her dosya için riskli maddeleri de yaz")
-    _add_party_option(p)
+    _add_common_options(p)
     p.set_defaults(func=cmd_scan_dir)
 
     p = sub.add_parser("compare", help="İki sözleşmeyi karşılaştır")
     p.add_argument("file_a")
     p.add_argument("file_b")
     p.add_argument("--mode", default="regex_rag", choices=config.MODES)
-    _add_party_option(p)
+    _add_common_options(p)
     p.set_defaults(func=cmd_compare)
 
-    p = sub.add_parser("evaluate", help="3 yapıyı P/R/F1 ile karşılaştır")
-    p.add_argument("--modes", nargs="+", default=config.MODES, choices=config.MODES)
-    p.add_argument("--include-ocr", action="store_true", help="Dijital / taranmış (OCR) sürüm karşılaştırması")
+    # Seçenekler src.evaluation.evaluate.main tarafından ayrıştırılır (cli.py evaluate --help)
+    p = sub.add_parser("evaluate", help="3 yapıyı P/R/F1 ile karşılaştır (cli.py evaluate --help)", add_help=False)
     p.set_defaults(func=cmd_evaluate)
-
-    p = sub.add_parser("build-index", help="RAG indeksini yeniden kur")
-    p.set_defaults(func=cmd_build_index)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     config.setup_logging()
-    args = build_parser().parse_args(argv)
-    return args.func(args)
+    parser = build_parser()
+    args, extra = parser.parse_known_args(argv)
+    if args.command == "evaluate":
+        args.eval_args = extra
+    elif extra:
+        parser.error(f"tanınmayan argümanlar: {' '.join(extra)}")
+    try:
+        return args.func(args)
+    except EXPECTED_ERRORS as exc:
+        _err(friendly_error(exc))
+        return EXIT_ERROR
+    except KeyboardInterrupt:
+        _err("İşlem kullanıcı tarafından durduruldu.")
+        return 130
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Beklenmeyen hata")
+        _err(friendly_error(exc))
+        return EXIT_UNEXPECTED
 
 
 if __name__ == "__main__":

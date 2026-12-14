@@ -14,7 +14,7 @@ from typing import Any
 import config
 from src.agents.base import BaseAgent
 from src.models import Finding, LegalNote, ScanResult
-from src.workflow.cleaner import tr_lower
+from src.utils import norm
 
 STRONG_DIVERGENCE = (
     "⚠️ Kural tabanlı tarayıcı ile yapay zekâ görüşü belirgin şekilde ayrışıyor. "
@@ -27,6 +27,9 @@ POSSIBLE_FALSE_ALARM = (
     "⚠️ Olası yanlış alarm veya bağlama bağlı risk: kurallar maddeyi riskli buldu, "
     "yapay zekâ riskli görmedi. Maddeyi bağlamıyla birlikte değerlendirin."
 )
+# Kural puanı eşiğin altındayken LLM'in riskli bulduğu maddeler. LLM şu an yalnızca puanı
+# LLM_CALL_THRESHOLD (25) üzerindeki maddelere sorulduğundan bu dal ancak C modunda tüm maddeler
+# LLM'e gönderildiğinde (planlanan değişiklik) tetiklenir; o değişiklik için korunuyor.
 LLM_MORE_RISKY = (
     "⚠️ Yapay zekâ bu maddeyi riskli buldu ancak kural puanı düşük. Kural setinin kaçırdığı bir risk olabilir."
 )
@@ -59,14 +62,10 @@ def _numbers(text: str) -> set[str]:
     return nums
 
 
-def _norm(text: str) -> str:
-    return re.sub(r"[^a-zçğıöşü0-9]", "", tr_lower(text))
-
-
 def unknown_sources(cited: list[str], notes: list[LegalNote]) -> list[str]:
     """LLM'in atıf yaptığı ama getirilen notlarda olmayan kaynakları döndürür."""
     note_nums = set().union(*[_numbers(n.source) for n in notes]) if notes else set()
-    note_texts = [_norm(n.source + " " + n.title) for n in notes]
+    note_texts = [norm(n.source + " " + n.title, alnum=True) for n in notes]
     bad: list[str] = []
     for src in cited:
         nums = _numbers(src)
@@ -74,7 +73,7 @@ def unknown_sources(cited: list[str], notes: list[LegalNote]) -> list[str]:
         if nums:
             if not nums.issubset(note_nums):
                 bad.append(src)
-        elif not any(_norm(src) and _norm(src) in t for t in note_texts):
+        elif not any(norm(src, alnum=True) and norm(src, alnum=True) in t for t in note_texts):
             bad.append(src)
     return bad
 

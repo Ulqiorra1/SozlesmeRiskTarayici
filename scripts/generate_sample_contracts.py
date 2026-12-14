@@ -26,7 +26,6 @@ import argparse
 import csv
 import io
 import logging
-import re
 import sys
 from pathlib import Path
 
@@ -34,7 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import config  # noqa: E402
-from src.workflow.cleaner import clean_text, tr_lower  # noqa: E402
+from src.utils import norm  # noqa: E402
+from src.workflow.cleaner import clean_text  # noqa: E402
 from src.workflow.reader import read_document  # noqa: E402
 from src.workflow.segmenter import segment  # noqa: E402
 
@@ -820,10 +820,6 @@ def write_scanned_samples(out_dir: Path, contract: dict | None = None) -> list[P
 # ==========================================================================
 # Etiket (gold label) üretimi
 # ==========================================================================
-def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", tr_lower(text)).strip()
-
-
 def annotated_paragraphs(contract: dict) -> list[tuple[str, set[str]]]:
     paras = list(contract["preamble"])
     for _title, items in contract["clauses"]:
@@ -836,10 +832,10 @@ def build_gold_rows(contract: dict, path: Path) -> list[dict[str, object]]:
     raw, spans = read_document(path)
     cleaned, clean_spans = clean_text(raw, spans)
     clauses = segment(cleaned, clean_spans)
-    paras = [(_norm(t)[:50], labels) for t, labels in annotated_paragraphs(contract)]
+    paras = [(norm(t, lower=True)[:50], labels) for t, labels in annotated_paragraphs(contract)]
     rows = []
     for clause in clauses:
-        norm_clause = _norm(clause.text)
+        norm_clause = norm(clause.text, lower=True)
         labels: set[str] = set()
         for prefix, lab in paras:
             if prefix and prefix in norm_clause:
@@ -847,9 +843,9 @@ def build_gold_rows(contract: dict, path: Path) -> list[dict[str, object]]:
         row: dict[str, object] = {
             "file_name": contract["file"],
             "clause_number": clause.number or "",
-            "clause_text_prefix": re.sub(r"\s+", " ", clause.text)[:60],
+            "clause_text_prefix": norm(clause.text)[:60],
         }
-        for cat in config.CATEGORIES_ORDER_FOR_LABELS:
+        for cat in config.CATEGORIES:
             row[cat] = int(cat in labels)
         rows.append(row)
     return rows
@@ -857,7 +853,7 @@ def build_gold_rows(contract: dict, path: Path) -> list[dict[str, object]]:
 
 def write_gold_labels(rows: list[dict[str, object]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["file_name", "clause_number", "clause_text_prefix", *config.CATEGORIES_ORDER_FOR_LABELS]
+    fields = ["file_name", "clause_number", "clause_text_prefix", *config.CATEGORIES]
     with path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields)
         writer.writeheader()
@@ -889,7 +885,7 @@ def main(argv: list[str] | None = None) -> int:
             all_rows.extend(build_gold_rows(contract, path))
     if not args.no_labels:
         write_gold_labels(all_rows, config.LABELS_PATH)
-        positives = sum(1 for r in all_rows if any(r[c] for c in config.CATEGORIES_ORDER_FOR_LABELS))
+        positives = sum(1 for r in all_rows if any(r[c] for c in config.CATEGORIES))
         logger.info("gold_labels.csv yazıldı: %d satır (%d riskli madde).", len(all_rows), positives)
     if not args.no_ocr:
         try:

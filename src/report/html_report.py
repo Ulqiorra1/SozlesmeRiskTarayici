@@ -7,45 +7,53 @@ from pathlib import Path
 
 import config
 from src.models import KIND_LABELS, Finding, ScanResult
-from src.workflow.cleaner import tr_upper
+from src.utils import badge_html
 from src.workflow.scorer import level_hint
 
-CSS = """
-*{box-sizing:border-box}body{font-family:"Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif;margin:0;background:#000;color:#ededed;line-height:1.5}
-.wrap{max-width:1100px;margin:0 auto;padding:24px}
-a{color:#4f8bf9}
-header{background:#141414;border:1px solid #2a2a2a;color:#ededed;padding:24px;border-radius:12px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-header h1{margin:0 0 6px;font-size:24px}header .meta{color:#b5b5b5;font-size:14px}
-.gauge{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.gauge .inner{width:112px;height:112px;border-radius:50%;background:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gauge .num{font-size:36px;font-weight:700}.gauge .of{font-size:12px;color:#888}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;color:#111;font-weight:700;font-size:13px}
-section{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:20px;margin-top:18px}
-h2{margin-top:0;font-size:19px;border-bottom:1px solid #2a2a2a;padding-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #2a2a2a;padding:7px 8px;text-align:left;vertical-align:top}
-th{background:#1c1c1c;color:#cfcfcf}
-.bar{height:10px;border-radius:5px;background:#2a2a2a;overflow:hidden;min-width:120px}.bar span{display:block;height:100%}
-pre.explain{white-space:pre-wrap;background:#0b0b0b;border:1px solid #2a2a2a;padding:12px;border-radius:8px;font-size:13px;color:#ededed}
-.fulltext{white-space:pre-wrap;font-size:14px;max-height:none;color:#ededed}
-.cl{border-radius:4px;padding:1px 0;color:#fafafa}.m{font-weight:700;text-decoration:underline;text-decoration-thickness:2px}
-.card{background:#141414;border:1px solid #2a2a2a;border-left:6px solid #666;border-radius:12px;padding:14px 16px;margin:14px 0}
-.card h3{margin:0 0 6px;font-size:16px}.card .clause{border-radius:8px;padding:10px;font-size:14px;white-space:pre-wrap;color:#fafafa}
-.card .lbl{font-weight:600;color:#9aa5b1;font-size:13px;margin-top:10px}
-.warn{background:rgba(251,140,0,.12);border:1px solid #6b3d00;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
-.info{background:rgba(79,139,249,.12);border:1px solid #23406f;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
-.note{font-size:13px;background:#0b0b0b;border:1px solid #2a2a2a;border-radius:6px;padding:6px 8px;margin:4px 0}
-small{color:#a0a0a0}
-footer{margin:22px 0 8px;font-size:11px;color:#888;text-align:right}
-.legend span{display:inline-block;margin-right:12px;font-size:13px}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
+_CSS_TEMPLATE = """
+*{{box-sizing:border-box}}body{{font-family:"Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif;margin:0;background:{bg};color:{text};line-height:1.5}}
+.wrap{{max-width:1100px;margin:0 auto;padding:24px}}
+a{{color:{primary}}}
+header{{background:{card};border:1px solid {border};color:{text};padding:24px;border-radius:12px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}}
+header h1{{margin:0 0 6px;font-size:24px}}header .meta{{color:#b5b5b5;font-size:14px}}
+.gauge{{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}}
+.gauge .inner{{width:112px;height:112px;border-radius:50%;background:{card};display:flex;flex-direction:column;align-items:center;justify-content:center}}
+.gauge .num{{font-size:36px;font-weight:700}}.gauge .of{{font-size:12px;color:{muted}}}
+.badge{{display:inline-block;padding:3px 10px;border-radius:999px;color:#111;font-weight:700;font-size:13px}}
+section{{background:{card};border:1px solid {border};border-radius:12px;padding:20px;margin-top:18px}}
+h2{{margin-top:0;font-size:19px;border-bottom:1px solid {border};padding-bottom:6px}}
+table{{border-collapse:collapse;width:100%;font-size:14px}}th,td{{border-bottom:1px solid {border};padding:7px 8px;text-align:left;vertical-align:top}}
+th{{background:#1c1c1c;color:#cfcfcf}}
+.bar{{height:10px;border-radius:5px;background:{border};overflow:hidden;min-width:120px}}.bar span{{display:block;height:100%}}
+pre.explain{{white-space:pre-wrap;background:#0b0b0b;border:1px solid {border};padding:12px;border-radius:8px;font-size:13px;color:{text}}}
+.fulltext{{white-space:pre-wrap;font-size:14px;max-height:none;color:{text}}}
+.cl{{border-radius:4px;padding:1px 0;color:#fafafa}}.m{{font-weight:700;text-decoration:underline;text-decoration-thickness:2px}}
+.card{{background:{card};border:1px solid {border};border-left:6px solid #666;border-radius:12px;padding:14px 16px;margin:14px 0}}
+.card h3{{margin:0 0 6px;font-size:16px}}.card .clause{{border-radius:8px;padding:10px;font-size:14px;white-space:pre-wrap;color:#fafafa}}
+.card .lbl{{font-weight:600;color:#9aa5b1;font-size:13px;margin-top:10px}}
+.warn{{background:rgba(251,140,0,.12);border:1px solid #6b3d00;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}}
+.info{{background:rgba(79,139,249,.12);border:1px solid #23406f;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}}
+.note{{font-size:13px;background:#0b0b0b;border:1px solid {border};border-radius:6px;padding:6px 8px;margin:4px 0}}
+small{{color:#a0a0a0}}
+footer{{margin:22px 0 8px;font-size:11px;color:{muted};text-align:right}}
+.legend span{{display:inline-block;margin-right:12px;font-size:13px}}.legend i{{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}}
+.side-by-side{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}}
+.side-by-side>div{{background:{bg};border:1px solid {border};border-radius:8px;padding:10px}}
+.side-by-side h4{{margin:0 0 6px;font-size:14px;color:{primary}}}
+@media (max-width:700px){{.side-by-side{{grid-template-columns:1fr}}}}
 """
+
+
+def build_css() -> str:
+    """Rapor CSS'i; tema renkleri config.THEME_* sabitlerinden gelir (arayüzle aynı)."""
+    return _CSS_TEMPLATE.format(
+        bg=config.THEME_BG, card=config.THEME_CARD_BG, border=config.THEME_BORDER,
+        text=config.THEME_TEXT, muted=config.THEME_MUTED, primary=config.THEME_PRIMARY,
+    )
 
 
 def _e(text: object) -> str:
     return html.escape(str(text), quote=True)
-
-
-def _badge(level: str) -> str:
-    return f'<span class="badge" style="background:{config.LEVEL_COLORS.get(level, "#666")}">{_e(tr_upper(level))}</span>'
 
 
 def _merge_spans(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -125,28 +133,31 @@ def render_finding_card(finding: Finding) -> str:
     notes = "".join(
         f'<div class="note"><b>{_e(n.source)}</b> – {_e(n.title)}: {_e(n.text)}</div>' for n in finding.legal_notes
     ) or "<em>Bu modda hukuki dayanak getirilmedi (Yalnızca regex).</em>"
-    llm = "<em>Yapay zekâ görüşü yok (LLM kapalı veya bu mod LLM içermiyor).</em>"
     if finding.llm_opinion:
         op = finding.llm_opinion
         llm = (
-            f"{_badge(op.level)} Riskli mi: <b>{'Evet' if op.is_risky else 'Hayır'}</b> "
-            f"<small>({_e(op.provider)})</small><br>{_e(op.explanation)}"
-            + (f"<br><small>Atıflar: {_e(', '.join(op.cited_sources))}</small>" if op.cited_sources else "")
+            f"{badge_html(op.level)} Riskli mi: <b>{'Evet' if op.is_risky else 'Hayır'}</b> "
+            f"<small>({_e(op.provider)})</small><div>{_e(op.explanation)}</div>"
+            + (f"<div><b>Öneri:</b> {_e(op.suggestion)}</div>" if op.suggestion else "")
+            + (f"<small>Atıflar: {_e(', '.join(op.cited_sources))}</small>" if op.cited_sources else "")
         )
+    else:
+        llm = "<em>Yapay zekâ görüşü yok (LLM kapalı, bu mod LLM içermiyor veya madde puanı eşiğin altında).</em>"
     critic = f'<div class="warn">{_e(finding.critic_warning)}</div>' if finding.critic_warning else ""
     page = f" · Sayfa {finding.clause.page}" if finding.clause.page else ""
     b = finding.score_breakdown
     return f"""
 <div class="card" style="border-left-color:{color}">
-  <h3>{_e(finding.clause.label)} · {_e(cat)} {_badge(finding.severity)} <small>{finding.clause_score:.1f} puan{page}</small></h3>
+  <h3>{_e(finding.clause.label)} · {_e(cat)} {badge_html(finding.severity)} <small>{finding.clause_score:.1f} puan{page}</small></h3>
   <div class="clause" style="background:{config.LEVEL_BG[finding.severity]}">{highlight_clause(finding.clause.text, finding_spans([finding]))}</div>
   <div class="lbl">Eşleşen kurallar</div><div>{_e(rules)}</div>
   <div class="lbl">Puan dökümü</div><div>taban {b.get('base', 0):.2f} + artırıcı {b.get('amp', 0):.2f} + değer {b.get('ext', 0):.2f}, çarpan {b.get('neg', 1):.1f}</div>
   <div class="lbl">Çıkarılan değerler</div>{render_values(finding)}
-  <div class="lbl">Sade açıklama</div><div>{_e(finding.explanation)}</div>
-  <div class="lbl">Öneri</div><div>{_e(finding.suggestion)}</div>
+  <div class="side-by-side">
+    <div><h4>Kural açıklaması</h4><div>{_e(finding.explanation)}</div><div><b>Öneri:</b> {_e(finding.suggestion)}</div></div>
+    <div><h4>Yapay zekâ görüşü</h4>{llm}</div>
+  </div>
   <div class="lbl">Hukuki dayanak</div>{notes}
-  <div class="lbl">Yapay zekâ ikinci görüşü</div><div>{llm}</div>
   {critic}
 </div>"""
 
@@ -191,17 +202,17 @@ def render_html(result: ScanResult) -> str:
     )
     return f"""<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sözleşme Risk Raporu – {_e(result.file_name)}</title><style>{CSS}</style></head>
+<title>Sözleşme Risk Raporu – {_e(result.file_name)}</title><style>{build_css()}</style></head>
 <body><div class="wrap">
 <header>
-  <div class="gauge" style="background:conic-gradient({color} {pct * 3.6:.1f}deg,#2a2a2a 0deg)">
+  <div class="gauge" style="background:conic-gradient({color} {pct * 3.6:.1f}deg,{config.THEME_BORDER} 0deg)">
     <div class="inner"><div class="num">{result.total_score:.0f}</div><div class="of">/ 100</div></div>
   </div>
   <div>
     <h1>Sözleşme Risk Raporu</h1>
     <div class="meta">Dosya: <b>{_e(result.file_name)}</b> · Tür: {_e(result.contract_type)} · Mod: {_e(config.MODE_LABELS.get(result.mode, result.mode))} · Taraf: {_e(config.PERSPECTIVES.get(result.perspective, result.perspective))}</div>
     <div class="meta">Tarih: {_e(result.timestamp)} · Süre: {result.elapsed_seconds:.2f} sn · Madde sayısı: {len(result.clauses)} · Riskli madde: {len({f.clause.id for f in risky})}</div>
-    <div style="margin-top:10px">{_badge(result.level)} <b>{_e(level_hint(result.level))}</b></div>
+    <div style="margin-top:10px">{badge_html(result.level)} <b>{_e(level_hint(result.level))}</b></div>
   </div>
 </header>
 <section><h2>Uyarılar</h2>{ocr_box}{warnings}</section>

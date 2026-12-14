@@ -67,9 +67,9 @@ Giriş kanalları: PDF • Word (DOCX) • taranmış PDF / fotoğraf (OCR) • 
 | Katman | Modüller | Görev |
 |---|---|---|
 | **1. Workflow** | `src/workflow/reader.py`, `ocr.py`, `cleaner.py`, `segmenter.py`, `scanner.py`, `extractor.py`, `scorer.py`, `pipeline.py` | Belgeyi okur (metni olmayan PDF sayfalarına ve fotoğraflara OCR uygular), temizler (sayfa no, OCR hataları, tekrarlayan üst/alt bilgi, satır kopmaları, Türkçe güvenli küçük harf), maddelere böler, 5 kategoride regex taraması yapar, tutar/süre/tarih/oran çıkarır ve **tek başına** 0–100 skoru hesaplar. |
-| **2. Agent** | `src/agents/base.py`, `researcher.py`, `explainer.py`, `critic.py`, `orchestrator.py` | **Araştırmacı** her bulgu için bilgi tabanından hukuki not getirir; **Açıklayıcı** LLM (yoksa hazır metin) ile sade açıklama ve öneri yazar; **Denetçi** kural seviyesi ile LLM görüşünü karşılaştırır, ayrışma ve doğrulanmamış atıf uyarıları üretir. **Orkestratör**, ajanlardan önce ve sonra skorun aynı olduğunu `assert` ile doğrular. |
-| **3. İnsan** | `src/human/feedback.py`, `app.py` | Kullanıcı her bulguyu “doğru tespit / yanlış alarm” olarak işaretler; nihai kararını (“İmzalayacağım / Müzakere edeceğim / Avukata danışacağım / Karar vermedim”) kaydeder. Kayıtlar `data/feedback/feedback.jsonl` dosyasına yazılır. |
-| **4. Araç / Model** | `src/tools/rag.py`, `llm_client.py`, `prompts.py` | TF-IDF hibrit getirici (karakter 3–5 n-gram + kelime), Ollama / OpenAI-uyumlu / Null LLM istemcisi, LLM yanıt önbelleği, istem şablonları. |
+| **2. Agent** | `src/agents/base.py`, `researcher.py`, `explainer.py`, `critic.py`, `orchestrator.py` | **Araştırmacı** her bulgu için bilgi tabanından hukuki not getirir; **Açıklayıcı** LLM (yoksa hazır metin) ile sade açıklama ve öneri yazar; **Denetçi** kural seviyesi ile LLM görüşünü karşılaştırır, ayrışma ve doğrulanmamış atıf uyarıları üretir. **Orkestratör**, ajanlardan önce ve sonra skorun aynı olduğunu doğrular; değiştiyse `ArchitectureViolation` istisnası fırlatır (`assert` değildir, `python -O` ile kapanmaz). **Açıklayıcı**, kural tabanlı açıklamayı her zaman yazar ve LLM çıktısıyla **ezmez**; yapay zekâ görüşü ayrı alanda tutulur, arayüz ve rapor ikisini yan yana gösterir. |
+| **3. İnsan** | `src/human/feedback.py`, `app.py` | Kullanıcı her bulguyu “doğru tespit / yanlış alarm” olarak işaretler, sistemin kaçırdığı riskleri “kaçırılan risk (FN)” olarak bildirir; nihai kararını (“İmzalayacağım / Müzakere edeceğim / Avukata danışacağım / Karar vermedim”) kaydeder. Kayıtlar `data/feedback/feedback.jsonl` dosyasına yazılır; her kayıt madde metni özeti ve risk sözlüğü sürümünü taşır, aynı dosya + madde + kategori + karar ikinci kez kaydedilmez. |
+| **4. Araç / Model** | `src/tools/rag.py`, `llm_client.py`, `prompts.py` | TF-IDF hibrit getirici (karakter 3–5 n-gram + kelime), Ollama / OpenAI-uyumlu / Null LLM istemcisi, LLM yanıt önbelleği (SQLite), istem şablonları. RAG indeksi diske yazılmaz (pickle yok); her açılışta bellekte kurulur. |
 | **5. Veri** | `data/` | Örnek sözleşmeler, `risk_lexicon.json`, `knowledge_base/*.md`, `explanations.json`, `labels/gold_labels.csv`, `results/`. |
 
 **Çalışma modları** (skor her modda aynıdır):
@@ -164,7 +164,7 @@ cp .env.example .env
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `TESSERACT_CMD` | Tesseract OCR programının tam yolu. Boşsa önce PATH'te, sonra `C:\Program Files\Tesseract-OCR\tesseract.exe` yolunda aranır (bkz. [OCR kurulumu](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar)). |
 
-> 🔒 **Gizlilik:** Yüklenen sözleşme metni, `LLM_PROVIDER=openai` seçilmedikçe **hiçbir harici servise gönderilmez**. OpenAI-uyumlu sağlayıcı seçildiğinde arayüz “Metniniz harici bir API'ye gönderilecek” uyarısı gösterir. `openai` Python paketi isteğe bağlıdır; kurulu değilse istekler `requests` ile doğrudan yapılır.
+> 🔒 **Gizlilik:** Yüklenen sözleşme metni, `LLM_PROVIDER=openai` seçilmedikçe **hiçbir harici servise gönderilmez**. OpenAI-uyumlu sağlayıcı seçildiğinde arayüz uyarıyı (`config.EXTERNAL_API_WARNING`) bir **onay kutusuyla** gösterir; onay verilmeden tarama başlatılamaz (CLI'da `--harici-api-onayi` gerekir; verilmezse yalnızca kural tabanlı açıklamalar kullanılır). `openai` Python paketi isteğe bağlıdır; kurulu değilse istekler `requests` ile doğrudan yapılır.
 
 ---
 
@@ -183,7 +183,9 @@ ollama pull qwen2.5:7b-instruct
 ollama serve
 ```
 
-Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0.1`, `seed=42` ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.json` içinde önbelleğe alınır, böylece aynı madde tekrar tarandığında LLM yeniden çağrılmaz. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır.
+Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0.1`, `seed=42` ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.sqlite3` içinde (SQLite, atomik yazım) önbelleğe alınır; anahtar sağlayıcı + model + temperature + seed + istemlerdir. **Yalnızca şemayı geçen yanıtlar** yazılır; şema hatasında 1 kez yeniden istenir. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır. Toplam LLM süresi bir taramada en fazla **180 sn**'dir; **3 ardışık hatadan sonra devre kesici** açılır ve kalan maddeler hazır metinle açıklanır (arayüzde uyarı gösterilir).
+
+**Prompt injection koruması:** Madde başlığı ve metni, her çağrıda rastgele üretilen bir etiketin (`<madde_a83f19c0d2e4>`) içine ve temizlenmiş olarak konur; büyük/küçük harf fark etmeksizin tüm “madde” etiketleri ve `<`/`>` işaretleri etkisizleştirilir. LLM çıktısı ise Markdown/HTML olarak yorumlanmaz (arayüzde `st.text`, raporda `html.escape`).
 
 **Ollama olmadan çalıştırma:** Hiçbir şey yapmanıza gerek yok. Ollama'ya ulaşılamazsa sistem otomatik olarak `NullLLMClient`'a düşer ve `data/explanations.json` içindeki kategori + sözleşme türüne özel hazır açıklamaları kullanır. LLM'i tamamen kapatmak için `.env` içinde `LLM_PROVIDER=none` yazın.
 
@@ -306,10 +308,6 @@ python cli.py compare data/contracts/kira_sozlesmesi_1.docx data/contracts/kira_
 python cli.py evaluate --modes regex regex_rag regex_rag_llm
 ```
 
-```bash
-python cli.py build-index
-```
-
 `scan`, `scan-dir` ve `compare` komutları `--taraf zayif|guclu` alır (varsayılan `zayif`: kiracı / çalışan / abone; `guclu`: kiraya veren / işveren / şirket). Konsol çıktısı `rich` kuruluysa renkli tablolarla, değilse düz metinle gösterilir. `scan --save` JSON'u `data/results/{dosya}_{zaman}.json` olarak kaydeder.
 
 ---
@@ -428,11 +426,11 @@ contract_types: [kira]
 uydurma içtihat/karar numarası kullanılmamalıdır.
 ```
 
-`contract_types` isteğe bağlıdır (kira / iş / abonelik); belirtilirse aynı türdeki sözleşmelerde nota küçük bir bonus (+0,1), farklı türlerde ceza (−0,1) uygulanır. Bilgi tabanı değiştiğinde (dosya özetleri değişir) RAG indeksi otomatik yeniden kurulur; elle kurmak için `python cli.py build-index`.
+`contract_types` isteğe bağlıdır (kira / iş / abonelik); belirtilirse aynı türdeki sözleşmelerde nota küçük bir bonus (+0,1), farklı türlerde ceza (−0,1) uygulanır. RAG indeksi her açılışta bellekte yeniden kurulur (diske pickle/joblib yazılmaz), bu yüzden bilgi tabanındaki değişiklikler hemen görülür.
 
 ### Geri bildirimlerin kullanımı
 
-`python -m src.human.feedback` komutu, kural bazında “kabul / yanlış alarm” sayılarını ve yanlış alarm oranını gösterir. Bu bilgi **gelecekte kural ağırlıklarını elle ayarlamak için** kullanılabilir; sistem ağırlıkları otomatik olarak değiştirmez.
+`python -m src.human.feedback` komutu, kural bazında “kabul / yanlış alarm / kaçırılan risk” sayılarını ve yanlış alarm oranını gösterir. Bu bilgi **gelecekte kural ağırlıklarını elle ayarlamak için** kullanılabilir; sistem ağırlıkları otomatik olarak değiştirmez.
 
 ---
 
@@ -513,6 +511,8 @@ pytest -v
 - **Türkçe kural seti sınırlı:** Farklı ifade biçimleri kaçırılabilir (ör. “bunun yanında … indirimlerini iade etmekle yükümlüdür”) veya bağlamdan bağımsız eşleşmeler yanlış alarm üretebilir.
 - **Etiketli veri küçük ve kurgusal:** 6 sözleşme, 138 madde; etiketler proje ekibince gözden geçirilmelidir. Sonuçlar genellenemez.
 - **LLM halüsinasyon riski:** LLM uydurma kaynak veya sayı üretebilir; Denetçi ajan, bilgi tabanında olmayan atıfları ve madde metninde geçmeyen sayıları işaretleyerek bu riski **kısmen** azaltır.
+- **Denetçi'nin “LLM daha riskli buldu” dalı şu an çalışmaz:** LLM yalnızca kural puanı ≥ 25 olan maddelere sorulduğundan, “kural puanı düşük ama LLM riskli buldu” uyarısı (`LLM_MORE_RISKY`) ancak C modunda tüm maddeler LLM'e gönderildiğinde tetiklenir. Kod bu planlanan değişiklik için korunuyor; kural setinin kaçırdığı riskleri bugün yalnızca kullanıcının “kaçırılan risk” bildirimi yakalar.
+- **Kaynak sınırları:** Yükleme en fazla 25 MB (`.streamlit/config.toml`), OCR belge başına en fazla 30 sayfa/fotoğraf (aşılırsa açık hata), görüntü başına en fazla 50 milyon piksel (sıkıştırma bombası koruması).
 - **Hukuki tavsiye değildir.** Mevzuat değişebilir; bilgi tabanındaki notlar genel niteliktedir.
 
 ## 12. Gelecek çalışmalar
@@ -550,10 +550,6 @@ cp .env.example .env
 
 ```bash
 python scripts/generate_sample_contracts.py
-```
-
-```bash
-python cli.py build-index
 ```
 
 ```bash

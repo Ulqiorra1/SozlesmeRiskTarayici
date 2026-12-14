@@ -220,6 +220,7 @@ class ScanResult:
     # Skorda kullanılan kategori ağırlıkları (kaynak: risk_lexicon.json) ve kullanıcının tarafı
     category_weights: dict[str, float] = field(default_factory=dict)
     perspective: str = "zayif"
+    lexicon_version: str = ""
 
     @property
     def risky_findings(self) -> list[Finding]:
@@ -237,6 +238,7 @@ class ScanResult:
             "category_scores": dict(self.category_scores),
             "category_weights": dict(self.category_weights),
             "perspective": self.perspective,
+            "lexicon_version": self.lexicon_version,
             "mode": self.mode,
             "elapsed_seconds": round(self.elapsed_seconds, 3),
             "timestamp": self.timestamp,

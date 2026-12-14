@@ -24,6 +24,7 @@ from src.report.html_report import highlight_clause, finding_spans, render_highl
 from src.report.json_report import to_json
 from src.tools.llm_client import LLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
+from src.utils import badge_html, md_escape, norm
 from src.workflow.reader import DocumentReadError
 from src.workflow.cleaner import tr_upper
 from src.workflow.ocr import is_ocr_available, ocr_status_message
@@ -177,10 +178,12 @@ def get_ocr_status() -> tuple[bool, str]:
     return ok, ocr_status_message()
 
 
-def get_orchestrator(mode: str, perspective: str = config.DEFAULT_PERSPECTIVE) -> Orchestrator:
+def get_orchestrator(mode: str, perspective: str = config.DEFAULT_PERSPECTIVE,
+                     allow_external_llm: bool = False) -> Orchestrator:
     return Orchestrator(
         mode,
         perspective=perspective,
+        allow_external_llm=allow_external_llm,
         lexicon=get_lexicon(),
         kb=get_kb() if mode != "regex" else None,
         llm=get_llm() if mode == "regex_rag_llm" else None,
@@ -210,7 +213,7 @@ def gauge(score: float, level: str) -> go.Figure:
         number={"suffix": " / 100", "font": {"size": 40, "color": config.THEME_TEXT}},
         title={"text": f"Risk seviyesi: {tr_upper(level)}"},
         gauge={
-            "axis": {"range": [0, 100], "tickcolor": "#888"},
+            "axis": {"range": [0, 100], "tickcolor": config.THEME_MUTED},
             "bar": {"color": config.THEME_TEXT, "thickness": 0.25},
             "bgcolor": config.THEME_CARD_BG,
             "bordercolor": config.THEME_BORDER,
@@ -229,13 +232,8 @@ def category_bar(result: ScanResult) -> go.Figure:
     colors = [config.LEVEL_COLORS[level_for(v)] for v in values]
     fig = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker_color=colors,
                            text=[f"{v:.0f}" for v in values], textposition="outside"))
-    return dark_layout(fig, height=280, xaxis=dict(range=[0, 110], title="Kategori puanı", gridcolor="#2a2a2a"),
+    return dark_layout(fig, height=280, xaxis=dict(range=[0, 110], title="Kategori puanı", gridcolor=config.THEME_BORDER),
                        margin=dict(l=10, r=20, t=30, b=10), title="Kategori bazlı skorlar")
-
-
-def badge(level: str) -> str:
-    return (f'<span class="badge" style="background:{config.LEVEL_COLORS.get(level, "#666")}">'
-            f"{html.escape(tr_upper(level))}</span>")
 
 
 def back_home() -> None:
@@ -251,7 +249,7 @@ def llm_status(llm: LLMClient) -> tuple[bool, str, str]:
 
 
 def run_scan(mode: str, file_bytes: bytes | list[tuple[str, bytes]] | None, file_name: str | None,
-             text: str | None) -> None:
+             text: str | None, allow_external_llm: bool = False) -> None:
     """Taramayı çalıştırır. `file_bytes` birden fazla fotoğraf için (ad, bayt) listesi olabilir."""
     progress = st.progress(0.0, text="Başlatılıyor…")
 
@@ -260,89 +258,134 @@ def run_scan(mode: str, file_bytes: bytes | list[tuple[str, bytes]] | None, file
 
     try:
         with st.spinner("Sözleşme taranıyor…"):
-            orch = get_orchestrator(mode, perspective)
+            orch = get_orchestrator(mode, perspective, allow_external_llm)
             result = orch.scan(file_bytes, file_name=file_name, text=text, progress=on_progress)
     except DocumentReadError as exc:
         progress.empty()
-        st.error(f"Belge okunamadı: {exc}")
+        st.error(f"Belge okunamadı: {md_escape(exc)}")
         return
     except Exception as exc:  # noqa: BLE001
         progress.empty()
-        st.error(f"Tarama sırasında beklenmeyen bir hata oluştu: {exc}")
+        st.error(f"Tarama sırasında beklenmeyen bir hata oluştu: {md_escape(exc)}")
         return
     st.session_state["result"] = result
     st.session_state["feedback_done"] = set()
     progress.progress(1.0, text="Tamamlandı")
-    st.success(f"Tarama tamamlandı: {result.file_name} → {result.total_score:.1f} / 100 ({result.level}).")
+    st.success(f"Tarama tamamlandı: {md_escape(result.file_name)} → {result.total_score:.1f} / 100 ({result.level}).")
     st.button("📊 Sonucu görüntüle", type="primary", on_click=go_to, args=("result",))
 
 
+def _save_feedback(result: ScanResult, f: Finding, decision: str, note: str) -> None:
+    rec = save_feedback(
+        result.file_name, f.clause.id, f.category, decision, note,
+        rule_ids=sorted({m.rule_id for m in f.positive_matches}),
+        clause_text=f.clause.text, lexicon_version=result.lexicon_version,
+    )
+    f.user_feedback = decision
+    st.session_state.setdefault("feedback_done", set()).add(f"{f.clause.id}_{f.category}")
+    st.session_state["feedback_duplicate"] = bool(rec.get("duplicate"))
+
+
 def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
+    """Bir bulguyu gösterir.
+
+    Madde metni, çıkarılan değerler, notlar ve yapay zekâ çıktısı güvenilmeyen içeriktir:
+    HTML içinde `html.escape`, Markdown içinde `md_escape` ile, LLM metni `st.text` ile gösterilir.
+    """
     emoji = config.LEVEL_EMOJI[f.severity]
     cat = config.CATEGORY_LABELS.get(f.category, f.category)
-    with st.expander(f"{emoji} {f.clause.label} · {cat} · {f.clause_score:.0f} puan ({f.severity})"):
+    with st.expander(f"{emoji} {md_escape(f.clause.label)} · {cat} · {f.clause_score:.0f} puan ({f.severity})"):
         lv = config.LEVEL_NAMES.index(f.severity)
         st.markdown(
             f'<div class="clause-box lv-{lv}">{highlight_clause(f.clause.text, finding_spans([f]))}</div>',
             unsafe_allow_html=True,
         )
+        st.markdown("**Çıkarılan değerler**")
+        if f.extracted:
+            for v in f.extracted:
+                st.markdown(f"- {md_escape(KIND_LABELS.get(v.kind, v.kind))}: **{md_escape(v.display())}**  \n"
+                            f"  _“{md_escape(v.raw)}”_")
+        else:
+            st.caption("Yapılandırılmış değer bulunamadı.")
+        st.markdown("**Eşleşen kurallar**")
+        st.caption(md_escape(", ".join(sorted({
+            m.rule_id + (" (−)" if m.kind == "negative" else " (+)" if m.kind == "amplifier" else "")
+            for m in f.matches}))))
+        b = f.score_breakdown
+        st.caption(f"Puan: taban {b.get('base', 0):.2f} + artırıcı {b.get('amp', 0):.2f} + "
+                   f"değer {b.get('ext', 0):.2f}, çarpan {b.get('neg', 1):.1f}")
+
+        # Kural açıklaması ve yapay zekâ görüşü yan yana; LLM "riskli değil" dese de kural açıklaması gizlenmez
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown("**Çıkarılan değerler**")
-            if f.extracted:
-                for v in f.extracted:
-                    st.markdown(f"- {KIND_LABELS.get(v.kind, v.kind)}: **{v.display()}**  \n  _“{v.raw}”_")
-            else:
-                st.caption("Yapılandırılmış değer bulunamadı.")
-            st.markdown("**Eşleşen kurallar**")
-            st.caption(", ".join(sorted({m.rule_id + (" (−)" if m.kind == "negative" else " (+)" if m.kind == "amplifier" else "")
-                                         for m in f.matches})))
-            b = f.score_breakdown
-            st.caption(f"Puan: taban {b.get('base', 0):.2f} + artırıcı {b.get('amp', 0):.2f} + "
-                       f"değer {b.get('ext', 0):.2f}, çarpan {b.get('neg', 1):.1f}")
-        with c2:
-            st.markdown("**Sade açıklama**")
-            st.write(f.explanation)
+            st.markdown("**Kural açıklaması**")
+            st.markdown(md_escape(f.explanation))
             st.markdown("**Öneri**")
-            st.write(f.suggestion)
+            st.markdown(md_escape(f.suggestion))
+        with c2:
+            st.markdown("**Yapay zekâ görüşü**")
+            if f.llm_opinion:
+                op = f.llm_opinion
+                st.markdown(f"{badge_html(op.level)} Riskli mi: **{'Evet' if op.is_risky else 'Hayır'}** · "
+                            f"_{html.escape(md_escape(op.provider))}_", unsafe_allow_html=True)
+                st.text(op.explanation)  # LLM çıktısı Markdown/HTML olarak yorumlanmaz
+                if op.suggestion:
+                    st.markdown("**Yapay zekâ önerisi**")
+                    st.text(op.suggestion)
+                if op.cited_sources:
+                    st.text("Atıflar: " + ", ".join(op.cited_sources))
+            else:
+                st.caption("Yapay zekâ görüşü yok (LLM kapalı, bu mod LLM içermiyor veya madde puanı eşiğin altında).")
         st.markdown("**Hukuki dayanak**")
         if f.legal_notes:
             for n in f.legal_notes:
-                st.markdown(f"- **{n.source}** — {n.title}  \n  <small>{html.escape(n.text)}</small>",
-                            unsafe_allow_html=True)
+                st.markdown(f"- **{html.escape(n.source)}** — {html.escape(n.title)}  \n"
+                            f"  <small>{html.escape(n.text)}</small>", unsafe_allow_html=True)
         else:
             st.caption("Bu modda hukuki dayanak getirilmedi (Yalnızca regex).")
-        st.markdown("**Yapay zekâ ikinci görüşü**")
-        if f.llm_opinion:
-            op = f.llm_opinion
-            st.markdown(f"{badge(op.level)} Riskli mi: **{'Evet' if op.is_risky else 'Hayır'}** · _{op.provider}_",
-                        unsafe_allow_html=True)
-            st.write(op.explanation)
-            if op.cited_sources:
-                st.caption("Atıflar: " + ", ".join(op.cited_sources))
-        else:
-            st.caption("Yapay zekâ görüşü yok (LLM kapalı, bu mod LLM içermiyor veya madde puanı eşiğin altında).")
         if f.critic_warning:
-            st.warning(f"Denetçi: {f.critic_warning}")
+            st.warning(f"Denetçi: {md_escape(f.critic_warning)}")
 
         key = f"{f.clause.id}_{f.category}"
         done: set = st.session_state.setdefault("feedback_done", set())
         if key in done:
-            st.info("Geri bildiriminiz kaydedildi. Teşekkürler!")
+            st.info("Bu madde için geri bildiriminiz zaten kayıtlı." if st.session_state.get("feedback_duplicate")
+                    else "Geri bildiriminiz kaydedildi. Teşekkürler!")
         else:
             note = st.text_input("Not (isteğe bağlı)", key=f"note_{key}_{idx}")
-            b1, b2 = st.columns(2)
-            rule_ids = sorted({m.rule_id for m in f.positive_matches})
+            b1, b2, b3 = st.columns(3)
             if b1.button("✅ Doğru tespit", key=f"ok_{key}_{idx}"):
-                save_feedback(result.file_name, f.clause.id, f.category, "kabul", note, rule_ids)
-                f.user_feedback = "kabul"
-                done.add(key)
+                _save_feedback(result, f, "kabul", note)
                 st.rerun()
             if b2.button("❌ Yanlış alarm", key=f"fa_{key}_{idx}"):
-                save_feedback(result.file_name, f.clause.id, f.category, "yanlis_alarm", note, rule_ids)
-                f.user_feedback = "yanlis_alarm"
-                done.add(key)
+                _save_feedback(result, f, "yanlis_alarm", note)
                 st.rerun()
+            if f.clause_score < config.CLAUSE_RISK_THRESHOLD and b3.button(
+                    "⚠️ Kaçırılan risk", key=f"fn_{key}_{idx}",
+                    help="Sistem bu maddeyi eşik altında bıraktı ama siz riskli buluyorsunuz."):
+                _save_feedback(result, f, "kacirilan_risk", note)
+                st.rerun()
+
+
+def render_missed_risk_form(result: ScanResult) -> None:
+    """Sistemin hiç bulgu üretmediği bir madde için "kaçırılan risk" (FN) bildirimi."""
+    with st.expander("⚠️ Sistemin kaçırdığı bir riski bildir"):
+        clauses = {c.id: c for c in result.clauses}
+        if not clauses:
+            st.caption("Bu sözleşmede madde bulunamadı.")
+            return
+        cid = st.selectbox("Madde", list(clauses), key="fn_clause",
+                           format_func=lambda i: f"{clauses[i].label} – {norm(clauses[i].text)[:60]}…")
+        cat = st.selectbox("Kategori", config.CATEGORIES, key="fn_category",
+                           format_func=lambda k: config.CATEGORY_LABELS[k])
+        note = st.text_input("Not", key="fn_note")
+        if st.button("Kaçırılan riski kaydet", key="fn_save"):
+            rec = save_feedback(result.file_name, cid, cat, "kacirilan_risk", note, rule_ids=[],
+                                clause_text=clauses[cid].text, lexicon_version=result.lexicon_version)
+            if rec.get("duplicate"):
+                st.info("Bu bildirim zaten kayıtlı.")
+            else:
+                st.success("Kaçırılan risk kaydedildi. Teşekkürler!")
 
 
 # --------------------------------------------------------------------------
@@ -378,16 +421,15 @@ with st.sidebar:
     st.subheader("Yapay zekâ (LLM) durumu")
     llm = get_llm()
     if llm.is_available():
-        st.markdown(f"🟢 Bağlı: **{llm.display_name}**")
-        if llm.name == "openai":
-            st.error("Dikkat: OpenAI-uyumlu sağlayıcı seçili. Metniniz harici bir API'ye gönderilecek.")
+        st.markdown(f"🟢 Bağlı: **{md_escape(llm.display_name)}**" + (" · harici API" if llm.external else ""))
     else:
         st.markdown("🔴 Bağlı değil")
-        st.caption(getattr(llm, "status_message", "") or "Hazır açıklama metinleri kullanılacak.")
+        st.caption(md_escape(getattr(llm, "status_message", "") or "Hazır açıklama metinleri kullanılacak."))
     ocr_ok, ocr_msg = get_ocr_status()
     st.subheader("OCR durumu")
     st.markdown("🟢 Hazır" if ocr_ok else "🔴 Kurulu değil")
-    st.caption(ocr_msg if ocr_ok else f"{ocr_msg} Taranmış PDF ve fotoğraflar için README'deki OCR kurulumu bölümüne bakın.")
+    st.caption(md_escape(ocr_msg) if ocr_ok else
+               f"{md_escape(ocr_msg)} Taranmış PDF ve fotoğraflar için README'deki OCR kurulumu bölümüne bakın.")
     if st.button("🔄 Bağlantıyı yeniden dene"):
         get_llm.clear()
         get_ocr_status.clear()
@@ -412,7 +454,7 @@ def page_home() -> None:
     result: ScanResult | None = st.session_state.get("result")
     if result is not None:
         scan_part = (f"<span>Son tarama: <b>{html.escape(result.file_name)}</b> · "
-                     f"{result.total_score:.1f} / 100 {badge(result.level)}</span>")
+                     f"{result.total_score:.1f} / 100 {badge_html(result.level)}</span>")
     else:
         scan_part = "<span>Son tarama: <b>—</b></span>"
     st.markdown(f'<div class="status-row">{llm_part}{ocr_part}{scan_part}</div>', unsafe_allow_html=True)
@@ -438,7 +480,8 @@ def page_scan() -> None:
     back_home()
     st.header(page_title("scan"))
     st.caption(f"Çalışma modu: **{config.MODE_LABELS[mode]}** (kenar çubuğundan değiştirilebilir)")
-    source = st.radio("Girdi kaynağı", ["Dosya yükle", "Örnek sözleşme seç", "Metin yapıştır"], horizontal=True)
+    source = st.radio("Girdi kaynağı", ["Dosya yükle", "Örnek sözleşme seç", "Metin yapıştır"], horizontal=True,
+                      key="source")
     file_bytes: bytes | list[tuple[str, bytes]] | None = None
     file_name: str | None = None
     text: str | None = None
@@ -455,7 +498,7 @@ def page_scan() -> None:
             non_images = [u.name for u in ups if Path(u.name).suffix.lower() not in config.IMAGE_EXTENSIONS]
             if non_images:
                 st.error("Birden fazla dosya yalnızca fotoğraflar (JPG, JPEG, PNG) için desteklenir. "
-                         f"Şu dosyaları tek tek tarayın: {', '.join(non_images)}")
+                         f"Şu dosyaları tek tek tarayın: {md_escape(', '.join(non_images))}")
             else:
                 file_bytes = [(u.name, u.getvalue()) for u in ups]
                 file_name = None  # görünen ad okuma sırasında türetilir
@@ -472,13 +515,23 @@ def page_scan() -> None:
             file_name = choice
             file_bytes = (config.CONTRACTS_DIR / choice).read_bytes()
     else:
-        text = st.text_area("Sözleşme metni", height=260, placeholder="Sözleşme metnini buraya yapıştırın…") or None
+        text = st.text_area("Sözleşme metni", height=260, placeholder="Sözleşme metnini buraya yapıştırın…",
+                            key="paste_text") or None
         file_name = "yapistirilan_metin.txt"
-    if mode == "regex_rag_llm" and llm.name == "openai" and llm.is_available():
-        st.error("Metniniz harici bir API'ye (OpenAI-uyumlu) gönderilecek.")
     ready = bool(file_bytes) or bool(text and text.strip())
-    if st.button("🔍 Taramayı Başlat", type="primary", disabled=not ready):
-        run_scan(mode, file_bytes if text is None else None, file_name, text)
+    consent = False
+    if mode == "regex_rag_llm" and llm.external and llm.is_available():
+        # Harici API: metin gönderilmeden önce açık onay zorunlu
+        consent = st.checkbox(
+            f"{config.EXTERNAL_API_WARNING} Bunu onaylıyorum.", value=False, key="external_consent",
+            help="Onay vermeden taramak için kenar çubuğundan LLM içermeyen bir mod seçin.",
+        )
+        if not consent:
+            st.warning("Taramayı başlatmak için harici API onayını işaretleyin veya kenar çubuğundan "
+                       "LLM içermeyen bir mod seçin.")
+            ready = False
+    if st.button("🔍 Taramayı Başlat", type="primary", disabled=not ready, key="start_scan"):
+        run_scan(mode, file_bytes if text is None else None, file_name, text, allow_external_llm=consent)
 
 
 # --------------------------------------------------------------------------
@@ -493,7 +546,7 @@ def page_result() -> None:
         st.button(page_title("scan"), type="primary", on_click=go_to, args=("scan",), key="goto_scan_empty")
         return
 
-    st.header(f"Sonuç: {result.file_name}")
+    st.header(f"Sonuç: {md_escape(result.file_name)}")
     risky = result.risky_findings
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Risk skoru", f"{result.total_score:.1f} / 100")
@@ -508,7 +561,7 @@ def page_result() -> None:
     g2.plotly_chart(category_bar(result), **PLOT)
 
     for w in result.warnings:
-        (st.warning if w.startswith(("⚠", "⚖", "❓")) else st.info)(w)
+        (st.warning if w.startswith(("⚠", "⚖", "❓")) else st.info)(md_escape(w))
 
     if result.used_ocr:
         conf = result.ocr_confidence or 0.0
@@ -539,6 +592,7 @@ def page_result() -> None:
         st.info("Seçili filtrelere uyan bulgu yok.")
     for i, f in enumerate(shown):
         render_finding(result, f, i)
+    render_missed_risk_form(result)
 
     st.subheader("Tam metin (vurgulu)")
     with st.expander("Sözleşmenin tamamını göster", expanded=False):
@@ -587,51 +641,34 @@ def page_compare() -> None:
             rb = orch.scan(fb.getvalue(), file_name=fb.name)
             st.session_state["comparison"] = compare_results(ra, rb)
         except DocumentReadError as exc:
-            st.error(f"Belge okunamadı: {exc}")
+            st.error(f"Belge okunamadı: {md_escape(exc)}")
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Karşılaştırma sırasında beklenmeyen bir hata oluştu: {md_escape(exc)}")
     cmp = st.session_state.get("comparison")
     if cmp:
         x1, x2, x3 = st.columns(3)
-        x1.metric(f"A: {cmp.name_a}", f"{cmp.score_a:.1f}", cmp.level_a, delta_color="off")
-        x2.metric(f"B: {cmp.name_b}", f"{cmp.score_b:.1f}", cmp.level_b, delta_color="off")
+        x1.metric(f"A: {md_escape(cmp.name_a)}", f"{cmp.score_a:.1f}", cmp.level_a, delta_color="off")
+        x2.metric(f"B: {md_escape(cmp.name_b)}", f"{cmp.score_b:.1f}", cmp.level_b, delta_color="off")
         x3.metric("Fark (B − A)", f"{cmp.score_diff:+.1f}")
-        st.success(cmp.summary)
+        st.success(md_escape(cmp.summary))
         df = pd.DataFrame(cmp.category_rows).drop(columns=["key"])
         st.dataframe(df, **STRETCH, hide_index=True)
         fig = go.Figure([
             go.Bar(name=f"A: {cmp.name_a}", x=df["Kategori"], y=df["A"], marker_color=config.THEME_PRIMARY),
             go.Bar(name=f"B: {cmp.name_b}", x=df["Kategori"], y=df["B"], marker_color="#fb8c00"),
         ])
-        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 100], title="Kategori puanı", gridcolor="#2a2a2a"),
+        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 100], title="Kategori puanı", gridcolor=config.THEME_BORDER),
                     height=360)
         st.plotly_chart(fig, **PLOT)
-        st.markdown(f"**Yalnızca A'da riskli:** {', '.join(cmp.only_in_a) or '—'}  \n"
-                    f"**Yalnızca B'de riskli:** {', '.join(cmp.only_in_b) or '—'}")
+        st.markdown(f"**Yalnızca A'da riskli:** {md_escape(', '.join(cmp.only_in_a) or '—')}  \n"
+                    f"**Yalnızca B'de riskli:** {md_escape(', '.join(cmp.only_in_b) or '—')}")
 
 
 # --------------------------------------------------------------------------
 # 4) Değerlendirme
 # --------------------------------------------------------------------------
-def page_eval() -> None:
-    back_home()
-    st.header(page_title("eval"))
-    st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır (P / R / F1). Regex + RAG ve "
-               "Regex + RAG + LLM yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya "
-               "gösterilen skor değişmez.")
-    include_ocr = st.checkbox(
-        "OCR karşılaştırmasını da yap (dijital ve taranmış sürüm)", value=False,
-        disabled=not get_ocr_status()[0],
-        help="Aynı sözleşmenin dijital ve taranmış (OCR ile okunan) sürümlerinin P/R/F1'i yan yana raporlanır. "
-             "Tesseract kurulu olmalıdır.",
-    )
-    if st.button("▶️ Değerlendirmeyi şimdi çalıştır", type="primary"):
-        from src.evaluation.evaluate import run_evaluation
-
-        with st.spinner("Üç yapı tüm örnek sözleşmelerde çalıştırılıyor…"):
-            try:
-                run_evaluation(llm=get_llm(), include_ocr=include_ocr)
-                st.success("Değerlendirme tamamlandı.")
-            except FileNotFoundError as exc:
-                st.error(f"Gerekli dosya bulunamadı: {exc}. Önce örnek veriyi üretin.")
+def show_eval_results() -> None:
+    """Son değerlendirme ve OCR karşılaştırması sonuç dosyalarını gösterir."""
     files = sorted(f for f in glob.glob(str(config.RESULTS_DIR / "evaluation_*.csv")) if "detail" not in f)
     if not files:
         st.info("Henüz değerlendirme sonucu yok. Yukarıdaki butonla çalıştırabilirsiniz.")
@@ -642,7 +679,7 @@ def page_eval() -> None:
         st.dataframe(df.drop(columns=["mode"]), **STRETCH, hide_index=True)
         metrics = ["Precision", "Recall", "F1 (mikro)", "F1 (makro)"]
         fig = go.Figure([go.Bar(name=row["Yapı"], x=metrics, y=[row[m] for m in metrics]) for _, row in df.iterrows()])
-        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 1], gridcolor="#2a2a2a"), height=380,
+        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 1], gridcolor=config.THEME_BORDER), height=380,
                     title="3 yapı × P / R / F1")
         st.plotly_chart(fig, **PLOT)
         detail = latest.replace("evaluation_", "evaluation_detail_")
@@ -656,6 +693,35 @@ def page_eval() -> None:
                    "etiketleriyle değerlendirilir; OCR hatası nedeniyle eşleşmeyen maddeler kaçırılmış sayılır.")
         odf = pd.read_csv(ocr_files[-1])
         st.dataframe(odf.drop(columns=["mode"], errors="ignore"), **STRETCH, hide_index=True)
+
+
+def page_eval() -> None:
+    back_home()
+    st.header(page_title("eval"))
+    st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır (P / R / F1). Regex + RAG ve "
+               "Regex + RAG + LLM yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya "
+               "gösterilen skor değişmez.")
+    include_ocr = st.checkbox(
+        "OCR karşılaştırmasını da yap (dijital ve taranmış sürüm)", value=False,
+        disabled=not get_ocr_status()[0],
+        help="Aynı sözleşmenin dijital ve taranmış (OCR ile okunan) sürümlerinin P/R/F1'i yan yana raporlanır. "
+             "Tesseract kurulu olmalıdır.",
+    )
+    if st.button("▶️ Değerlendirmeyi şimdi çalıştır", type="primary", key="run_eval"):
+        from src.evaluation import evaluate
+
+        with st.spinner("Üç yapı tüm örnek sözleşmelerde çalıştırılıyor…"):
+            try:
+                evaluate.run_evaluation(llm=get_llm(), include_ocr=include_ocr)
+                st.success("Değerlendirme tamamlandı.")
+            except FileNotFoundError as exc:
+                st.error(f"Gerekli dosya bulunamadı: {md_escape(exc)}. Önce örnek veriyi üretin.")
+            except Exception as exc:  # noqa: BLE001 - arayüz hiçbir hatada çökmemeli
+                st.error(f"Değerlendirme sırasında hata oluştu: {md_escape(exc)}")
+    try:
+        show_eval_results()
+    except Exception as exc:  # noqa: BLE001 - bozuk / eksik sonuç dosyası
+        st.error(f"Değerlendirme sonuçları okunamadı: {md_escape(exc)}")
     stats = false_alarm_stats()
     if stats:
         with st.expander("Kullanıcı geri bildirimleri: kural bazında yanlış alarm istatistiği"):

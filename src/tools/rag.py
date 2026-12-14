@@ -5,16 +5,18 @@ Karakter n-gram (3–5, `char_wb`) ve kelime düzeyi iki TF-IDF vektörleyicisin
 kosinüs benzerlikleri 0,5 / 0,5 ağırlıkla birleştirilir. Türkçenin sondan
 eklemeli yapısında karakter n-gramları ek farklılıklarına karşı dayanıklıdır;
 kelime düzeyi vektörleyici ise tam terim eşleşmelerini ödüllendirir.
+
+Güvenlik: İndeks diske pickle/joblib ile YAZILMAZ ve diskten yüklenmez (pickle dosyası
+değiştirilirse yüklenirken keyfi kod çalıştırabilir). Bilgi tabanı küçük olduğundan TF-IDF
+her açılışta bellekte yeniden kurulur (milisaniyeler sürer).
 """
 from __future__ import annotations
 
-import hashlib
 import logging
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
-import joblib
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
@@ -26,7 +28,6 @@ from src.workflow.cleaner import tr_lower
 logger = logging.getLogger(__name__)
 
 FRONT_MATTER_RE = re.compile(r"^---\s*\n(?P<meta>.*?)\n---\s*\n(?P<body>.*)$", re.DOTALL)
-INDEX_VERSION = 4
 
 
 @dataclass
@@ -78,35 +79,15 @@ def parse_note(path: Path) -> KnowledgeNote:
 
 
 class KnowledgeBase:
-    """RAG bilgi tabanı: notları yükler, indeksi kurar/önbellekten okur ve sorgular."""
+    """RAG bilgi tabanı: notları yükler, TF-IDF indeksini bellekte kurar ve sorgular."""
 
-    def __init__(
-        self,
-        directory: Path | str = config.KNOWLEDGE_BASE_DIR,
-        index_path: Path | str | None = config.RAG_INDEX_PATH,
-        force_rebuild: bool = False,
-    ) -> None:
+    def __init__(self, directory: Path | str = config.KNOWLEDGE_BASE_DIR) -> None:
         self.directory = Path(directory)
-        self.index_path = Path(index_path) if index_path else None
         files = sorted(self.directory.glob("*.md"))
         if not files:
             raise FileNotFoundError(f"Bilgi tabanında not bulunamadı: {self.directory}")
-        self.kb_hash = self._hash_files(files)
-        if not force_rebuild and self._load_cache():
-            logger.info("RAG indeksi önbellekten yüklendi (%d not).", len(self.notes))
-            return
         self.notes = [parse_note(p) for p in files]
         self._build()
-        self._save_cache()
-
-    @staticmethod
-    def _hash_files(files: list[Path]) -> str:
-        h = hashlib.sha256()
-        h.update(str(INDEX_VERSION).encode())
-        for p in files:
-            h.update(p.name.encode("utf-8"))
-            h.update(p.read_bytes())
-        return h.hexdigest()
 
     def _build(self) -> None:
         docs = [n.index_text for n in self.notes]
@@ -118,42 +99,7 @@ class KnowledgeBase:
         )
         self.char_matrix = self.char_vec.fit_transform(docs)
         self.word_matrix = self.word_vec.fit_transform(docs)
-        logger.info("RAG indeksi kuruldu (%d not).", len(self.notes))
-
-    def _load_cache(self) -> bool:
-        if not self.index_path or not self.index_path.exists():
-            return False
-        try:
-            data = joblib.load(self.index_path)
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("RAG önbelleği okunamadı (%s); yeniden kurulacak.", exc)
-            return False
-        if data.get("hash") != self.kb_hash:
-            logger.info("Bilgi tabanı değişmiş; RAG indeksi yeniden kurulacak.")
-            return False
-        self.notes = [KnowledgeNote(**n) for n in data["notes"]]
-        self.char_vec, self.word_vec = data["char_vec"], data["word_vec"]
-        self.char_matrix, self.word_matrix = data["char_matrix"], data["word_matrix"]
-        return True
-
-    def _save_cache(self) -> None:
-        if not self.index_path:
-            return
-        try:
-            self.index_path.parent.mkdir(parents=True, exist_ok=True)
-            joblib.dump(
-                {
-                    "hash": self.kb_hash,
-                    "notes": [asdict(n) for n in self.notes],
-                    "char_vec": self.char_vec,
-                    "word_vec": self.word_vec,
-                    "char_matrix": self.char_matrix,
-                    "word_matrix": self.word_matrix,
-                },
-                self.index_path,
-            )
-        except OSError as exc:
-            logger.warning("RAG indeksi kaydedilemedi: %s", exc)
+        logger.info("RAG indeksi bellekte kuruldu (%d not).", len(self.notes))
 
     def similarities(self, query: str) -> np.ndarray:
         """Sorgunun tüm notlara hibrit benzerliğini döndürür."""
@@ -201,7 +147,7 @@ class KnowledgeBase:
 
 if __name__ == "__main__":
     config.setup_logging()
-    kb = KnowledgeBase(force_rebuild=True)
+    kb = KnowledgeBase()
     for q, c in [("cezai şart", None), ("rekabet yasağı 3 yıl", "gizlilik_rekabet_yasagi"),
                  ("kiraya veren dilediği zaman fesheder", "tek_tarafli_fesih")]:
         print(q, "→", [(n.doc_id, n.score) for n in kb.retrieve(q, c)])

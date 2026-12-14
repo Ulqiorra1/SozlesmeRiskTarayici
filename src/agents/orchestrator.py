@@ -32,6 +32,10 @@ from src.workflow.scanner import RiskLexicon
 logger = logging.getLogger(__name__)
 
 
+class ArchitectureViolation(RuntimeError):
+    """Bir ajan, yalnızca workflow katmanının üretebileceği risk skorunu değiştirdi."""
+
+
 def score_snapshot(result: ScanResult) -> tuple:
     """Skorla ilgili tüm alanların değişmez bir görüntüsü."""
     return (
@@ -53,11 +57,14 @@ class Orchestrator:
         llm: LLMClient | None = None,
         explanations: dict[str, Any] | None = None,
         perspective: str = config.DEFAULT_PERSPECTIVE,
+        allow_external_llm: bool = False,
     ) -> None:
         if mode not in config.MODES:
             raise ValueError(f"Geçersiz mod: {mode}. Seçenekler: {config.MODES}")
         self.mode = mode
         self.perspective = validate_perspective(perspective)
+        # Harici (OpenAI-uyumlu) API'ye metin gönderimi için kullanıcının açık onayı
+        self.allow_external_llm = allow_external_llm
         self.lexicon = lexicon or RiskLexicon()
         self.explanations = explanations or load_explanations()
         self.kb = kb if kb is not None or mode == "regex" else KnowledgeBase()
@@ -72,7 +79,8 @@ class Orchestrator:
         if self.mode in ("regex_rag", "regex_rag_llm"):
             agents.append(ResearcherAgent(self.kb, self.explanations))
         use_llm = self.mode == "regex_rag_llm"
-        agents.append(ExplainerAgent(self.llm, self.explanations, self.lexicon, use_llm=use_llm))
+        agents.append(ExplainerAgent(self.llm, self.explanations, self.lexicon, use_llm=use_llm,
+                                     allow_external=self.allow_external_llm))
         if use_llm:
             agents.append(CriticAgent())
         return agents
@@ -97,7 +105,11 @@ class Orchestrator:
                     result.warnings.append(w)
         result.llm_calls = context.get("llm_calls", 0)
         after = score_snapshot(result)
-        assert before == after, "Mimari ihlal: ajanlar risk skorunu değiştirdi!"
+        if before != after:
+            # assert değil: `python -O` ile de devre dışı kalmamalı
+            raise ArchitectureViolation(
+                "Mimari ihlal: ajanlar risk skorunu değiştirdi! Skoru yalnızca workflow katmanı üretebilir."
+            )
         return result
 
     def scan(

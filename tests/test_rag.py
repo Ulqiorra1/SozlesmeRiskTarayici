@@ -35,16 +35,17 @@ def test_at_least_15_notes_with_sources(kb):
     assert all(n.source and n.text for n in kb.notes)
 
 
-def test_index_cache_rebuilds_on_change(tmp_path):
+def test_index_is_rebuilt_in_memory_on_every_start(tmp_path):
+    """İndeks diske yazılmaz; bilgi tabanı değişince bir sonraki açılış yeni notu otomatik görür."""
     kb_dir = tmp_path / "kb"
     shutil.copytree(config.KNOWLEDGE_BASE_DIR, kb_dir)
-    idx = tmp_path / "idx.pkl"
-    first = KnowledgeBase(kb_dir, idx)
-    assert idx.exists()
+    first = KnowledgeBase(kb_dir)
     (kb_dir / "99_yeni.md").write_text("---\nid: yeni\ntitle: Yeni Not\nsource: Test\ncategories: []\n---\nDeneme notu.\n",
                                        encoding="utf-8")
-    second = KnowledgeBase(kb_dir, idx)
+    second = KnowledgeBase(kb_dir)
     assert len(second.notes) == len(first.notes) + 1
+    assert second.retrieve("deneme notu yeni")[0].doc_id == "yeni"
+    assert not list(tmp_path.glob("*.pkl")) and not list(kb_dir.glob("*.pkl"))
 
 
 def test_parse_note_front_matter():

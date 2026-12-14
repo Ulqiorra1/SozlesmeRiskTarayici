@@ -1,16 +1,24 @@
 # src/agents/explainer.py
 """Açıklayıcı ajan: bulguları sade Türkçe ile açıklar.
 
-LLM erişilebilirse ve bulgu puanı eşik (25) üzerindeyse LLM'den JSON biçiminde
-ikinci görüş alınır. LLM yoksa veya hata verirse `data/explanations.json`
-içindeki hazır metinler kullanılır. Bu ajan SKORU DEĞİŞTİRMEZ.
+Her bulgu için önce kural tabanlı açıklama (`data/explanations.json` hazır metinleri,
+çıkarılan değerlerle doldurulmuş) üretilir; bu açıklama HİÇBİR durumda LLM çıktısıyla
+ezilmez. LLM erişilebilirse ve bulgu puanı eşik (25) üzerindeyse LLM'den JSON biçiminde
+ayrı bir "yapay zekâ görüşü" (`finding.llm_opinion`) alınır; arayüz ve rapor ikisini yan yana gösterir.
+
+Koruma önlemleri:
+- Harici API (OpenAI-uyumlu) için kullanıcının açık onayı gerekir (`allow_external`).
+- Toplam zaman bütçesi (`config.LLM_TOTAL_BUDGET_SECONDS`): aşılırsa kalan maddeler hazır metinle kalır;
+  her isteğin zaman aşımı kalan bütçeyi geçmez.
+- Devre kesici: `config.LLM_MAX_CONSECUTIVE_FAILURES` ardışık hatadan sonra LLM'e başka istek gönderilmez.
+Bu ajan SKORU DEĞİŞTİRMEZ.
 """
 from __future__ import annotations
 
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import config
 from src.agents.base import BaseAgent
@@ -83,8 +91,10 @@ def _to_bool(value: Any) -> bool | None:
     return None
 
 
-def parse_opinion(data: dict[str, Any], raw: str, provider: str) -> LLMOpinion | None:
-    """LLM JSON çıktısını doğrular; geçersizse None döndürür."""
+def parse_opinion(data: dict[str, Any] | None, raw: str, provider: str) -> LLMOpinion | None:
+    """LLM JSON çıktısını şemaya göre doğrular; geçersizse None döndürür."""
+    if not isinstance(data, dict):
+        return None
     level = normalize_level(data.get("level"))
     is_risky = _to_bool(data.get("is_risky"))
     explanation = str(data.get("explanation", "")).strip()
@@ -102,19 +112,47 @@ def parse_opinion(data: dict[str, Any], raw: str, provider: str) -> LLMOpinion |
                       suggestion=suggestion, raw_response=raw, provider=provider, cited_sources=cited)
 
 
+BUDGET_WARNING = (
+    "⚠️ Yapay zekâ için ayrılan toplam süre ({budget} sn) doldu; kalan {n} madde için yapay zekâ "
+    "görüşü alınmadı, kural tabanlı açıklamalar gösteriliyor."
+)
+BREAKER_WARNING = (
+    "⚠️ Yapay zekâ {n} ardışık istekte hata verdi; devre kesici açıldı ve kalan maddeler için "
+    "hazır (kural tabanlı) açıklamalar kullanıldı. Son hata: {error}"
+)
+CONSENT_WARNING = (
+    "ℹ️ Harici API'ye (OpenAI-uyumlu) metin gönderimi için açık onay verilmedi; yapay zekâ görüşü "
+    "alınmadı, kural tabanlı açıklamalar gösteriliyor."
+)
+
+
 class ExplainerAgent(BaseAgent):
-    """LLM (varsa) veya hazır metinlerle açıklama üreten ajan."""
+    """Kural tabanlı açıklamayı yazan ve (varsa) LLM'den ayrı bir ikinci görüş alan ajan."""
 
     name = "Açıklayıcı (LLM)"
 
-    def __init__(self, llm: LLMClient | None, explanations: dict[str, Any], lexicon=None,
-                 use_llm: bool = True, threshold: float = config.LLM_CALL_THRESHOLD) -> None:
+    def __init__(
+        self,
+        llm: LLMClient | None,
+        explanations: dict[str, Any],
+        lexicon=None,
+        use_llm: bool = True,
+        threshold: float = config.LLM_CALL_THRESHOLD,
+        allow_external: bool = False,
+        clock: Callable[[], float] = time.monotonic,
+        budget_seconds: float = config.LLM_TOTAL_BUDGET_SECONDS,
+        max_consecutive_failures: int = config.LLM_MAX_CONSECUTIVE_FAILURES,
+    ) -> None:
         super().__init__()
         self.llm = llm or NullLLMClient()
         self.explanations = explanations
         self.lexicon = lexicon
         self.use_llm = use_llm
         self.threshold = threshold
+        self.allow_external = allow_external
+        self.clock = clock
+        self.budget_seconds = budget_seconds
+        self.max_consecutive_failures = max_consecutive_failures
         if not use_llm:
             self.name = "Açıklayıcı (hazır metin)"
 
@@ -123,7 +161,8 @@ class ExplainerAgent(BaseAgent):
             return self.lexicon.categories[category].description
         return ""
 
-    def ask_llm(self, finding: Finding, contract_type: str) -> LLMOpinion | None:
+    def ask_llm(self, finding: Finding, contract_type: str) -> LLMOpinion:
+        """LLM'den şemaya uygun bir görüş alır; alamazsa LLMError fırlatır."""
         system, user = build_explainer_prompt(
             category_label=config.CATEGORY_LABELS.get(finding.category, finding.category),
             category_description=self._category_description(finding.category),
@@ -133,40 +172,61 @@ class ExplainerAgent(BaseAgent):
             notes=finding.legal_notes,
             contract_type=contract_type,
         )
-        data, raw = self.llm.generate_json(system, user, RETRY_SUFFIX)
-        opinion = parse_opinion(data, raw, self.llm.display_name)
-        if opinion is None:
-            raise LLMError("LLM yanıtı şemaya uymuyor.")
+        provider = self.llm.display_name
+        opinion, _ = self.llm.generate_validated(
+            system, user, lambda data, raw: parse_opinion(data, raw, provider), RETRY_SUFFIX
+        )
         return opinion
 
     def run(self, context: dict[str, Any]) -> dict[str, Any]:
         started = time.perf_counter()
         result = context["result"]
-        llm_ok = self.use_llm and self.llm.is_available()
-        asked = failed = 0
-        for finding in result.findings:
+        for finding in result.findings:  # kural tabanlı açıklama her zaman yazılır ve korunur
             finding.explanation, finding.suggestion = template_explanation(
                 finding, result.contract_type, self.explanations
             )
-            if not llm_ok or finding.clause_score < self.threshold:
-                continue
-            asked += 1
-            try:
-                opinion = self.ask_llm(finding, result.contract_type)
-            except LLMError as exc:
-                failed += 1
-                self.logger.warning("LLM açıklaması alınamadı (%s); hazır metin kullanılıyor.", exc)
-                continue
-            finding.llm_opinion = opinion
-            finding.explanation = opinion.explanation
-            finding.suggestion = opinion.suggestion or finding.suggestion
+        llm_ok = self.use_llm and self.llm.is_available()
+        consent_missing = llm_ok and getattr(self.llm, "external", False) and not self.allow_external
+        if consent_missing:
+            llm_ok = False
+            result.warnings.append(CONSENT_WARNING)
+        eligible = [f for f in result.findings if f.clause_score >= self.threshold] if llm_ok else []
+        asked = failed = consecutive = 0
+        stop_note = ""
+        budget_start = self.clock()
+        default_timeout = self.llm.timeout
+        try:
+            for i, finding in enumerate(eligible):
+                remaining = self.budget_seconds - (self.clock() - budget_start)
+                if remaining <= 0:
+                    result.warnings.append(BUDGET_WARNING.format(budget=self.budget_seconds, n=len(eligible) - i))
+                    stop_note = "; zaman bütçesi doldu"
+                    break
+                self.llm.timeout = min(default_timeout, remaining)
+                asked += 1
+                try:
+                    finding.llm_opinion = self.ask_llm(finding, result.contract_type)
+                    consecutive = 0
+                except LLMError as exc:
+                    failed += 1
+                    consecutive += 1
+                    self.logger.warning("LLM görüşü alınamadı (%s); kural açıklaması kullanılıyor.", exc)
+                    if consecutive >= self.max_consecutive_failures:
+                        result.warnings.append(BREAKER_WARNING.format(n=consecutive, error=exc))
+                        stop_note = "; devre kesici açıldı"
+                        break
+        finally:
+            self.llm.timeout = default_timeout
         context["llm_calls"] = context.get("llm_calls", 0) + asked
-        if self.use_llm and not llm_ok:
+        if self.use_llm and not self.llm.is_available():
             note = "LLM erişilemez; tüm bulgular için hazır açıklama metinleri kullanıldı"
             msg = getattr(self.llm, "status_message", "")
             result.warnings.append(f"ℹ️ Yapay zekâ (LLM) kullanılamadı, hazır açıklamalar gösteriliyor. {msg}".strip())
+        elif consent_missing:
+            note = "Harici API için onay yok; LLM çağrılmadı"
         elif self.use_llm:
-            note = f"{asked} bulgu LLM'e soruldu ({failed} hata → hazır metin), sağlayıcı: {self.llm.display_name}"
+            note = (f"{asked} bulgu LLM'e soruldu ({failed} hata → hazır metin), "
+                    f"sağlayıcı: {self.llm.display_name}{stop_note}")
         else:
             note = f"{len(result.findings)} bulgu için hazır açıklama metni kullanıldı"
         self.add_trace(context, "Sade dille açıklama", started, note)

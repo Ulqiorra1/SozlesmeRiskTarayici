@@ -9,7 +9,6 @@
 """
 from __future__ import annotations
 
-import io
 import logging
 import shutil
 from dataclasses import dataclass
@@ -126,7 +125,9 @@ def _to_gray_array(img: ImageLike):
     from PIL import Image, ImageOps
 
     if isinstance(img, (bytes, bytearray)):
-        img = Image.open(io.BytesIO(img))
+        from src.workflow.reader import open_image_safely  # piksel sınırı + sıkıştırma bombası koruması
+
+        img = open_image_safely(bytes(img))
     if isinstance(img, Image.Image):
         img = ImageOps.exif_transpose(img)  # telefon fotoğraflarındaki döndürme bilgisi
         if img.mode not in ("L", "RGB"):
@@ -299,6 +300,13 @@ def render_pdf_pages(data: bytes, pages: list[int] | None = None, dpi: int = con
     with fitz.open(stream=data, filetype="pdf") as doc:
         indices = list(range(doc.page_count)) if pages is None else pages
         for i in indices:
+            rect = doc[i].rect
+            pixels = (rect.width / 72 * dpi) * (rect.height / 72 * dpi)
+            if pixels > config.OCR_MAX_IMAGE_PIXELS:
+                raise ValueError(
+                    f"PDF sayfası {i + 1} çok büyük ({pixels / 1e6:.0f} milyon piksel); "
+                    f"en fazla {config.OCR_MAX_IMAGE_PIXELS / 1e6:.0f} milyon piksel OCR ile okunabilir."
+                )
             pix = doc[i].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY, alpha=False)
             yield i, Image.frombytes("L", (pix.width, pix.height), pix.samples)
 
