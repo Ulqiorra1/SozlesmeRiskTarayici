@@ -1,0 +1,155 @@
+# config.py
+"""Proje genelindeki sabitler ve ayarlar (tek noktadan yönetilir)."""
+from __future__ import annotations
+
+import logging
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+# --------------------------------------------------------------------------
+# Yollar
+# --------------------------------------------------------------------------
+DATA_DIR = BASE_DIR / "data"
+CONTRACTS_DIR = DATA_DIR / "contracts"
+KNOWLEDGE_BASE_DIR = DATA_DIR / "knowledge_base"
+LEXICON_PATH = DATA_DIR / "risk_lexicon.json"
+EXPLANATIONS_PATH = DATA_DIR / "explanations.json"
+LABELS_PATH = DATA_DIR / "labels" / "gold_labels.csv"
+FEEDBACK_DIR = DATA_DIR / "feedback"
+FEEDBACK_PATH = FEEDBACK_DIR / "feedback.jsonl"
+RESULTS_DIR = DATA_DIR / "results"
+RAG_INDEX_PATH = RESULTS_DIR / "rag_index.pkl"
+LLM_CACHE_PATH = RESULTS_DIR / "llm_cache.json"
+
+# --------------------------------------------------------------------------
+# Günlükleme
+# --------------------------------------------------------------------------
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+
+
+def setup_logging() -> None:
+    """Uygulama genelinde günlükleme ayarını yapar (birden çok kez çağrılabilir)."""
+    logging.basicConfig(
+        level=getattr(logging, LOG_LEVEL, logging.INFO),
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+    )
+
+
+# --------------------------------------------------------------------------
+# Risk seviyeleri (0–100) — tek yerden değiştirilebilir
+# (alt sınır, üst sınır, etiket, ne yapmalı)
+# --------------------------------------------------------------------------
+RISK_LEVELS: list[tuple[float, float, str, str]] = [
+    (0, 24, "düşük", "Belirgin risk yok"),
+    (25, 49, "orta", "Maddeleri gözden geçir"),
+    (50, 74, "yüksek", "Müzakere et"),
+    (75, 100, "kritik", "Uzmana danış"),
+]
+LEVEL_ORDER = {"düşük": 0, "orta": 1, "yüksek": 2, "kritik": 3}
+LEVEL_NAMES = ["düşük", "orta", "yüksek", "kritik"]
+LEVEL_COLORS = {
+    "düşük": "#2e7d32",
+    "orta": "#f9a825",
+    "yüksek": "#ef6c00",
+    "kritik": "#c62828",
+}
+LEVEL_BG = {
+    "düşük": "#e8f5e9",
+    "orta": "#fff8e1",
+    "yüksek": "#ffe9d6",
+    "kritik": "#fde0e0",
+}
+LEVEL_EMOJI = {"düşük": "🟢", "orta": "🟡", "yüksek": "🟠", "kritik": "🔴"}
+
+# --------------------------------------------------------------------------
+# Kategoriler ve ağırlıklar (toplam 100)
+# --------------------------------------------------------------------------
+CATEGORY_WEIGHTS: dict[str, float] = {
+    "tek_tarafli_fesih": 25,
+    "cezai_sart": 25,
+    "sorumluluk_reddi": 20,
+    "otomatik_yenileme": 15,
+    "gizlilik_rekabet_yasagi": 15,
+}
+CATEGORY_LABELS: dict[str, str] = {
+    "tek_tarafli_fesih": "Tek Taraflı Fesih",
+    "cezai_sart": "Cezai Şart",
+    "otomatik_yenileme": "Otomatik Yenileme",
+    "sorumluluk_reddi": "Sorumluluk Reddi / Sınırlama",
+    "gizlilik_rekabet_yasagi": "Gizlilik / Rekabet Yasağı",
+}
+CATEGORIES = list(CATEGORY_WEIGHTS)
+# gold_labels.csv sütun sırası
+CATEGORIES_ORDER_FOR_LABELS = [
+    "tek_tarafli_fesih", "cezai_sart", "otomatik_yenileme", "sorumluluk_reddi", "gizlilik_rekabet_yasagi",
+]
+
+# --------------------------------------------------------------------------
+# Skor parametreleri
+# --------------------------------------------------------------------------
+RULE_SATURATION = 2.0          # Σ ağırlık / 2 → tam doygunluk
+AMPLIFIER_CAP = 0.5            # artırıcı toplam üst sınırı
+NEGATIVE_FACTOR = 0.5          # negatif kural eşleşirse çarpan
+OTHER_CLAUSE_CONTRIB = 0.15    # kategori puanında diğer maddelerin katkısı
+EXTRACTED_BONUS_CAP = 0.3
+
+# extracted_bonus eşikleri
+PENALTY_HIGH_AMOUNT = 100_000.0    # TL → +0.3
+PENALTY_MID_AMOUNT = 25_000.0      # TL → +0.2
+PENALTY_RENT_MULTIPLE = 3.0        # aylık bedelin katı → +0.2
+NOTICE_VERY_SHORT_DAYS = 7         # ≤ 7 gün → +0.3
+NOTICE_SHORT_DAYS = 15             # ≤ 15 gün → +0.15
+NONCOMPETE_MAX_DAYS = 730          # > 2 yıl → +0.3
+RATE_HIGH_PERCENT = 50.0           # ≥ %50 → +0.2
+
+# Bir madde bu puanın altındaysa "riskli" sayılmaz
+CLAUSE_RISK_THRESHOLD = 25.0
+# LLM yalnızca bu puan ve üzeri bulgular için çağrılır
+LLM_CALL_THRESHOLD = 25.0
+
+# --------------------------------------------------------------------------
+# Segmentasyon / RAG / LLM
+# --------------------------------------------------------------------------
+MAX_PARAGRAPH_CHARS = 1200
+MIN_CLAUSE_CHARS = 15
+RAG_TOP_K = 3
+RAG_MIN_SIMILARITY = 0.05
+RAG_CATEGORY_BONUS = 0.2
+RAG_TYPE_BONUS = 0.1           # sözleşme türü uyumu düzeltmesi
+RAG_CHAR_WEIGHT = 0.5
+RAG_WORD_WEIGHT = 0.5
+
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b-instruct")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+LLM_TIMEOUT_SECONDS = 60
+LLM_AVAILABILITY_TIMEOUT = 3
+LLM_TEMPERATURE = 0.1
+LLM_SEED = 42
+
+# Çalışma modları
+MODES = ["regex", "regex_rag", "regex_rag_llm"]
+MODE_LABELS = {
+    "regex": "Yalnızca regex",
+    "regex_rag": "Regex + RAG",
+    "regex_rag_llm": "Regex + RAG + LLM (önerilen)",
+}
+
+SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt")
+
+DISCLAIMER = (
+    "Bu rapor bir dönem projesi prototipi tarafından otomatik üretilmiştir ve "
+    "hukuki tavsiye yerine geçmez. Önemli kararlar öncesinde bir avukata danışınız."
+)
+
+if __name__ == "__main__":
+    assert abs(sum(CATEGORY_WEIGHTS.values()) - 100) < 1e-9
+    print("config.py geçerli; kök dizin:", BASE_DIR)
