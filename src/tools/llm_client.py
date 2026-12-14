@@ -125,6 +125,12 @@ class LLMClient(ABC):
         return f"{self.name}:{self.model}" if self.model else self.name
 
 
+def _norm_tag(name: str) -> str:
+    """Ollama model adını tam etikete çevirir: etiketsiz ad "<ad>:latest" demektir."""
+    name = name.strip()
+    return name if ":" in name else f"{name}:latest"
+
+
 class OllamaClient(LLMClient):
     """Yerel Ollama sunucusu üzerinden çalışan istemci (veri dışarı çıkmaz)."""
 
@@ -145,8 +151,8 @@ class OllamaClient(LLMClient):
             resp = requests.get(f"{self.host}/api/tags", timeout=config.LLM_AVAILABILITY_TIMEOUT)
             resp.raise_for_status()
             models = [m.get("name", "") for m in resp.json().get("models", [])]
-            base = self.model.split(":")[0]
-            if self.model in models or any(m.split(":")[0] == base for m in models):
+            # Tam etiketle karşılaştır: "llama3" ile "llama3:latest" aynıdır, "llama3:8b" değildir
+            if _norm_tag(self.model) in {_norm_tag(m) for m in models}:
                 self._available = True
                 self.status_message = f"Ollama bağlı, model: {self.model}"
             else:

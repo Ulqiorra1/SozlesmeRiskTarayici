@@ -82,15 +82,13 @@ THEME_PRIMARY = "#4F8BF9"
 LEVEL_EMOJI = {"düşük": "🟢", "orta": "🟡", "yüksek": "🟠", "kritik": "🔴"}
 
 # --------------------------------------------------------------------------
-# Kategoriler ve ağırlıklar (toplam 100)
+# Kategoriler
+# Kategori AĞIRLIKLARI yalnızca data/risk_lexicon.json içindedir (tek kaynak);
+# toplamları 100 değilse RiskLexicon yüklenirken LexiconError fırlatılır.
 # --------------------------------------------------------------------------
-CATEGORY_WEIGHTS: dict[str, float] = {
-    "tek_tarafli_fesih": 25,
-    "cezai_sart": 25,
-    "sorumluluk_reddi": 20,
-    "otomatik_yenileme": 15,
-    "gizlilik_rekabet_yasagi": 15,
-}
+CATEGORIES: list[str] = [
+    "tek_tarafli_fesih", "cezai_sart", "sorumluluk_reddi", "otomatik_yenileme", "gizlilik_rekabet_yasagi",
+]
 CATEGORY_LABELS: dict[str, str] = {
     "tek_tarafli_fesih": "Tek Taraflı Fesih",
     "cezai_sart": "Cezai Şart",
@@ -98,11 +96,21 @@ CATEGORY_LABELS: dict[str, str] = {
     "sorumluluk_reddi": "Sorumluluk Reddi / Sınırlama",
     "gizlilik_rekabet_yasagi": "Gizlilik / Rekabet Yasağı",
 }
-CATEGORIES = list(CATEGORY_WEIGHTS)
 # gold_labels.csv sütun sırası
 CATEGORIES_ORDER_FOR_LABELS = [
     "tek_tarafli_fesih", "cezai_sart", "otomatik_yenileme", "sorumluluk_reddi", "gizlilik_rekabet_yasagi",
 ]
+
+# --------------------------------------------------------------------------
+# Taraf perspektifi ("Ben hangi tarafım?")
+# Fesih ve yenileme kuralları, hakkın kime tanındığına göre yorumlanır:
+# kullanıcı lehine maddeler risk sayılmaz, kullanıcıyı kısıtlayan maddeler sayılır.
+# --------------------------------------------------------------------------
+PERSPECTIVES: dict[str, str] = {
+    "zayif": "Kiracı / çalışan / abone (zayıf taraf)",
+    "guclu": "Kiraya veren / işveren / şirket (güçlü taraf)",
+}
+DEFAULT_PERSPECTIVE = "zayif"
 
 # --------------------------------------------------------------------------
 # Skor parametreleri
@@ -121,6 +129,17 @@ NOTICE_VERY_SHORT_DAYS = 7         # ≤ 7 gün → +0.3
 NOTICE_SHORT_DAYS = 15             # ≤ 15 gün → +0.15
 NONCOMPETE_MAX_DAYS = 730          # > 2 yıl → +0.3
 RATE_HIGH_PERCENT = 50.0           # ≥ %50 → +0.2
+
+# Toplam skor = max(ağırlıklı ortalama, TOTAL_MAX_CLAUSE_FACTOR × en yüksek madde puanı)
+TOTAL_MAX_CLAUSE_FACTOR = 0.8
+# Herhangi bir madde "kritik" ise sözleşme seviyesi en az bu olur
+CRITICAL_CLAUSE_MIN_LEVEL = "yüksek"
+
+# Dövizli tutarların TL karşılığı: YAKLAŞIK, SABİT kur (1 birim = X TL).
+# Bu değerler güncel piyasa kuru DEĞİLDİR ve otomatik güncellenmez; yalnızca cezai şart
+# değer bonusunun TL eşiklerini (PENALTY_*_AMOUNT) dövizli tutarlara da uygulayabilmek için
+# kaba bir ölçek olarak kullanılır. Gerekirse buradan elle güncelleyin.
+FX_RATES_TRY: dict[str, float] = {"USD": 40.0, "EUR": 45.0, "GBP": 52.0}
 
 # Bir madde bu puanın altındaysa "riskli" sayılmaz
 CLAUSE_RISK_THRESHOLD = 25.0
@@ -178,5 +197,5 @@ OCR_LOW_CONFIDENCE = 60.0        # ortalama güven bunun altındaysa arayüzde u
 DISCLAIMER = "Hukuki tavsiye içermez."
 
 if __name__ == "__main__":
-    assert abs(sum(CATEGORY_WEIGHTS.values()) - 100) < 1e-9
+    assert DEFAULT_PERSPECTIVE in PERSPECTIVES
     print("config.py geçerli; kök dizin:", BASE_DIR)

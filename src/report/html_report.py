@@ -156,7 +156,7 @@ def render_html(result: ScanResult) -> str:
     color = config.LEVEL_COLORS[result.level]
     pct = max(0.0, min(100.0, result.total_score))
     cat_rows = "".join(
-        f"<tr><td>{_e(config.CATEGORY_LABELS[k])}</td><td>{config.CATEGORY_WEIGHTS[k]:g}</td>"
+        f"<tr><td>{_e(config.CATEGORY_LABELS[k])}</td><td>{result.category_weights.get(k, 0):g}</td>"
         f"<td>{result.category_scores.get(k, 0):.1f}</td>"
         f'<td><div class="bar"><span style="width:{result.category_scores.get(k, 0):.0f}%;'
         f'background:{config.LEVEL_COLORS[_level(result.category_scores.get(k, 0))]}"></span></div></td>'
@@ -199,7 +199,7 @@ def render_html(result: ScanResult) -> str:
   </div>
   <div>
     <h1>Sözleşme Risk Raporu</h1>
-    <div class="meta">Dosya: <b>{_e(result.file_name)}</b> · Tür: {_e(result.contract_type)} · Mod: {_e(config.MODE_LABELS.get(result.mode, result.mode))}</div>
+    <div class="meta">Dosya: <b>{_e(result.file_name)}</b> · Tür: {_e(result.contract_type)} · Mod: {_e(config.MODE_LABELS.get(result.mode, result.mode))} · Taraf: {_e(config.PERSPECTIVES.get(result.perspective, result.perspective))}</div>
     <div class="meta">Tarih: {_e(result.timestamp)} · Süre: {result.elapsed_seconds:.2f} sn · Madde sayısı: {len(result.clauses)} · Riskli madde: {len({f.clause.id for f in risky})}</div>
     <div style="margin-top:10px">{_badge(result.level)} <b>{_e(level_hint(result.level))}</b></div>
   </div>

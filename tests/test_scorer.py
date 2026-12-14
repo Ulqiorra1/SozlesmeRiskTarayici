@@ -18,8 +18,10 @@ def make_finding(weights, amps=(), negative=False, extracted=(), category="cezai
     return Finding(Clause(0, None, None, text, 0, len(text)), category, matches, list(extracted))
 
 
-def test_weights_sum_to_100():
-    assert sum(config.CATEGORY_WEIGHTS.values()) == 100
+def test_weights_sum_to_100(lexicon):
+    # Ağırlıkların tek kaynağı risk_lexicon.json
+    assert sum(lexicon.weights.values()) == 100
+    assert set(lexicon.weights) == set(config.CATEGORIES)
 
 
 @pytest.mark.parametrize("score,level", [
@@ -58,17 +60,20 @@ def test_extracted_bonus_rules():
     short = [ExtractedValue("duration", "7 gün", 7.0, "gün")]
     assert extracted_bonus("tek_tarafli_fesih", short, "7 gün önceden bildirim") == 0.3
     long_nc = [ExtractedValue("duration", "3 yıl", 1095.0, "gün")]
-    assert extracted_bonus("gizlilik_rekabet_yasagi", long_nc) == 0.3
+    assert extracted_bonus("gizlilik_rekabet_yasagi", long_nc, "3 yıl rekabet etmeyecektir") == 0.3
+    assert extracted_bonus("gizlilik_rekabet_yasagi", long_nc, "3 yıl gizli tutulur") == 0.0
     monthly = [ExtractedValue("percentage", "%8", 8.0, "%/ay")]
     assert extracted_bonus("cezai_sart", monthly) == 0.2
 
 
-def test_category_and_total_score():
+def test_category_and_total_score(lexicon):
     f1, f2 = make_finding([1.0, 1.0]), make_finding([1.0])
     score_finding(f1), score_finding(f2)
     cats = category_scores([f1, f2])
     assert cats["cezai_sart"] == pytest.approx(min(100, 100 + 0.15 * 50))
-    assert total_score(cats) == pytest.approx(25.0)
+    # ağırlıklı ortalama 25.0; madde puanı tavanı 0,8 × 100 = 80 → toplam 80
+    assert total_score(cats, lexicon.weights) == pytest.approx(25.0)
+    assert total_score(cats, lexicon.weights, max_clause_score=100.0) == pytest.approx(80.0)
 
 
 def test_determinism(lexicon, sample_text):

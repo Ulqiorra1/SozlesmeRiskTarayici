@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "description": "Sözleşme Risk Tarayıcı risk sözlüğü. Desenler tr_lower() ile küçültülmüş metne IGNORECASE|UNICODE bayraklarıyla uygulanır.",
   "categories": {
     "tek_tarafli_fesih": {
@@ -78,6 +78,18 @@
           "pattern": "(münhasıran\\s+)?kendi\\s+takdir\\w*\\s+(göre|bağlı|ile)",
           "weight": 0.5,
           "description": "Tek tarafın takdirine bırakma"
+        },
+        {
+          "id": "TTF-13",
+          "pattern": "(sebep|gerekçe|neden)\\w*\\s+(bildirmeden|belirtmeden|bildirmeksizin|belirtmeksizin)",
+          "weight": 0.6,
+          "description": "Sebep bildirmeden/belirtmeden sona erdirme"
+        },
+        {
+          "id": "TTF-14",
+          "pattern": "bitir(ebilir|me\\s+hakkı)|iptal\\s+edebilir",
+          "weight": 0.5,
+          "description": "Bitirebilir / iptal edebilir (fesih eşanlamlıları)"
         }
       ],
       "negative_rules": [
@@ -95,17 +107,12 @@
           "id": "TTF-N03",
           "pattern": "(kiracı|işçi|abone|kullanıcı|müşteri)\\w*\\s+(de\\s+)?aynı\\s+(şartlar|koşullar|haklar)\\w*|karşılıklı\\s+olarak\\s+fesh|cayma\\s+hakkına\\s+sahip",
           "description": "Karşı tarafa da eşit fesih hakkı / tüketicinin cayma hakkı"
-        },
-        {
-          "id": "TTF-N04",
-          "pattern": "(^|\\n|;\\s*)[\\d.\\s)(a-zçğıöşü]{0,8}(üye|abone|kiracı|işçi|kullanıcı|tüketici|müşteri)(ler)?\\s*,?\\s",
-          "description": "Fesih hakkının zayıf tarafa (kiracı/işçi/abone) tanınması"
         }
       ],
       "amplifiers": [
         {
           "id": "TTF-A01",
-          "pattern": "herhangi\\s+bir\\s+(sebep|gerekçe|neden)\\s+göstermeksizin|gerekçe\\s+göstermeksizin|derhal",
+          "pattern": "herhangi\\s+bir\\s+(sebep|gerekçe|neden)\\s+göstermeksizin|gerekçe\\s+göstermeksizin|derhal|(sebep|gerekçe|neden)\\w*\\s+(bildirmeden|belirtmeden)",
           "bonus": 0.3,
           "description": "Gerekçesiz / derhal"
         },
@@ -121,7 +128,35 @@
           "bonus": 0.2,
           "description": "Bildirimsiz"
         }
-      ]
+      ],
+      "party_sensitive": true,
+      "user_restriction_rules": [
+        {
+          "id": "TTF-K01",
+          "pattern": "\\b(ancak|yalnızca|sadece)\\b",
+          "weight": 0.6,
+          "description": "Kullanıcının fesih hakkı koşula/kısıta bağlanmış"
+        },
+        {
+          "id": "TTF-K02",
+          "pattern": "en\\s+az\\s+\\S+\\s+(\\([^)]*\\)\\s+)?(gün|hafta|ay|yıl)\\w*\\s+önce",
+          "weight": 0.3,
+          "description": "Kullanıcıya uzun önceden bildirim şartı"
+        },
+        {
+          "id": "TTF-K03",
+          "pattern": "taahhüt\\s+süresi\\w*\\s+(sonunda|bitiminde|dolmadan|dolmadıkça)",
+          "weight": 0.4,
+          "description": "Fesih taahhüt süresine bağlanmış"
+        },
+        {
+          "id": "TTF-K04",
+          "pattern": "kaydıyla|şartıyla|koşuluyla",
+          "weight": 0.2,
+          "description": "Kullanıcının fesih hakkı şarta bağlanmış"
+        }
+      ],
+      "user_restriction_mode": "replace"
     },
     "cezai_sart": {
       "label": "Cezai Şart",
@@ -199,6 +234,12 @@
           "pattern": "muaccel\\s+(hale\\s+gel|olur)|muacceliyet",
           "weight": 0.7,
           "description": "Muacceliyet (kalan borcun tamamının istenmesi)"
+        },
+        {
+          "id": "CS-13",
+          "pattern": "(halinde|takdirde|durumunda|\\w+[rz](?:sa|se))\\b[^.;]{0,80}?(\\d[\\d.,]*\\s*(?:tl|türk\\s+lirası|usd|eur|euro|dolar|gbp|sterlin|₺|\\$|€|£)|(?:₺|\\$|€|£)\\s*\\d[\\d.,]*)[^.;]{0,40}ödemekle\\s+yükümlü",
+          "weight": 0.8,
+          "description": "Koşula bağlı tutar ödeme yükümlülüğü (cezai şart niteliği)"
         }
       ],
       "negative_rules": [
@@ -309,6 +350,12 @@
           "pattern": "(ücret|fiyat|tarife|bedel)\\w*[^.;]{0,40}(değiştirme|artırma|güncelleme)\\s+hakkı",
           "weight": 0.6,
           "description": "Fiyatı değiştirme hakkı"
+        },
+        {
+          "id": "OY-12",
+          "pattern": "iptal\\s+edilmediği\\s+(takdirde|sürece|müddetçe)[^.;]{0,80}(uza|yenilen|devam|uzatıl)",
+          "weight": 0.9,
+          "description": "İptal edilmediği takdirde uzar"
         }
       ],
       "negative_rules": [
@@ -319,7 +366,7 @@
         },
         {
           "id": "OY-N02",
-          "pattern": "(tarafların|her\\s+iki\\s+tarafın)\\s+(yazılı\\s+)?(onayı|mutabakatı|anlaşması)\\s+ile|yeni\\s+bir\\s+sözleşme\\s+(ile|yapıl)",
+          "pattern": "(tarafların|her\\s+iki\\s+tarafın)\\s+(yazılı\\s+)?(onayı|mutabakatı|anlaşması)\\s+ile|yeni\\s+bir\\s+(sözleşme|kontrat)\\s+(ile|yapıl)",
           "description": "Yenileme için karşılıklı onay"
         },
         {
@@ -347,7 +394,29 @@
           "bonus": 0.2,
           "description": "Çıkış hakkının kısıtlanması"
         }
-      ]
+      ],
+      "party_sensitive": true,
+      "user_restriction_rules": [
+        {
+          "id": "OY-K01",
+          "pattern": "\\b(ancak|yalnızca|sadece)\\b",
+          "weight": 0.6,
+          "description": "Kullanıcının yenilemeyi durdurma hakkı kısıtlanmış"
+        },
+        {
+          "id": "OY-K02",
+          "pattern": "en\\s+az\\s+\\S+\\s+(\\([^)]*\\)\\s+)?(gün|hafta|ay|yıl)\\w*\\s+önce",
+          "weight": 0.3,
+          "description": "Yenilemeyi durdurmak için uzun bildirim şartı"
+        },
+        {
+          "id": "OY-K03",
+          "pattern": "(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadıkça|bildirmedikçe|iptal\\s+etmedikçe|(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadığı\\s+(takdirde|sürece)",
+          "weight": 0.6,
+          "description": "Yenilemeyi durdurma yükü kullanıcıda (bildirmedikçe yenilenir)"
+        }
+      ],
+      "user_restriction_mode": "keep"
     },
     "sorumluluk_reddi": {
       "label": "Sorumluluk Reddi / Sınırlama",
@@ -425,6 +494,12 @@
           "pattern": "(ödenen|aylık|son\\s+bir\\s+aylık)\\s+[^.;]{0,30}bedel\\w*\\s+(ile|kadarıyla|tutarı\\s+ile)\\s+sınırlı",
           "weight": 0.7,
           "description": "Sorumluluğun bedelle sınırlanması"
+        },
+        {
+          "id": "SR-13",
+          "pattern": "mesul\\s+(tutulamaz|tutulmayacak\\w*|değildir|olmayacak\\w*|olmaz)",
+          "weight": 0.8,
+          "description": "Mesul tutulamaz / mesul değildir"
         }
       ],
       "negative_rules": [
@@ -502,7 +577,7 @@
         },
         {
           "id": "GR-06",
-          "pattern": "sözleşme\\w*\\s+(sona\\s+erdikten|bitiminden|feshinden|sona\\s+ermesinden)\\s+sonra\\s+(da|dahi)\\s+[^.;]{0,30}(devam|geçerli|yürürlükte)",
+          "pattern": "(sözleşme|kontrat)\\w*\\s+(sona\\s+erdikten|bitiminden|feshinden|sona\\s+ermesinden)\\s+sonra\\s+(da|dahi)\\s+[^.;]{0,30}(devam|geçerli|yürürlükte)",
           "weight": 0.6,
           "description": "Sözleşme sonrası devam eden yükümlülük"
         },
@@ -541,6 +616,12 @@
           "pattern": "açık\\s+rıza\\w*\\s+(alınmaksızın|aranmaksızın|gerekmeksizin)",
           "weight": 0.8,
           "description": "Açık rıza olmadan işleme"
+        },
+        {
+          "id": "GR-13",
+          "pattern": "rakip\\s+(bir\\s+)?(firma|şirket|işletme|kurum|kuruluş)\\w*[^.;]{0,40}?çalış(amaz|mayacak\\w*|mayacağını|mamayı)",
+          "weight": 1.0,
+          "description": "Rakip firmada çalışma yasağı"
         }
       ],
       "negative_rules": [

@@ -240,6 +240,30 @@ def split_sentences(text: str, start: int, end: int) -> list[tuple[int, int]]:
     return bounds
 
 
+_CLAUSE_SENTENCE_END = re.compile(r"[.;!?](?=\s|$)|\n")
+
+
+def sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Madde metnini cümle aralıklarına böler (risk taramasında "aynı cümle" koşulu için).
+
+    `split_sentences`'ten farkı: noktalı virgül ve satır sonu da sınırdır ve sonraki
+    harfin büyük olması gerekmez ("…feshedebilir; taraflardan her biri…" iki cümledir).
+    Kısaltmalardaki noktalar ("m. 179", "A. Yılmaz") sınır sayılmaz. Her aralık,
+    sonundaki noktalama işaretini de kapsar.
+    """
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    for m in _CLAUSE_SENTENCE_END.finditer(text):
+        if text[m.start()] == "." and _is_abbreviation(text, m.start()):
+            continue
+        if text[pos:m.end()].strip():
+            spans.append((pos, m.end()))
+        pos = m.end()
+    if text[pos:].strip() or not spans:
+        spans.append((pos, len(text)))
+    return spans
+
+
 def _split_long(text: str, seg: _Segment, limit: int) -> list[_Segment]:
     """Uzun parçaları cümle gruplarına ayırır (her grup ≤ limit)."""
     if seg.end - seg.start <= limit:

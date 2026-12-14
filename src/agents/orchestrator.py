@@ -24,6 +24,7 @@ from src.agents.researcher import ResearcherAgent
 from src.models import ScanResult
 from src.tools.llm_client import LLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
+from src.workflow.perspective import validate_perspective
 from src.workflow.pipeline import ProgressCallback, run_workflow
 from src.workflow.reader import PathOrBytes
 from src.workflow.scanner import RiskLexicon
@@ -51,10 +52,12 @@ class Orchestrator:
         kb: KnowledgeBase | None = None,
         llm: LLMClient | None = None,
         explanations: dict[str, Any] | None = None,
+        perspective: str = config.DEFAULT_PERSPECTIVE,
     ) -> None:
         if mode not in config.MODES:
             raise ValueError(f"Geçersiz mod: {mode}. Seçenekler: {config.MODES}")
         self.mode = mode
+        self.perspective = validate_perspective(perspective)
         self.lexicon = lexicon or RiskLexicon()
         self.explanations = explanations or load_explanations()
         self.kb = kb if kb is not None or mode == "regex" else KnowledgeBase()
@@ -106,7 +109,9 @@ class Orchestrator:
     ) -> ScanResult:
         """Bir sözleşmeyi uçtan uca tarar ve `ScanResult` döndürür."""
         t0 = time.perf_counter()
-        result = run_workflow(file, self.lexicon, file_name=file_name, text=text, progress=progress)
+        result = run_workflow(
+            file, self.lexicon, file_name=file_name, text=text, progress=progress, perspective=self.perspective
+        )
         result.mode = self.mode
         self.run_agents(result, progress)
         result.elapsed_seconds = time.perf_counter() - t0
@@ -115,9 +120,14 @@ class Orchestrator:
         return result
 
 
-def scan(file: PathOrBytes, mode: str = "regex_rag_llm", file_name: str | None = None) -> ScanResult:
+def scan(
+    file: PathOrBytes,
+    mode: str = "regex_rag_llm",
+    file_name: str | None = None,
+    perspective: str = config.DEFAULT_PERSPECTIVE,
+) -> ScanResult:
     """Kısayol: varsayılan kaynaklarla tek bir dosyayı tarar."""
-    return Orchestrator(mode).scan(file, file_name=file_name)
+    return Orchestrator(mode, perspective=perspective).scan(file, file_name=file_name)
 
 
 if __name__ == "__main__":
