@@ -1,6 +1,6 @@
 # Sözleşme Risk Tarayıcı (Contract Risk Scanner)
 
-PDF, Word (DOCX) veya düz metin sözleşmeleri (kira, iş, abonelik vb.) tarayarak **tek taraflı fesih**, **cezai şart**, **otomatik yenileme**, **sorumluluk reddi / sınırlama** ve **gizlilik / rekabet yasağı** gibi riskli olabilecek maddeleri tespit eden; bunları kısa hukuki notlarla (RAG) ilişkilendiren, sade Türkçe ile açıklayan ve sözleşmeyi **0–100 risk skoru** ile raporlayan, Python tabanlı bir dönem projesi prototipidir.
+PDF, Word (DOCX), düz metin ve **taranmış PDF / sözleşme fotoğrafı (JPG, PNG; OCR ile)** sözleşmeleri (kira, iş, abonelik vb.) tarayarak **tek taraflı fesih**, **cezai şart**, **otomatik yenileme**, **sorumluluk reddi / sınırlama** ve **gizlilik / rekabet yasağı** gibi riskli olabilecek maddeleri tespit eden; bunları kısa hukuki notlarla (RAG) ilişkilendiren, sade Türkçe ile açıklayan ve sözleşmeyi **0–100 risk skoru** ile raporlayan, Python tabanlı bir dönem projesi prototipidir.
 
 > ⚖️ **Hukuki uyarı:** Bu yazılım bir dönem projesi prototipidir ve **hukuki tavsiye yerine geçmez**. Ürettiği raporlar otomatik analiz sonucudur; önemli kararlar öncesinde mutlaka bir avukata danışınız. **Nihai karar her zaman kullanıcıya aittir.**
 
@@ -13,17 +13,18 @@ PDF, Word (DOCX) veya düz metin sözleşmeleri (kira, iş, abonelik vb.) taraya
 1. [Mimari](#1-mimari)
 2. [Kurulum](#2-kurulum)
 3. [Ollama kurulumu (isteğe bağlı)](#3-ollama-kurulumu-isteğe-bağlı)
-4. [Örnek veri üretimi](#4-örnek-veri-üretimi)
-5. [Çalıştırma](#5-çalıştırma)
-6. [Risk skoru formülü](#6-risk-skoru-formülü)
-7. [Risk sözlüğüne kural, bilgi tabanına not ekleme](#7-risk-sözlüğüne-kural-bilgi-tabanına-not-ekleme)
-8. [Değerlendirme](#8-değerlendirme)
-9. [Testler](#9-testler)
-10. [Sınırlılıklar](#10-sınırlılıklar)
-11. [Gelecek çalışmalar](#11-gelecek-çalışmalar)
-12. [Sıfırdan çalıştırma: adım adım](#12-sıfırdan-çalıştırma-adım-adım)
-13. [Sık karşılaşılan hatalar ve çözümleri](#13-sık-karşılaşılan-hatalar-ve-çözümleri)
-14. [Kaynakça](#14-kaynakça)
+4. [OCR kurulumu (taranmış PDF ve fotoğraflar)](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar)
+5. [Örnek veri üretimi](#5-örnek-veri-üretimi)
+6. [Çalıştırma](#6-çalıştırma)
+7. [Risk skoru formülü](#7-risk-skoru-formülü)
+8. [Risk sözlüğüne kural, bilgi tabanına not ekleme](#8-risk-sözlüğüne-kural-bilgi-tabanına-not-ekleme)
+9. [Değerlendirme](#9-değerlendirme)
+10. [Testler](#10-testler)
+11. [Sınırlılıklar](#11-sınırlılıklar)
+12. [Gelecek çalışmalar](#12-gelecek-çalışmalar)
+13. [Sıfırdan çalıştırma: adım adım](#13-sıfırdan-çalıştırma-adım-adım)
+14. [Sık karşılaşılan hatalar ve çözümleri](#14-sık-karşılaşılan-hatalar-ve-çözümleri)
+15. [Kaynakça](#15-kaynakça)
 
 ---
 
@@ -31,9 +32,9 @@ PDF, Word (DOCX) veya düz metin sözleşmeleri (kira, iş, abonelik vb.) taraya
 
 ```mermaid
 flowchart TD
-    IN["Giriş: PDF • DOCX • TXT • Streamlit • örnek klasör"] --> W
+    IN["Giriş: PDF • DOCX • TXT • JPG/PNG (OCR) • Streamlit • örnek klasör"] --> W
     subgraph W["[1] WORKFLOW KATMANI — kural tabanlı, skoru ÜRETİR"]
-        R[Dosya okuma] --> CL[Temizleme ve bölme] --> SC[Kategori taraması<br/>5 kategori, regex] --> EX[Tutar / süre / tarih çıkarımı] --> SK[Risk skoru 0–100]
+        R[Dosya okuma<br/>taranmış sayfada OCR] --> CL[Temizleme ve bölme] --> SC[Kategori taraması<br/>5 kategori, regex] --> EX[Tutar / süre / tarih çıkarımı] --> SK[Risk skoru 0–100]
     end
     W -- "bulgular + kural skoru" --> A
     subgraph A["[2] AGENT KATMANI — Orkestratör; skoru DEĞİŞTİRMEZ"]
@@ -43,17 +44,17 @@ flowchart TD
     subgraph H["[3] İNSAN KATMANI — nihai karar kullanıcıda"]
         H1[İmzala / müzakere et / avukata danış] --- H2[Doğru tespit / yanlış alarm geri bildirimi] --- H3[Renkli vurgulu rapor]
     end
-    T["[4] ARAÇ / MODEL: pdfplumber • PyPDF2 • python-docx • re • TF-IDF (scikit-learn) • Ollama / OpenAI-uyumlu • Streamlit"] -.-> W & A
+    T["[4] ARAÇ / MODEL: pdfplumber • PyPDF2 • python-docx • Tesseract OCR (pytesseract, PyMuPDF, OpenCV) • re • TF-IDF (scikit-learn) • Ollama / OpenAI-uyumlu • Streamlit"] -.-> W & A
     D["[5] VERİ: sözleşmeler • risk sözlüğü • hukuk bilgi tabanı • açıklama metinleri • sonuçlar"] -.-> W & A
 ```
 
 ASCII özeti:
 
 ```
-Giriş kanalları: PDF • Word (DOCX) • Streamlit web arayüzü • örnek sözleşme klasörü
+Giriş kanalları: PDF • Word (DOCX) • taranmış PDF / fotoğraf (OCR) • Streamlit web arayüzü • örnek sözleşme klasörü
         ↓
 [1] WORKFLOW (sabit, kural tabanlı, önce çalışır; skoru bu katman üretir)
-    Dosya okuma → Temizleme ve bölme → Kategori taraması (5 kategori, regex)
+    Dosya okuma (gerekirse OCR) → Temizleme ve bölme → Kategori taraması (5 kategori, regex)
     → Tutar / süre / tarih çıkarımı → Risk skoru (0–100, yalnızca kurallarla)
         ↓ bulunan maddeler ve kural skoru ajanlara aktarılır
 [2] AGENT (Orkestratör ajanları sırayla çalıştırır; skoru DEĞİŞTİRMEZ, öneri üretir)
@@ -65,7 +66,7 @@ Giriş kanalları: PDF • Word (DOCX) • Streamlit web arayüzü • örnek s�
 
 | Katman | Modüller | Görev |
 |---|---|---|
-| **1. Workflow** | `src/workflow/reader.py`, `cleaner.py`, `segmenter.py`, `scanner.py`, `extractor.py`, `scorer.py`, `pipeline.py` | Belgeyi okur, temizler (sayfa no, tekrarlayan üst/alt bilgi, satır kopmaları, Türkçe güvenli küçük harf), maddelere böler, 5 kategoride regex taraması yapar, tutar/süre/tarih/oran çıkarır ve **tek başına** 0–100 skoru hesaplar. |
+| **1. Workflow** | `src/workflow/reader.py`, `ocr.py`, `cleaner.py`, `segmenter.py`, `scanner.py`, `extractor.py`, `scorer.py`, `pipeline.py` | Belgeyi okur (metni olmayan PDF sayfalarına ve fotoğraflara OCR uygular), temizler (sayfa no, OCR hataları, tekrarlayan üst/alt bilgi, satır kopmaları, Türkçe güvenli küçük harf), maddelere böler, 5 kategoride regex taraması yapar, tutar/süre/tarih/oran çıkarır ve **tek başına** 0–100 skoru hesaplar. |
 | **2. Agent** | `src/agents/base.py`, `researcher.py`, `explainer.py`, `critic.py`, `orchestrator.py` | **Araştırmacı** her bulgu için bilgi tabanından hukuki not getirir; **Açıklayıcı** LLM (yoksa hazır metin) ile sade açıklama ve öneri yazar; **Denetçi** kural seviyesi ile LLM görüşünü karşılaştırır, ayrışma ve doğrulanmamış atıf uyarıları üretir. **Orkestratör**, ajanlardan önce ve sonra skorun aynı olduğunu `assert` ile doğrular. |
 | **3. İnsan** | `src/human/feedback.py`, `app.py` | Kullanıcı her bulguyu “doğru tespit / yanlış alarm” olarak işaretler; nihai kararını (“İmzalayacağım / Müzakere edeceğim / Avukata danışacağım / Karar vermedim”) kaydeder. Kayıtlar `data/feedback/feedback.jsonl` dosyasına yazılır. |
 | **4. Araç / Model** | `src/tools/rag.py`, `llm_client.py`, `prompts.py` | TF-IDF hibrit getirici (karakter 3–5 n-gram + kelime), Ollama / OpenAI-uyumlu / Null LLM istemcisi, LLM yanıt önbelleği, istem şablonları. |
@@ -96,7 +97,7 @@ Giriş kanalları: PDF • Word (DOCX) • Streamlit web arayüzü • örnek s�
 ├── cli.py                  # Komut satırı arayüzü
 ├── src/
 │   ├── models.py           # Clause, RuleMatch, ExtractedValue, Finding, LegalNote, LLMOpinion, ScanResult
-│   ├── workflow/           # reader, cleaner, segmenter, scanner, extractor, scorer, pipeline
+│   ├── workflow/           # reader, ocr, cleaner, segmenter, scanner, extractor, scorer, pipeline
 │   ├── agents/             # base, researcher, explainer, critic, orchestrator
 │   ├── tools/              # rag, llm_client, prompts
 │   ├── human/feedback.py
@@ -106,7 +107,7 @@ Giriş kanalları: PDF • Word (DOCX) • Streamlit web arayüzü • örnek s�
 ├── data/
 │   ├── risk_lexicon.json, explanations.json
 │   ├── knowledge_base/     # 18 kısa hukuki not (.md)
-│   ├── contracts/          # 6 örnek sözleşme (2 kira, 2 iş, 2 abonelik)
+│   ├── contracts/          # 6 örnek sözleşme + taranmış PDF ve fotoğraf (OCR örnekleri)
 │   ├── labels/gold_labels.csv
 │   ├── feedback/  results/
 ├── scripts/generate_sample_contracts.py
@@ -161,6 +162,7 @@ cp .env.example .env
 | `OLLAMA_HOST`, `OLLAMA_MODEL` | Varsayılan `http://localhost:11434`, `qwen2.5:7b-instruct` |
 | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI, Groq, LM Studio vb. uyumlu uç noktalar |
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `TESSERACT_CMD` | Tesseract OCR programının tam yolu. Boşsa önce PATH'te, sonra `C:\Program Files\Tesseract-OCR\tesseract.exe` yolunda aranır (bkz. [OCR kurulumu](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar)). |
 
 > 🔒 **Gizlilik:** Yüklenen sözleşme metni, `LLM_PROVIDER=openai` seçilmedikçe **hiçbir harici servise gönderilmez**. OpenAI-uyumlu sağlayıcı seçildiğinde arayüz “Metniniz harici bir API'ye gönderilecek” uyarısı gösterir. `openai` Python paketi isteğe bağlıdır; kurulu değilse istekler `requests` ile doğrudan yapılır.
 
@@ -187,7 +189,52 @@ Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` i
 
 ---
 
-## 4. Örnek veri üretimi
+## 4. OCR kurulumu (taranmış PDF ve fotoğraflar)
+
+Taranmış PDF'ler ve sözleşme fotoğrafları (JPG, JPEG, PNG) **Tesseract OCR** ile okunur. Python paketleri (`pytesseract`, `PyMuPDF`, `Pillow`, `opencv-python-headless`) `requirements.txt` ile kurulur; ancak **Tesseract ayrı kurulan bir programdır**. PDF sayfaları PyMuPDF ile görüntüye çevrildiği için poppler / pdf2image **gerekmez**.
+
+Tesseract kurulu değilse sistem çalışmaya devam eder: dijital PDF, DOCX ve TXT dosyaları her zamanki gibi taranır. Yalnızca OCR gereken bir belgede şu mesaj gösterilir: *“Bu belge taranmış görünüyor. Okumak için Tesseract OCR kurulmalı (README'deki OCR kurulumu bölümüne bakın).”* Ana sayfadaki durum satırı ve kenar çubuğu **OCR: hazır / kurulu değil** bilgisini gösterir.
+
+**Windows:**
+
+1. UB Mannheim derlemesini indirin: [github.com/UB-Mannheim/tesseract/wiki](https://github.com/UB-Mannheim/tesseract/wiki) (64 bit `tesseract-ocr-w64-setup-*.exe`).
+2. Kurulumda **“Additional language data (download)”** altından **Turkish** dil paketini işaretleyin. (Kurulumdan sonra eklemek için `tur.traineddata` dosyasını [tessdata](https://github.com/tesseract-ocr/tessdata) deposundan indirip `C:\Program Files\Tesseract-OCR\tessdata\` klasörüne kopyalayabilirsiniz.)
+3. Varsayılan klasöre (`C:\Program Files\Tesseract-OCR\`) kurduysanız başka bir şey yapmanız gerekmez; uygulama bu yolu otomatik dener. Farklı bir klasöre kurduysanız `.env` dosyasına tam yolu yazın:
+
+```
+TESSERACT_CMD=D:\Araclar\Tesseract-OCR\tesseract.exe
+```
+
+**Linux (Debian / Ubuntu):**
+
+```bash
+sudo apt install tesseract-ocr tesseract-ocr-tur
+```
+
+**macOS (Homebrew):**
+
+```bash
+brew install tesseract tesseract-lang
+```
+
+**Kurulumu doğrulama** (dil listesinde `tur` görünmelidir):
+
+```bash
+python -m src.workflow.ocr
+```
+
+**Nasıl çalışır?**
+
+- **PDF:** Her sayfanın metin katmanı pdfplumber / PyPDF2 ile okunur. Bir sayfadan **30 karakterden az** metin çıkarsa o sayfa “taranmış” sayılır ve **yalnızca o sayfaya** OCR uygulanır; böylece hem dijital hem taranmış sayfa içeren karışık PDF'ler doğru okunur.
+- **Fotoğraf (JPG, JPEG, PNG):** Doğrudan OCR uygulanır. Çok sayfalı bir sözleşmenin fotoğrafları birlikte yüklenebilir; sayfalar **dosya adı sırasıyla** (`sayfa2.jpg` < `sayfa10.jpg`) birleştirilir.
+- **Ön işleme (OpenCV):** gri tonlama → gürültü azaltma → gerekirse 300 DPI'a ölçekleme → adaptif eşikleme → eğiklik düzeltme (±5°).
+- **OCR:** `lang="tur+eng"`, `--oem 3 --psm 6`. Kelime güven skorlarının ortalaması (0–100) raporlanır.
+- **OCR temizliği:** Yalnızca OCR ile okunan metinlerde satır sonu kopmaları, “Madcle / Maclde → Madde”, sayılarda `l` / `I` → `1` ve `O` → `0`, “25. 000 T L → 25.000 TL” gibi bozuk boşluklar ve tek başına kalan anlamsız karakterler düzeltilir.
+- **Arayüz:** OCR kullanıldıysa sonuç sayfasında “Bu belge OCR ile okundu (ortalama güven %X)…” kutusu görünür; güven %60'ın altındaysa uyarı rengiyle gösterilir ve daha net bir fotoğraf/tarama yüklemeniz önerilir. OCR'ın ürettiği ham metin **“Okunan metni göster”** bölümünde incelenebilir. OCR bilgisi (`used_ocr`, `ocr_confidence`, `ocr_pages`) JSON çıktısında ve HTML raporda da yer alır.
+
+---
+
+## 5. Örnek veri üretimi
 
 ```bash
 python scripts/generate_sample_contracts.py
@@ -204,13 +251,26 @@ Bu komut `data/contracts/` altına 6 kurgusal sözleşme (her biri 16–19 ana m
 | `abonelik_sozlesmesi_1.docx` | DOCX | `1. …` | Yüksek riskli |
 | `abonelik_sozlesmesi_2.pdf` | PDF (sayfa no + üst bilgi) | `1. MADDE – …` | Dengeli |
 
+Ayrıca OCR denemeleri için yüksek riskli kira sözleşmesinin (`kira_sozlesmesi_1`) iki “taranmış” sürümü üretilir. Görüntüye hafif bulanıklık, 1–2 derece döndürme ve gürültü eklenir (sabit tohumla, tekrarlanabilir):
+
+| Dosya | Biçim | Açıklama |
+|---|---|---|
+| `kira_sozlesmesi_taranmis.pdf` | Görüntü tabanlı PDF (metin katmanı yok, 4 sayfa) | OCR ile okunur; değerlendirmede dijital sürümle karşılaştırılır |
+| `kira_sozlesmesi_foto.jpg` | JPG fotoğraf (1. sayfa, DPI bilgisi yok) | Fotoğraf okuma denemesi için |
+
+Yalnızca bu iki dosyayı üretmek için `--only-ocr`, hiç üretmemek için `--no-ocr` seçeneğini kullanın:
+
+```bash
+python scripts/generate_sample_contracts.py --only-ocr
+```
+
 PDF'ler Türkçe karakterler için **DejaVuSans** fontuyla üretilir (sistemde yoksa matplotlib içindeki kopya kullanılır). Tüm taraf adları ve adresler kurgusaldır.
 
 **Etiketler hakkında:** Her paragrafın hangi risk kategorilerini içerdiği betik içinde elle işaretlenmiştir (`P("…", C)` gibi). `gold_labels.csv`, bu işaretler ile bölücünün ürettiği maddeler metin önekiyle hizalanarak oluşturulur; tarayıcının tahminleri etiketlere karışmaz. Etiketler (138 madde, 39 riskli) geçicidir: **Etiketler proje ekibi tarafından elle gözden geçirilip düzeltilmelidir; değerlendirmenin geçerliliği buna bağlıdır.**
 
 ---
 
-## 5. Çalıştırma
+## 6. Çalıştırma
 
 ### Web arayüzü
 
@@ -218,7 +278,7 @@ PDF'ler Türkçe karakterler için **DejaVuSans** fontuyla üretilir (sistemde y
 streamlit run app.py
 ```
 
-Sekmeler: **📄 Tara** (dosya yükle / örnek seç / metin yapıştır) · **📊 Sonuç** (gösterge, kategori grafiği, filtrelenebilir bulgular, vurgulu tam metin, geri bildirim, nihai karar, HTML/JSON indirme, ajan izi) · **⚖️ Karşılaştır** · **🧪 Değerlendirme** · **ℹ️ Hakkında**.
+Uygulama **🏠 Ana Sayfa** ile açılır; sayfalar: **📄 Sözleşme Tara** (dosya yükle — PDF, DOCX, TXT, JPG, JPEG, PNG; birden fazla fotoğraf seçilebilir — / örnek seç / metin yapıştır) · **📊 Son Sonuç** (OCR bilgisi ve okunan ham metin, (gösterge, kategori grafiği, filtrelenebilir bulgular, vurgulu tam metin, geri bildirim, nihai karar, HTML/JSON indirme, ajan izi) · **⚖️ Karşılaştır** · **🧪 Değerlendirme** · **ℹ️ Hakkında**.
 
 ### Komut satırı
 
@@ -228,6 +288,10 @@ python cli.py scan data/contracts/kira_sozlesmesi_1.docx --mode regex_rag_llm --
 
 ```bash
 python cli.py scan-dir data/contracts --mode regex
+```
+
+```bash
+python cli.py scan data/contracts/kira_sozlesmesi_taranmis.pdf --mode regex
 ```
 
 ```bash
@@ -246,7 +310,7 @@ Konsol çıktısı `rich` kuruluysa renkli tablolarla, değilse düz metinle gö
 
 ---
 
-## 6. Risk skoru formülü
+## 7. Risk skoru formülü
 
 Skor **yalnızca** `src/workflow/scorer.py` içinde, kurallarla hesaplanır.
 
@@ -299,7 +363,7 @@ Arayüz ve HTML rapordaki **“Skor nasıl hesaplandı?”** bölümü bu dökü
 
 ---
 
-## 7. Risk sözlüğüne kural, bilgi tabanına not ekleme
+## 8. Risk sözlüğüne kural, bilgi tabanına not ekleme
 
 ### Yeni regex kuralı
 
@@ -340,7 +404,7 @@ uydurma içtihat/karar numarası kullanılmamalıdır.
 
 ---
 
-## 8. Değerlendirme
+## 9. Değerlendirme
 
 ```bash
 python cli.py evaluate --modes regex regex_rag regex_rag_llm
@@ -358,7 +422,22 @@ python cli.py evaluate --modes regex regex_rag regex_rag_llm
 
 > ⚠️ (B) ve (C)'deki ayarlamalar **yalnızca değerlendirme tahminidir**; RAG'in ve LLM'in yanlış alarmları azaltma etkisini ölçmek için kullanılır. **Kullanıcıya gösterilen risk skoru hiçbir modda değişmez.**
 
-Çıktılar `data/results/` altına yazılır: `evaluation_{zaman}.csv` (özet), `evaluation_detail_{zaman}.csv` (kategori bazlı TP/FP/FN, P/R/F1) ve `evaluation_{zaman}.md`. Arayüzdeki **🧪 Değerlendirme** sekmesi son sonucu tablo ve gruplu çubuk grafik olarak gösterir.
+Çıktılar `data/results/` altına yazılır: `evaluation_{zaman}.csv` (özet), `evaluation_detail_{zaman}.csv` (kategori bazlı TP/FP/FN, P/R/F1) ve `evaluation_{zaman}.md`. Arayüzdeki **🧪 Değerlendirme** sayfası son sonucu tablo ve gruplu çubuk grafik olarak gösterir.
+
+**OCR'ın etkisi (`--include-ocr`):** Aynı sözleşmenin dijital sürümü (`kira_sozlesmesi_1.docx`) ile taranmış sürümü (`kira_sozlesmesi_taranmis.pdf`, OCR ile okunur) **aynı elle etiketlerle** değerlendirilir ve P/R/F1 yan yana raporlanır. OCR hatası nedeniyle hizalanamayan maddeler “Eşleşmeyen madde” sütununda görünür ve kaçırılmış sayılır. Sonuç `ocr_evaluation_{zaman}.csv` dosyasına ve `.md` raporuna eklenir; arayüzde “OCR karşılaştırmasını da yap” seçeneğiyle çalıştırılabilir. Tesseract gerektirir.
+
+```bash
+python -m src.evaluation.evaluate --include-ocr
+```
+
+Geliştirme ortamındaki sonuç (Tesseract 5.3.4, `tur+eng`; üç yapıda da aynı):
+
+| Sürüm | Precision | Recall | F1 (mikro) | Eşleşmeyen madde | Risk skoru | OCR güveni |
+|---|---|---|---|---|---|---|
+| Dijital (DOCX) | 1,000 | 1,000 | 1,000 | 0 | 90,4 | — |
+| Taranmış PDF (OCR) | 1,000 | 1,000 | 1,000 | 0 | 87,4 | %95 |
+
+Yorum: Bu örnekte OCR madde düzeyindeki tespitleri değiştirmedi; toplam skordaki küçük fark, bazı değerlerin (ör. “%2” oranı) OCR'da hatalı okunup değer bonusunun düşmesinden kaynaklanıyor. Örnek, temiz bir yazıcı çıktısından üretildiği için gerçek telefon fotoğraflarında sonuçlar daha düşük olabilir.
 
 **Tablo nasıl okunur?**
 
@@ -380,34 +459,34 @@ Yorum: Kural tabanlı tarayıcı yüksek recall (düşük kaçırma oranı) sağ
 
 ---
 
-## 9. Testler
+## 10. Testler
 
 ```bash
 pytest -v
 ```
 
-`tests/` altında 100'den fazla test vardır: bölücü (farklı başlık biçimleri, alt maddeler, kısaltmalarda bölünmeme, PDF satır kaydırması), tarayıcı (her kategori için pozitif/negatif cümleler, `tr_lower`), çıkarıcı (`"150.000,00 TL"→150000.0`, `"on beş (15) gün"→15`, `"1 Ocak 2027"→2027-01-01`, `"yüzde yirmi"→20`), skorlayıcı (deterministiklik, 24/25/49/50/74/75 sınırları, ağırlık toplamı), RAG (“cezai şart” sorgusunda TBK m. 179 notunun ilk sırada gelmesi, önbelleğin yenilenmesi), ajanlar (`NullLLMClient` ile tam akış, sahte LLM ile Denetçi uyarıları, skorun ajanlardan sonra değişmemesi, bozuk JSON'da hazır metne düşme) ve metrikler (elle hesaplanmış P/R/F1). Testler ağa çıkmaz.
+`tests/` altında 100'den fazla test vardır: bölücü (farklı başlık biçimleri, alt maddeler, kısaltmalarda bölünmeme, PDF satır kaydırması), tarayıcı (her kategori için pozitif/negatif cümleler, `tr_lower`), çıkarıcı (`"150.000,00 TL"→150000.0`, `"on beş (15) gün"→15`, `"1 Ocak 2027"→2027-01-01`, `"yüzde yirmi"→20`), skorlayıcı (deterministiklik, 24/25/49/50/74/75 sınırları, ağırlık toplamı), RAG (“cezai şart” sorgusunda TBK m. 179 notunun ilk sırada gelmesi, önbelleğin yenilenmesi), ajanlar (`NullLLMClient` ile tam akış, sahte LLM ile Denetçi uyarıları, skorun ajanlardan sonra değişmemesi, bozuk JSON'da hazır metne düşme) metrikler (elle hesaplanmış P/R/F1) ve OCR (`tests/test_ocr.py`: taranmış PDF'ten “cezai şart” ve “fesih” okunması, taramanın en az 3 kategori bulması, fotoğrafların dosya adı sırasıyla birleştirilmesi, OCR temizlik kuralları, Tesseract yokken anlaşılır hata). Tesseract gerektiren OCR testleri, Tesseract veya Türkçe dil paketi yoksa otomatik atlanır. Testler ağa çıkmaz.
 
 ---
 
-## 10. Sınırlılıklar
+## 11. Sınırlılıklar
 
-- **OCR yok:** Taranmış (görüntü) PDF'lerden metin çıkarılamaz; sistem anlamlı bir hata mesajı verir.
+- **OCR sınırlı:** Taranmış PDF ve fotoğraflar Tesseract ile okunur; **el yazısında başarı düşüktür**, **düşük çözünürlüklü, bulanık, gölgeli veya eğik (±5°'den fazla) fotoğraflarda** okuma hataları artar. Tablo ve çok sütunlu sayfa düzenleri satır sırasını bozabilir. OCR hataları madde bölmeyi ve tutar/süre çıkarımını etkileyebilir; önemli maddeler asıl belgeden kontrol edilmelidir.
 - **Türkçe kural seti sınırlı:** Farklı ifade biçimleri kaçırılabilir (ör. “bunun yanında … indirimlerini iade etmekle yükümlüdür”) veya bağlamdan bağımsız eşleşmeler yanlış alarm üretebilir.
 - **Etiketli veri küçük ve kurgusal:** 6 sözleşme, 138 madde; etiketler proje ekibince gözden geçirilmelidir. Sonuçlar genellenemez.
 - **LLM halüsinasyon riski:** LLM uydurma kaynak veya sayı üretebilir; Denetçi ajan, bilgi tabanında olmayan atıfları ve madde metninde geçmeyen sayıları işaretleyerek bu riski **kısmen** azaltır.
 - **Hukuki tavsiye değildir.** Mevzuat değişebilir; bilgi tabanındaki notlar genel niteliktedir.
 
-## 11. Gelecek çalışmalar
+## 12. Gelecek çalışmalar
 
 - Türkçe hukuk alanına özgü gömme/dil modelleriyle (ör. Uğur vd., 2026 — Mecellem) **yoğun (dense) getirme** ve TF-IDF ile hibrit sıralama.
 - CUAD (Hendrycks vd., 2021) ve ACORD (Wang vd., 2025) benzeri, uzmanlarca etiketlenmiş **Türkçe sözleşme veri seti**.
 - Kullanıcı geri bildirimleriyle **kural ağırlıklarının** (insan denetiminde) ayarlanması.
-- Taranmış belgeler için **OCR** desteği.
+- OCR için perspektif düzeltme (telefonla açılı çekilmiş fotoğraflar) ve el yazısı tanıma.
 
 ---
 
-## 12. Sıfırdan çalıştırma: adım adım
+## 13. Sıfırdan çalıştırma: adım adım
 
 ```bash
 git clone <depo-adresi> && cd SozlesmeRiskTarayici
@@ -455,6 +534,12 @@ python cli.py evaluate
 streamlit run app.py
 ```
 
+(İsteğe bağlı, taranmış PDF / fotoğraflar için) Tesseract OCR'ı kurun ([OCR kurulumu](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar)); Linux'ta:
+
+```bash
+sudo apt install tesseract-ocr tesseract-ocr-tur
+```
+
 (İsteğe bağlı, LLM için) ayrı bir terminalde:
 
 ```bash
@@ -465,7 +550,7 @@ ollama pull qwen2.5:7b-instruct
 ollama serve
 ```
 
-## 13. Sık karşılaşılan hatalar ve çözümleri
+## 14. Sık karşılaşılan hatalar ve çözümleri
 
 | Sorun | Neden / Çözüm |
 |---|---|
@@ -476,15 +561,18 @@ ollama serve
 | `ModuleNotFoundError: No module named 'sklearn'` vb. | `pip install -r requirements.txt` komutunu sanal ortam etkinken tekrar çalıştırın. |
 | Üretilen PDF'te Türkçe karakterler bozuk (■ veya ?) | DejaVuSans bulunamamış. `pip install matplotlib` ile font kopyasını edinin ya da sisteme DejaVu fontlarını kurun, sonra örnek veriyi yeniden üretin. |
 | Kendi PDF'inizden okunan metinde Türkçe karakterler bozuk | PDF'in gömülü font eşlemesi hatalı olabilir; belgeyi Word'den yeniden PDF'e aktarın veya DOCX olarak yükleyin. |
-| “Taranmış (görüntü) PDF olabilir, OCR bu prototipte desteklenmiyor” | Belge görüntüden oluşuyor. Harici bir OCR aracıyla metne çevirip TXT/DOCX olarak yükleyin. |
-| “Desteklenmeyen dosya türü” | Yalnızca `.pdf`, `.docx`, `.txt` desteklenir (eski `.doc` biçimini Word'de `.docx` olarak kaydedin). |
+| “Bu belge taranmış görünüyor. Okumak için Tesseract OCR kurulmalı” | Tesseract kurulu değil veya bulunamadı. [OCR kurulumu](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar) bölümünü izleyin; farklı klasöre kurduysanız `.env` içinde `TESSERACT_CMD` yolunu verin, sonra arayüzde **🔄 Bağlantıyı yeniden dene**'ye basın. |
+| “Tesseract kurulu ancak Türkçe dil paketi (tur) yok” | Windows'ta kurulumu Turkish dil paketiyle yineleyin veya `tur.traineddata` dosyasını `tessdata` klasörüne kopyalayın; Linux'ta `sudo apt install tesseract-ocr-tur`. |
+| OCR ortalama güveni düşük (%60 altı) / metin bozuk | Fotoğrafı düz, iyi ışıkta, sayfayı tam kaplayacak şekilde çekin; mümkünse 300 DPI tarayıcı kullanın. “Okunan metni göster” ile OCR çıktısını kontrol edin. |
+| Çok sayfalı fotoğraflar yanlış sırada birleşti | Sayfalar dosya adı sırasıyla birleştirilir; dosyaları `sayfa1.jpg`, `sayfa2.jpg`, … diye adlandırın. |
+| “Desteklenmeyen dosya türü” | Yalnızca `.pdf`, `.docx`, `.txt`, `.jpg`, `.jpeg`, `.png` desteklenir (eski `.doc` biçimini Word'de `.docx` olarak kaydedin). |
 | `LexiconError: … geçersiz desen` | `risk_lexicon.json` içine eklenen regex hatalı; JSON'da ters bölüleri çift yazdığınızdan emin olun. |
 | Değerlendirme sekmesinde “Gerekli dosya bulunamadı” | Önce `python scripts/generate_sample_contracts.py` çalıştırın. |
 | Windows'ta konsolda Türkçe karakterler bozuk | PowerShell'de `chcp 65001` çalıştırın veya Windows Terminal kullanın. |
 
 ---
 
-## 14. Kaynakça
+## 15. Kaynakça
 
 - Chalkidis, I., vd. (2022). LexGLUE: A benchmark dataset for legal language understanding in English. *ACL 2022*.
 - Dikmen, I., Eken, G., Erol, H., & Birgonul, M. T. (2025). Automated construction contract analysis for risk and responsibility assessment using NLP and ML. *Computers in Industry, 166*, 104251.

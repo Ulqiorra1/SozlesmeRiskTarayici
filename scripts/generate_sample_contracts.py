@@ -4,6 +4,12 @@
 Kullanım:
     python scripts/generate_sample_contracts.py            # 6 sözleşme + gold_labels.csv
     python scripts/generate_sample_contracts.py --no-labels
+    python scripts/generate_sample_contracts.py --only-ocr  # yalnızca taranmış örnekler
+
+Ek olarak OCR denemeleri için yüksek riskli kira sözleşmesinin (KIRA_1) "taranmış"
+sürümleri üretilir: kira_sozlesmesi_taranmis.pdf (metin katmanı olmayan, görüntü
+tabanlı PDF) ve kira_sozlesmesi_foto.jpg (1. sayfanın fotoğrafı). Bulanıklık,
+1–2 derece döndürme ve gürültü sabit tohumla (seed) eklenir; çıktı tekrarlanabilir.
 
 6 sözleşme: 2 kira, 2 iş, 2 abonelik. Her türden biri yüksek riskli, diğeri
 dengeli/düşük risklidir. Taraf adları ve adresler TAMAMEN KURGUSALDIR.
@@ -18,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import logging
 import re
 import sys
@@ -739,6 +746,78 @@ def write_pdf(contract: dict, path: Path) -> None:
 
 
 # ==========================================================================
+# OCR örnekleri: "taranmış" PDF ve fotoğraf
+# ==========================================================================
+SCANNED_PDF_NAME = "kira_sozlesmesi_taranmis.pdf"
+PHOTO_NAME = "kira_sozlesmesi_foto.jpg"
+SCAN_DPI = 200          # tarayıcı çözünürlüğü (OCR tarafı 300 DPI'a ölçekler)
+SCAN_SEED = 42
+
+
+def degrade_page(gray, angle: float, rng, blur: int = 3, noise_sigma: float = 9.0):
+    """Temiz sayfa görüntüsüne tarayıcı/fotoğraf kusurları ekler: döndürme, bulanıklık, gürültü."""
+    import cv2
+    import numpy as np
+
+    h, w = gray.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+    out = cv2.warpAffine(gray, m, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=245)
+    out = cv2.GaussianBlur(out, (blur, blur), 0)
+    noise = rng.normal(0.0, noise_sigma, out.shape)
+    out = np.clip(out.astype("float32") * 0.96 + 6 + noise, 0, 255).astype("uint8")  # hafif gri kâğıt tonu
+    return out
+
+
+def write_scanned_samples(out_dir: Path, contract: dict | None = None) -> list[Path]:
+    """KIRA_1'in PDF'ini görüntüye çevirip taranmış PDF ve JPG fotoğraf üretir."""
+    import tempfile
+
+    import numpy as np
+    from PIL import Image
+
+    from src.workflow.ocr import import_pymupdf
+
+    fitz = import_pymupdf()
+
+    contract = contract or KIRA_1
+    rng = np.random.default_rng(SCAN_SEED)
+    with tempfile.TemporaryDirectory() as tmp:
+        digital = Path(tmp) / "dijital.pdf"
+        write_pdf(contract, digital)  # dijital (metin katmanlı) PDF, yalnızca kaynak görüntü için
+        src = fitz.open(str(digital))
+        pages = []
+        for page in src:
+            pix = page.get_pixmap(dpi=SCAN_DPI, colorspace=fitz.csGRAY, alpha=False)
+            pages.append(np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width).copy())
+        src.close()
+
+    written: list[Path] = []
+    # 1) Taranmış PDF: her sayfa görüntü olarak gömülür, metin katmanı yoktur
+    angles = [1.5, -1.2, 1.0, -1.8, 1.3]
+    scanned = fitz.open()
+    for i, gray in enumerate(pages):
+        img = degrade_page(gray, angles[i % len(angles)], rng)
+        buf = io.BytesIO()
+        Image.fromarray(img).save(buf, format="JPEG", quality=80, dpi=(SCAN_DPI, SCAN_DPI))
+        width_pt, height_pt = img.shape[1] * 72 / SCAN_DPI, img.shape[0] * 72 / SCAN_DPI
+        page = scanned.new_page(width=width_pt, height=height_pt)
+        page.insert_image(page.rect, stream=buf.getvalue())
+    pdf_path = out_dir / SCANNED_PDF_NAME
+    scanned.set_metadata({"title": f"{contract['title']} (taranmış örnek)", "producer": "", "creator": "",
+                          "creationDate": "", "modDate": ""})
+    scanned.save(str(pdf_path), garbage=4, deflate=True, no_new_id=True)
+    scanned.close()
+    written.append(pdf_path)
+
+    # 2) Fotoğraf: 1. sayfa, biraz daha eğik ve gürültülü, DPI bilgisi yok
+    photo = degrade_page(pages[0], -2.0, rng, blur=3, noise_sigma=11.0)
+    jpg_path = out_dir / PHOTO_NAME
+    Image.fromarray(photo).convert("RGB").save(jpg_path, format="JPEG", quality=85)
+    written.append(jpg_path)
+    return written
+
+
+# ==========================================================================
 # Etiket (gold label) üretimi
 # ==========================================================================
 def _norm(text: str) -> str:
@@ -789,9 +868,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Örnek sözleşmeleri ve gold_labels.csv'yi üretir.")
     parser.add_argument("--out", type=Path, default=config.CONTRACTS_DIR, help="Çıktı klasörü")
     parser.add_argument("--no-labels", action="store_true", help="gold_labels.csv üretme")
+    parser.add_argument("--no-ocr", action="store_true", help="Taranmış PDF / fotoğraf örneklerini üretme")
+    parser.add_argument("--only-ocr", action="store_true", help="Yalnızca taranmış PDF / fotoğraf örneklerini üret")
     args = parser.parse_args(argv)
     config.setup_logging()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.only_ocr:
+        for path in write_scanned_samples(args.out):
+            print(f"Üretildi: {path}")
+        return 0
     all_rows: list[dict[str, object]] = []
     for contract in CONTRACTS:
         path = args.out / contract["file"]
@@ -806,6 +891,12 @@ def main(argv: list[str] | None = None) -> int:
         write_gold_labels(all_rows, config.LABELS_PATH)
         positives = sum(1 for r in all_rows if any(r[c] for c in config.CATEGORIES_ORDER_FOR_LABELS))
         logger.info("gold_labels.csv yazıldı: %d satır (%d riskli madde).", len(all_rows), positives)
+    if not args.no_ocr:
+        try:
+            for path in write_scanned_samples(args.out):
+                logger.info("Üretildi (OCR örneği): %s", path)
+        except ImportError as exc:
+            logger.warning("OCR örnekleri üretilemedi (eksik paket: %s). 'pip install -r requirements.txt'", exc)
     print(f"{len(CONTRACTS)} sözleşme '{args.out}' klasörüne yazıldı.")
     return 0
 

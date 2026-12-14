@@ -12,5 +12,11 @@ joblib>=1.3
 reportlab>=4.1
 rich>=13.7
 pytest>=8.0
+# OCR (taranmış PDF ve fotoğraflar) — Tesseract programı ayrıca kurulmalıdır (README: OCR kurulumu)
+pytesseract>=0.3.10
+PyMuPDF>=1.24
+Pillow>=10.0
+opencv-python-headless>=4.9
+matplotlib>=3.8
 # İsteğe bağlı (OpenAI SDK; yoksa requests ile doğrudan çağrılır):
 # openai>=1.30

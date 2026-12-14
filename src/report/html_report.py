@@ -166,6 +166,17 @@ def render_html(result: ScanResult) -> str:
     warnings = "".join(
         f'<div class="{"warn" if w.startswith(("⚠", "⚖", "❓")) else "info"}">{_e(w)}</div>' for w in result.warnings
     ) or '<div class="info">Uyarı yok.</div>'
+    ocr_box = ""
+    if result.used_ocr:
+        conf = result.ocr_confidence or 0.0
+        low = conf < config.OCR_LOW_CONFIDENCE
+        ocr_box = (
+            f'<div class="{"warn" if low else "info"}">🔎 Bu belge OCR ile okundu (ortalama güven %{conf:.0f}; '
+            f'OCR uygulanan sayfalar: {_e(", ".join(map(str, result.ocr_pages)))}). Metinde okuma hataları olabilir, '
+            "önemli maddeleri asıl belgeden kontrol edin."
+            + (" Daha net bir fotoğraf/tarama yüklemeyi deneyin." if low else "")
+            + "</div>"
+        )
     risky = result.risky_findings
     others = [f for f in result.findings if f not in risky]
     cards = "".join(render_finding_card(f) for f in risky) or "<p>Eşiği (25 puan) aşan riskli madde bulunamadı.</p>"
@@ -193,7 +204,7 @@ def render_html(result: ScanResult) -> str:
     <div style="margin-top:10px">{_badge(result.level)} <b>{_e(level_hint(result.level))}</b></div>
   </div>
 </header>
-<section><h2>Uyarılar</h2>{warnings}</section>
+<section><h2>Uyarılar</h2>{ocr_box}{warnings}</section>
 <section><h2>Kategori bazlı skorlar</h2>
 <table><tr><th>Kategori</th><th>Ağırlık</th><th>Puan</th><th></th><th>Riskli madde</th></tr>{cat_rows}</table></section>
 <section><h2>Skor nasıl hesaplandı?</h2><pre class="explain">{_e(result.score_explanation)}</pre></section>

@@ -26,6 +26,7 @@ from src.tools.llm_client import LLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
 from src.workflow.reader import DocumentReadError
 from src.workflow.cleaner import tr_upper
+from src.workflow.ocr import is_ocr_available, ocr_status_message
 from src.workflow.scanner import RiskLexicon
 from src.workflow.scorer import level_for, level_hint
 
@@ -52,7 +53,7 @@ st.set_page_config(page_title="Sözleşme Risk Tarayıcı", page_icon="⚖️", 
 # --------------------------------------------------------------------------
 PAGES: dict[str, tuple[str, str, str]] = {
     "home": ("🏠", "Ana Sayfa", "Menü ve genel durum."),
-    "scan": ("📄", "Sözleşme Tara", "PDF, Word veya metin yükleyip riskli maddeleri bulun."),
+    "scan": ("📄", "Sözleşme Tara", "PDF, Word, fotoğraf veya metin yükleyip riskli maddeleri bulun."),
     "result": ("📊", "Son Sonuç", "Son taramanın skoru, bulguları ve raporu."),
     "compare": ("⚖️", "İki Sözleşmeyi Karşılaştır", "İki sözleşmenin risklerini yan yana görün."),
     "eval": ("🧪", "Değerlendirme", "Üç yapının Precision / Recall / F1 karşılaştırması."),
@@ -169,6 +170,13 @@ def get_llm() -> LLMClient:
     return get_llm_client()
 
 
+@st.cache_resource(show_spinner="OCR (Tesseract) kontrol ediliyor…")
+def get_ocr_status() -> tuple[bool, str]:
+    """(OCR hazır mı, açıklama) — Tesseract ve Türkçe dil paketi kontrolü."""
+    ok = is_ocr_available(refresh=True)
+    return ok, ocr_status_message()
+
+
 def get_orchestrator(mode: str) -> Orchestrator:
     return Orchestrator(
         mode,
@@ -241,7 +249,9 @@ def llm_status(llm: LLMClient) -> tuple[bool, str, str]:
     return llm.is_available(), provider, model
 
 
-def run_scan(mode: str, file_bytes: bytes | None, file_name: str | None, text: str | None) -> None:
+def run_scan(mode: str, file_bytes: bytes | list[tuple[str, bytes]] | None, file_name: str | None,
+             text: str | None) -> None:
+    """Taramayı çalıştırır. `file_bytes` birden fazla fotoğraf için (ad, bayt) listesi olabilir."""
     progress = st.progress(0.0, text="Başlatılıyor…")
 
     def on_progress(step: str, ratio: float) -> None:
@@ -363,8 +373,13 @@ with st.sidebar:
     else:
         st.markdown("🔴 Bağlı değil")
         st.caption(getattr(llm, "status_message", "") or "Hazır açıklama metinleri kullanılacak.")
+    ocr_ok, ocr_msg = get_ocr_status()
+    st.subheader("OCR durumu")
+    st.markdown("🟢 Hazır" if ocr_ok else "🔴 Kurulu değil")
+    st.caption(ocr_msg if ocr_ok else f"{ocr_msg} Taranmış PDF ve fotoğraflar için README'deki OCR kurulumu bölümüne bakın.")
     if st.button("🔄 Bağlantıyı yeniden dene"):
         get_llm.clear()
+        get_ocr_status.clear()
         st.rerun()
 
 
@@ -380,13 +395,16 @@ def page_home() -> None:
     ok, provider, model = llm_status(llm)
     llm_part = (f'<span><span class="dot {"ok" if ok else "off"}"></span>{provider}: '
                 f'<b>{"bağlı" if ok else "bağlı değil"}</b> · {html.escape(model)}</span>')
+    ocr_ok, _ = get_ocr_status()
+    ocr_part = (f'<span><span class="dot {"ok" if ocr_ok else "off"}"></span>OCR: '
+                f'<b>{"hazır" if ocr_ok else "kurulu değil"}</b></span>')
     result: ScanResult | None = st.session_state.get("result")
     if result is not None:
         scan_part = (f"<span>Son tarama: <b>{html.escape(result.file_name)}</b> · "
                      f"{result.total_score:.1f} / 100 {badge(result.level)}</span>")
     else:
         scan_part = "<span>Son tarama: <b>—</b></span>"
-    st.markdown(f'<div class="status-row">{llm_part}{scan_part}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="status-row">{llm_part}{ocr_part}{scan_part}</div>', unsafe_allow_html=True)
 
     menu = [k for k in PAGES if k != "home"]
     cols = st.columns(len(menu))
@@ -410,13 +428,30 @@ def page_scan() -> None:
     st.header(page_title("scan"))
     st.caption(f"Çalışma modu: **{config.MODE_LABELS[mode]}** (kenar çubuğundan değiştirilebilir)")
     source = st.radio("Girdi kaynağı", ["Dosya yükle", "Örnek sözleşme seç", "Metin yapıştır"], horizontal=True)
-    file_bytes: bytes | None = None
+    file_bytes: bytes | list[tuple[str, bytes]] | None = None
     file_name: str | None = None
     text: str | None = None
     if source == "Dosya yükle":
-        up = st.file_uploader("PDF, Word (DOCX) veya TXT dosyası", type=["pdf", "docx", "txt"])
-        if up is not None:
-            file_bytes, file_name = up.getvalue(), up.name
+        ups = st.file_uploader(
+            "PDF, Word (DOCX), TXT veya fotoğraf (JPG, JPEG, PNG)",
+            type=[ext.lstrip(".") for ext in config.SUPPORTED_EXTENSIONS],
+            accept_multiple_files=True,
+            help="Çok sayfalı bir sözleşmenin fotoğraflarını birlikte seçebilirsiniz; dosya adı sırasıyla birleştirilir.",
+        ) or []
+        if len(ups) == 1:
+            file_bytes, file_name = ups[0].getvalue(), ups[0].name
+        elif len(ups) > 1:
+            non_images = [u.name for u in ups if Path(u.name).suffix.lower() not in config.IMAGE_EXTENSIONS]
+            if non_images:
+                st.error("Birden fazla dosya yalnızca fotoğraflar (JPG, JPEG, PNG) için desteklenir. "
+                         f"Şu dosyaları tek tek tarayın: {', '.join(non_images)}")
+            else:
+                file_bytes = [(u.name, u.getvalue()) for u in ups]
+                file_name = None  # görünen ad okuma sırasında türetilir
+                st.caption(f"{len(ups)} fotoğraf dosya adı sırasıyla tek sözleşme olarak okunacak.")
+        needs_ocr = any(Path(u.name).suffix.lower() in config.IMAGE_EXTENSIONS for u in ups)
+        if needs_ocr and not get_ocr_status()[0]:
+            st.warning("Fotoğrafları okumak için Tesseract OCR kurulmalı (README'deki OCR kurulumu bölümüne bakın).")
     elif source == "Örnek sözleşme seç":
         samples = sorted(p.name for p in config.CONTRACTS_DIR.glob("*") if p.suffix.lower() in config.SUPPORTED_EXTENSIONS)
         if not samples:
@@ -461,6 +496,20 @@ def page_result() -> None:
 
     for w in result.warnings:
         (st.warning if w.startswith(("⚠", "⚖", "❓")) else st.info)(w)
+
+    if result.used_ocr:
+        conf = result.ocr_confidence or 0.0
+        pages = ", ".join(map(str, result.ocr_pages))
+        msg = (f"🔎 Bu belge OCR ile okundu (ortalama güven %{conf:.0f}; OCR uygulanan sayfalar: {pages}). "
+               "Metinde okuma hataları olabilir, önemli maddeleri asıl belgeden kontrol edin.")
+        if conf < config.OCR_LOW_CONFIDENCE:
+            st.warning(msg + " Daha net bir fotoğraf/tarama yüklemeyi deneyin.")
+        else:
+            st.info(msg)
+        with st.expander("Okunan metni göster"):
+            st.caption("OCR'ın ürettiği ham metin (temizlik ve düzeltmelerden önce).")
+            st.text_area("OCR ham metni", result.ocr_raw_text, height=320, disabled=True,
+                         label_visibility="collapsed")
 
     with st.expander("🧮 Skor nasıl hesaplandı?"):
         st.code(result.score_explanation, language=None)
@@ -515,8 +564,9 @@ def page_compare() -> None:
     st.header(page_title("compare"))
     st.caption("Karşılaştırma kural tabanlı skorla yapılır (LLM kullanılmaz).")
     ca, cb = st.columns(2)
-    fa = ca.file_uploader("Sözleşme A", type=["pdf", "docx", "txt"], key="cmp_a")
-    fb = cb.file_uploader("Sözleşme B", type=["pdf", "docx", "txt"], key="cmp_b")
+    types = [ext.lstrip(".") for ext in config.SUPPORTED_EXTENSIONS]
+    fa = ca.file_uploader("Sözleşme A", type=types, key="cmp_a")
+    fb = cb.file_uploader("Sözleşme B", type=types, key="cmp_b")
     if st.button("Karşılaştır", type="primary", disabled=not (fa and fb)):
         try:
             orch = get_orchestrator("regex_rag")
@@ -554,12 +604,18 @@ def page_eval() -> None:
     st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır (P / R / F1). Regex + RAG ve "
                "Regex + RAG + LLM yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya "
                "gösterilen skor değişmez.")
+    include_ocr = st.checkbox(
+        "OCR karşılaştırmasını da yap (dijital ve taranmış sürüm)", value=False,
+        disabled=not get_ocr_status()[0],
+        help="Aynı sözleşmenin dijital ve taranmış (OCR ile okunan) sürümlerinin P/R/F1'i yan yana raporlanır. "
+             "Tesseract kurulu olmalıdır.",
+    )
     if st.button("▶️ Değerlendirmeyi şimdi çalıştır", type="primary"):
         from src.evaluation.evaluate import run_evaluation
 
         with st.spinner("Üç yapı tüm örnek sözleşmelerde çalıştırılıyor…"):
             try:
-                run_evaluation(llm=get_llm())
+                run_evaluation(llm=get_llm(), include_ocr=include_ocr)
                 st.success("Değerlendirme tamamlandı.")
             except FileNotFoundError as exc:
                 st.error(f"Gerekli dosya bulunamadı: {exc}. Önce örnek veriyi üretin.")
@@ -580,6 +636,13 @@ def page_eval() -> None:
         if Path(detail).exists():
             with st.expander("Kategori bazlı sonuçlar"):
                 st.dataframe(pd.read_csv(detail), **STRETCH, hide_index=True)
+    ocr_files = sorted(glob.glob(str(config.RESULTS_DIR / "ocr_evaluation_*.csv")))
+    if ocr_files:
+        st.subheader("OCR etkisi: dijital ve taranmış sürüm")
+        st.caption(f"Son OCR karşılaştırması: `{Path(ocr_files[-1]).name}` · Taranmış sürüm, dijital sürümün elle "
+                   "etiketleriyle değerlendirilir; OCR hatası nedeniyle eşleşmeyen maddeler kaçırılmış sayılır.")
+        odf = pd.read_csv(ocr_files[-1])
+        st.dataframe(odf.drop(columns=["mode"], errors="ignore"), **STRETCH, hide_index=True)
     stats = false_alarm_stats()
     if stats:
         with st.expander("Kullanıcı geri bildirimleri: kural bazında yanlış alarm istatistiği"):
@@ -599,10 +662,10 @@ otomatik yenileme, sorumluluk reddi/sınırlama, gizlilik/rekabet yasağı) tesp
 sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi prototipidir. **Nihai karar kullanıcıya aittir.**
 
 ### Mimari (5 katman)
-1. **Workflow katmanı** (kural tabanlı, önce çalışır, skoru üretir): dosya okuma → temizleme ve bölme → kategori taraması (regex) → tutar/süre/tarih çıkarımı → risk skoru.
+1. **Workflow katmanı** (kural tabanlı, önce çalışır, skoru üretir): dosya okuma (taranmış sayfa ve fotoğraflarda OCR) → temizleme ve bölme → kategori taraması (regex) → tutar/süre/tarih çıkarımı → risk skoru.
 2. **Agent katmanı** (skoru değiştirmez): Araştırmacı (RAG) → Açıklayıcı (LLM) → Denetçi (Critic), Orkestratör tarafından sırayla çalıştırılır.
 3. **İnsan katmanı**: imzalama/müzakere kararı, yüksek riskli maddelerin gözden geçirilmesi, avukata danışma önerisi, doğru tespit / yanlış alarm geri bildirimi.
-4. **Araç/Model katmanı**: pdfplumber / PyPDF2 / python-docx, `re`, TF-IDF (scikit-learn), Ollama (yerel) veya OpenAI-uyumlu API, Streamlit.
+4. **Araç/Model katmanı**: pdfplumber / PyPDF2 / python-docx, Tesseract OCR (pytesseract, PyMuPDF, OpenCV), `re`, TF-IDF (scikit-learn), Ollama (yerel) veya OpenAI-uyumlu API, Streamlit.
 5. **Veri katmanı**: örnek sözleşmeler, risk sözlüğü, hukuk bilgi tabanı, açıklama metinleri, sonuçlar.
 
 ### Skor formülü
@@ -626,7 +689,7 @@ sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi p
     ], columns=["Tasarım kararı", "Dayanak"]))
     st.subheader("Sınırlılıklar")
     st.markdown("""
-- Taranmış (görüntü) PDF'ler için OCR desteklenmez.
+- Taranmış PDF ve fotoğraflar OCR (Tesseract) ile okunur; el yazısında başarı düşüktür, düşük çözünürlüklü veya eğik fotoğraflarda okuma hataları artar.
 - Türkçe kural seti sınırlıdır; farklı ifade biçimleri kaçırılabilir veya yanlış alarm üretebilir.
 - Etiketli değerlendirme verisi küçüktür ve proje ekibince gözden geçirilmelidir.
 - LLM halüsinasyon riski vardır; Denetçi ajan bunu kısmen azaltır.

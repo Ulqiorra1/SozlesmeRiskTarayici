@@ -141,10 +141,23 @@ def cmd_compare(args: argparse.Namespace) -> int:
 
 
 def cmd_evaluate(args: argparse.Namespace) -> int:
-    from src.evaluation.evaluate import SUMMARY_COLUMNS, run_evaluation, summary_rows, to_markdown
+    from src.evaluation.evaluate import (
+        OCR_COLUMNS,
+        SUMMARY_COLUMNS,
+        load_ocr_rows,
+        run_evaluation,
+        summary_rows,
+        to_markdown,
+    )
 
-    results, paths = run_evaluation(args.modes)
+    results, paths = run_evaluation(args.modes, include_ocr=args.include_ocr)
     print(to_markdown(summary_rows(results), SUMMARY_COLUMNS + ["LLM çağrısı", "Not"]))
+    if args.include_ocr:
+        if "ocr" in paths:
+            print("\nOCR etkisi (dijital ve taranmış sürüm):")
+            print(to_markdown(load_ocr_rows(paths["ocr"]), OCR_COLUMNS))
+        else:
+            print("\nOCR karşılaştırması yapılamadı (Tesseract kurulu değil veya taranmış örnek yok).")
     for key, p in paths.items():
         print(f"{key}: {p}")
     return 0
@@ -185,6 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("evaluate", help="3 yapıyı P/R/F1 ile karşılaştır")
     p.add_argument("--modes", nargs="+", default=config.MODES, choices=config.MODES)
+    p.add_argument("--include-ocr", action="store_true", help="Dijital / taranmış (OCR) sürüm karşılaştırması")
     p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("build-index", help="RAG indeksini yeniden kur")
