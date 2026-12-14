@@ -1,0 +1,128 @@
+{
+  "version": "1.0",
+  "description": "LLM kapalıyken veya hata verdiğinde kullanılan hazır açıklama ve öneri metinleri. {amount}, {duration}, {date}, {percentage} yer tutucuları 'value_sentences' içinde doldurulur.",
+  "value_sentences": {
+    "amount": "Maddede {amount} tutarında bir bedel geçmektedir.",
+    "multiplier": "Maddede {multiplier} tutarında bir yükümlülük öngörülmüştür.",
+    "duration": "Maddede belirtilen süre {duration} olarak görünmektedir.",
+    "date": "Maddede geçen tarih: {date}.",
+    "percentage": "Maddede %{percentage} oranı geçmektedir."
+  },
+  "categories": {
+    "tek_tarafli_fesih": {
+      "default_legal_note": {
+        "title": "Fesih hakkının dengesi",
+        "source": "6098 sayılı Türk Borçlar Kanunu – genel hükümler; ilgili özel mevzuat",
+        "text": "Sözleşmeyi sona erdirme hakkının yalnızca bir tarafa tanınması, özellikle güçlü tarafın hazırladığı standart sözleşmelerde dengesizlik yaratabilir. Genel işlem koşulları ve tüketici mevzuatı bu tür şartları denetime tabi tutar."
+      },
+      "kira": {
+        "explanation": "Bu madde, kiraya verene sözleşmeyi kendi isteğiyle ve kısa sürede sona erdirme yetkisi veriyor. Konut ve çatılı işyeri kiralarında kiraya verenin fesih imkânı kanunda sınırlı sayıdaki sebeplere bağlanmıştır; bu nedenle böyle bir madde kiracı aleyhine olabilir.",
+        "suggestion": "Fesih hakkının karşılıklı olmasını ve yalnızca kanunda sayılan haklı sebeplerle kullanılabilmesini isteyin. Makul bir yazılı bildirim süresi (örneğin en az 3 ay) eklenmesini talep edin."
+      },
+      "iş": {
+        "explanation": "Bu madde, işverene iş sözleşmesini gerekçe göstermeden veya bildirim süresine uymadan sona erdirme yetkisi veriyor gibi görünüyor. İş mevzuatı ihbar sürelerini ve iş güvencesini düzenler; bu haklar sözleşmeyle işçi aleyhine daraltılamayabilir.",
+        "suggestion": "Feshin yalnızca kanunda öngörülen geçerli veya haklı nedenlerle yapılabileceğinin ve yasal ihbar sürelerine uyulacağının açıkça yazılmasını isteyin."
+      },
+      "abonelik": {
+        "explanation": "Bu madde, hizmet sağlayıcıya aboneliği veya hizmeti tek taraflı olarak, bildirim yapmadan durdurma ya da sonlandırma yetkisi veriyor. Tüketici sözleşmelerinde bu tür dengesiz şartlar haksız şart sayılabilir.",
+        "suggestion": "Hizmetin durdurulması veya sonlandırılması için makul bir ön bildirim süresi, gerekçe gösterilmesi ve peşin ödenen bedellerin iadesi şartlarının eklenmesini isteyin."
+      },
+      "genel": {
+        "explanation": "Bu madde, sözleşmeyi yalnızca bir tarafın dilediği zaman ve gerekçesiz sona erdirebilmesine imkân tanıyor. Bu durum diğer taraf için öngörülemezlik ve hak kaybı riski yaratır.",
+        "suggestion": "Fesih hakkının karşılıklı olmasını, makul bir yazılı bildirim süresi tanınmasını ve feshin haklı sebebe bağlanmasını talep edin."
+      }
+    },
+    "cezai_sart": {
+      "default_legal_note": {
+        "title": "Cezai şart",
+        "source": "6098 sayılı Türk Borçlar Kanunu m. 179–182",
+        "text": "Taraflar sözleşmeye aykırılık halinde ödenecek bir ceza kararlaştırabilir. Ancak aşırı (fahiş) cezai şartlar hâkim tarafından indirilebilir."
+      },
+      "kira": {
+        "explanation": "Bu madde, kiracıya sözleşmeye aykırılık veya erken çıkış halinde ceza niteliğinde ek bir ödeme yükümlülüğü getiriyor. Konut ve çatılı işyeri kiralarında kiracı aleyhine cezai şart ve muacceliyet koşulları kanunen geçersiz sayılabilir.",
+        "suggestion": "Ceza tutarının kaldırılmasını veya gerçek zararla sınırlı tutulmasını isteyin. Erken çıkışta yalnızca makul bir süre (yeni kiracı bulunana kadar) kira ödenmesini öneren bir ifade önerin."
+      },
+      "iş": {
+        "explanation": "Bu madde, çalışana belirli durumlarda yüksek bir ceza veya tazminat ödeme yükümlülüğü getiriyor. İş sözleşmelerinde yalnızca çalışan aleyhine konulan cezai şartlar tartışmalıdır ve fahiş tutarlar indirilebilir.",
+        "suggestion": "Cezai şartın karşılıklı olmasını, tutarın makul bir seviyeye (örneğin birkaç aylık ücretle sınırlı) indirilmesini ve yalnızca gerçekten haklı durumlarda uygulanmasını isteyin."
+      },
+      "abonelik": {
+        "explanation": "Bu madde, taahhüt süresi dolmadan ayrılmanız halinde cayma bedeli veya kalan sürenin bedelini ödemenizi öngörüyor. Tüketici mevzuatı bu bedellerin makul ve sağlanan indirimlerle orantılı olmasını bekler.",
+        "suggestion": "Cayma bedelinin yalnızca size sağlanan kampanya indirimi ile sınırlı tutulmasını ve kalan sürenin tamamının talep edilmemesini isteyin."
+      },
+      "genel": {
+        "explanation": "Bu madde, sözleşmeye aykırılık veya erken fesih halinde ceza niteliğinde bir ödeme öngörüyor. Ceza tutarı yüksekse veya yalnızca bir tarafa yüklenmişse dengesizlik yaratır.",
+        "suggestion": "Cezanın karşılıklı olmasını, tutarın gerçek zararla orantılı tutulmasını ve ayrıca tazminat istenmemesini talep edin."
+      }
+    },
+    "otomatik_yenileme": {
+      "default_legal_note": {
+        "title": "Otomatik yenileme",
+        "source": "6098 sayılı TBK genel hükümleri; 6502 sayılı TKHK ve ilgili yönetmelikler",
+        "text": "Sözleşmenin kendiliğinden uzaması kendi başına geçersiz değildir; ancak bildirim süresinin kısa olması ve yenileme sonrası koşulların tek taraflı değiştirilmesi tüketici aleyhine sonuç doğurabilir."
+      },
+      "kira": {
+        "explanation": "Bu madde, kira süresinin bittiğinde sözleşmenin kendiliğinden uzayacağını ve kira bedelinin belirli bir oranda artırılacağını öngörüyor. Konut kiralarında yıllık artış oranı kanunla sınırlandırılmıştır.",
+        "suggestion": "Yenileme dönemindeki artışın yasal sınırı (TÜFE 12 aylık ortalaması) aşmayacağının açıkça yazılmasını isteyin; bildirim tarihlerini takviminize not edin."
+      },
+      "iş": {
+        "explanation": "Bu madde, belirli süreli iş sözleşmesinin bildirim yapılmazsa kendiliğinden uzayacağını öngörüyor. Bu durum çalışma koşullarınızın farkında olmadan devam etmesine yol açabilir.",
+        "suggestion": "Yenileme koşullarının (ücret, görev, süre) yazılı olarak teyit edilmesi gerektiğini ve yenilemeden önce size bilgi verilmesini isteyin."
+      },
+      "abonelik": {
+        "explanation": "Bu madde, taahhüt veya abonelik süresi bitince sözleşmenin kendiliğinden yenileneceğini ve muhtemelen daha yüksek bir tarifeye geçileceğini öngörüyor. Bildirim süresini kaçırırsanız istemediğiniz bir yenilemeyle karşılaşabilirsiniz.",
+        "suggestion": "Yenilemeden önce size yazılı/elektronik bildirim yapılmasını, yeni tarifenin önceden bildirilmesini ve istediğiniz zaman cezasız çıkış hakkı tanınmasını isteyin."
+      },
+      "genel": {
+        "explanation": "Bu madde, süre sonunda sözleşmenin kendiliğinden yenilenmesini öngörüyor. Kısa bildirim pencereleri ve otomatik fiyat artışları farkında olmadan yükümlülük altına girmenize neden olabilir.",
+        "suggestion": "Yenileme için açık onay alınmasını veya en azından makul bir süre önce hatırlatma yapılmasını ve fiyat artışının bir üst sınırla bağlanmasını isteyin."
+      }
+    },
+    "sorumluluk_reddi": {
+      "default_legal_note": {
+        "title": "Sorumluluktan kurtulma anlaşmaları",
+        "source": "6098 sayılı Türk Borçlar Kanunu m. 115",
+        "text": "Ağır kusur (kast veya ağır ihmal) halinde sorumluluktan önceden kurtulmayı öngören anlaşmalar kesin olarak hükümsüzdür. Genel işlem koşulları ayrıca içerik denetimine tabidir."
+      },
+      "kira": {
+        "explanation": "Bu madde, kiraya verenin taşınmazdaki ayıplar veya oluşabilecek zararlar nedeniyle sorumluluğunu kaldırıyor veya sınırlandırıyor. Ağır kusur halinde sorumluluğun önceden kaldırılması kanunen geçersizdir.",
+        "suggestion": "Kiraya verenin, kasıt ve ağır ihmal ile kiralananın ayıplarından doğan sorumluluğunun saklı tutulmasını isteyin."
+      },
+      "iş": {
+        "explanation": "Bu madde, işverenin sorumluluğunu geniş biçimde kaldırıyor veya sizi bazı haklarınızdan önceden feragat ettiriyor. Çalışanın yasal haklarından önceden feragati çoğu durumda geçerli değildir.",
+        "suggestion": "Feragat ifadelerinin çıkarılmasını ve işverenin yasal yükümlülüklerinin (iş sağlığı ve güvenliği vb.) saklı olduğunun yazılmasını isteyin."
+      },
+      "abonelik": {
+        "explanation": "Bu madde, hizmet sağlayıcının kesinti, veri kaybı veya hizmet kalitesinden doğan zararlardan sorumluluğunu kaldırıyor ya da çok düşük bir tutarla sınırlıyor. Tüketici aleyhine dengesizlik yaratan bu tür şartlar haksız şart sayılabilir.",
+        "suggestion": "Kesinti halinde ücret iadesi veya indirim yapılmasını, sağlayıcının kusurundan doğan zararlarda sorumluluğunun saklı kalmasını isteyin."
+      },
+      "genel": {
+        "explanation": "Bu madde, bir tarafın doğabilecek zararlardan sorumluluğunu tamamen kaldırıyor veya sınırlandırıyor. Zarar halinde hakkınızı aramanız zorlaşabilir.",
+        "suggestion": "Sorumluluk sınırlamasının kasıt ve ağır ihmal hallerini kapsamadığının açıkça yazılmasını ve sınırın makul bir tutara yükseltilmesini isteyin."
+      }
+    },
+    "gizlilik_rekabet_yasagi": {
+      "default_legal_note": {
+        "title": "Rekabet yasağı ve kişisel veriler",
+        "source": "6098 sayılı TBK m. 444–447; 6698 sayılı KVKK",
+        "text": "Rekabet yasağı yer, zaman ve iş türü bakımından sınırlı olmalıdır ve kural olarak iki yılı aşamaz. Kişisel verilerin üçüncü kişilere ve yurt dışına aktarımı kanundaki şartlara bağlıdır."
+      },
+      "kira": {
+        "explanation": "Bu madde, kişisel verilerinizin paylaşılması veya kiralanan yerde belirli faaliyetlerin yasaklanması gibi gizlilik/rekabet sınırlamaları içeriyor.",
+        "suggestion": "Kişisel verilerinizin hangi amaçla ve kimlerle paylaşılacağının açıkça yazılmasını, pazarlama amaçlı kullanım için ayrıca açık rızanızın alınmasını isteyin."
+      },
+      "iş": {
+        "explanation": "Bu madde, işten ayrıldıktan sonra belirli bir süre benzer işlerde çalışmanızı yasaklıyor veya süresiz gizlilik yükümlülüğü getiriyor. Rekabet yasağının kural olarak iki yılı aşmaması ve yer/iş türü bakımından sınırlı olması gerekir.",
+        "suggestion": "Rekabet yasağının süresinin (en fazla 1–2 yıl), coğrafi alanının ve iş türünün daraltılmasını; mümkünse yasak süresince bir karşılık ödenmesini isteyin."
+      },
+      "abonelik": {
+        "explanation": "Bu madde, kişisel verilerinizin iş ortaklarıyla paylaşılmasına, pazarlama amacıyla kullanılmasına veya yurt dışına aktarılmasına izin veriyor. Kişisel verilerin aktarımı kanunda öngörülen şartlara ve çoğu durumda açık rızaya bağlıdır.",
+        "suggestion": "Veri paylaşımı ve yurt dışı aktarım için ayrı ve geri alınabilir açık rıza talep edilmesini, aksi halde bu maddelerin çıkarılmasını isteyin."
+      },
+      "genel": {
+        "explanation": "Bu madde, sözleşme sona erdikten sonra da devam eden geniş bir gizlilik veya rekabet yasağı ya da kişisel veri paylaşımı içeriyor.",
+        "suggestion": "Yükümlülüğün süresinin, kapsamının ve coğrafi alanının makul şekilde sınırlandırılmasını; kişisel veri paylaşımının açık rızaya bağlanmasını isteyin."
+      }
+    }
+  }
+}
