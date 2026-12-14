@@ -20,7 +20,7 @@ from src.agents.orchestrator import Orchestrator
 from src.compare import compare_results
 from src.human.feedback import FINAL_DECISIONS, false_alarm_stats, save_feedback, save_final_decision
 from src.models import KIND_LABELS, Finding, ScanResult
-from src.report.html_report import CSS, highlight_clause, finding_spans, render_highlighted_text, render_html
+from src.report.html_report import highlight_clause, finding_spans, render_highlighted_text, render_html
 from src.report.json_report import to_json
 from src.tools.llm_client import LLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
@@ -42,8 +42,108 @@ def _streamlit_version() -> tuple[int, int]:
 
 # Yeni sürümlerde `use_container_width` kaldırıldı; eski sürümlerde `width="stretch"` yok.
 STRETCH: dict = {"width": "stretch"} if _streamlit_version() >= (1, 50) else {"use_container_width": True}
+# Plotly grafikleri: Streamlit teması yerine kendi koyu şablonumuz (plotly_dark) kullanılsın.
+PLOT: dict = {**STRETCH, "theme": None}
 
 st.set_page_config(page_title="Sözleşme Risk Tarayıcı", page_icon="⚖️", layout="wide")
+
+# --------------------------------------------------------------------------
+# Sayfalar: anahtar → (ikon, başlık, bir satırlık açıklama)
+# --------------------------------------------------------------------------
+PAGES: dict[str, tuple[str, str, str]] = {
+    "home": ("🏠", "Ana Sayfa", "Menü ve genel durum."),
+    "scan": ("📄", "Sözleşme Tara", "PDF, Word veya metin yükleyip riskli maddeleri bulun."),
+    "result": ("📊", "Son Sonuç", "Son taramanın skoru, bulguları ve raporu."),
+    "compare": ("⚖️", "İki Sözleşmeyi Karşılaştır", "İki sözleşmenin risklerini yan yana görün."),
+    "eval": ("🧪", "Değerlendirme", "Üç yapının Precision / Recall / F1 karşılaştırması."),
+    "about": ("ℹ️", "Hakkında", "Mimari, skor formülü, sınırlılıklar ve kaynakça."),
+}
+st.session_state.setdefault("page", "home")
+
+
+def go_to(page: str) -> None:
+    """Buton geri çağrısı: aktif sayfayı değiştirir (yeniden çalıştırmada uygulanır)."""
+    st.session_state["page"] = page
+
+
+def page_title(key: str) -> str:
+    icon, title, _ = PAGES[key]
+    return f"{icon} {title}"
+
+
+# --------------------------------------------------------------------------
+# Koyu tema CSS'i (renkler config.py'den gelir)
+# --------------------------------------------------------------------------
+def _level_css() -> str:
+    rules = []
+    for name in config.LEVEL_NAMES:
+        rules.append(
+            f".clause-box.lv-{config.LEVEL_NAMES.index(name)}{{background:{config.LEVEL_BG[name]};"
+            f"border-left:4px solid {config.LEVEL_COLORS[name]}}}"
+        )
+    return "\n".join(rules)
+
+
+APP_CSS = f"""
+<style>
+/* İçeriğin sabit uyarının altında kalmaması için alt boşluk */
+.block-container, [data-testid="stMainBlockContainer"] {{ padding-bottom: 3rem; }}
+
+/* Sağ alttaki tek hukuki uyarı */
+.legal-note {{
+  position: fixed; right: 16px; bottom: 10px; font-size: 11px; color: #888;
+  z-index: 999; pointer-events: none;
+  background: rgba(0,0,0,.85); padding: 1px 6px; border-radius: 6px;
+}}
+
+/* Ana sayfa başlığı */
+.hero {{ padding: 8px 0 4px; }}
+.hero h1 {{ font-size: 2.8rem; font-weight: 800; margin: 0; color: {config.THEME_TEXT}; }}
+.hero p {{ font-size: 1.15rem; color: #b5b5b5; margin: 6px 0 0; }}
+
+/* Durum satırı */
+.status-row {{
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 13px; color: #b5b5b5;
+  background: {config.THEME_CARD_BG}; border: 1px solid {config.THEME_BORDER}; border-radius: 12px;
+  padding: 8px 14px; margin: 14px 0 22px;
+}}
+.status-row b {{ color: {config.THEME_TEXT}; }}
+.dot {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }}
+.dot.ok {{ background: #43a047; box-shadow: 0 0 6px #43a047; }}
+.dot.off {{ background: #e53935; box-shadow: 0 0 6px #e53935; }}
+
+/* Menü kartları */
+.menu-card {{
+  background: {config.THEME_CARD_BG}; border: 1px solid {config.THEME_BORDER}; border-radius: 12px;
+  padding: 18px 16px; min-height: 200px; margin-bottom: 8px;
+}}
+.menu-card .icon {{ font-size: 2rem; line-height: 1; }}
+.menu-card .title {{ font-weight: 700; font-size: 1.02rem; margin-top: 10px; color: {config.THEME_TEXT}; }}
+.menu-card .desc {{ font-size: 0.85rem; color: #9a9a9a; margin-top: 6px; }}
+
+/* Bulgu madde kutusu ve tam metin vurguları */
+.clause-box {{ padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; color: #fafafa; }}
+{_level_css()}
+.fulltext {{ white-space: pre-wrap; font-size: 14px; color: {config.THEME_TEXT}; }}
+.cl {{ border-radius: 4px; padding: 1px 0; color: #fafafa; }}
+.m {{ font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }}
+.badge {{ display: inline-block; padding: 2px 10px; border-radius: 999px; color: #111; font-weight: 700; font-size: 12px; }}
+.legend span {{ display: inline-block; margin-right: 12px; font-size: 13px; }}
+.legend i {{ display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }}
+
+/* Streamlit bileşenlerini kart görünümüne uyarla */
+[data-testid="stMetric"] {{
+  background: {config.THEME_CARD_BG}; border: 1px solid {config.THEME_BORDER}; border-radius: 12px; padding: 12px 16px;
+}}
+[data-testid="stExpander"] details {{
+  background: {config.THEME_CARD_BG}; border: 1px solid {config.THEME_BORDER}; border-radius: 12px;
+}}
+[data-testid="stSidebar"] {{ border-right: 1px solid {config.THEME_BORDER}; }}
+</style>
+"""
+st.markdown(APP_CSS, unsafe_allow_html=True)
+# Her sayfada görünen tek hukuki uyarı (sağ alt köşe)
+st.markdown(f'<div class="legal-note">{html.escape(config.DISCLAIMER)}</div>', unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
@@ -82,27 +182,36 @@ def get_orchestrator(mode: str) -> Orchestrator:
 # --------------------------------------------------------------------------
 # Yardımcılar
 # --------------------------------------------------------------------------
-def disclaimer_box() -> None:
-    st.warning(f"⚖️ {config.DISCLAIMER}")
+def dark_layout(fig: go.Figure, **kwargs) -> go.Figure:
+    """Plotly grafiğini koyu temaya uyarlar (şeffaf zemin, siyah sayfa üzerinde)."""
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color=config.THEME_TEXT),
+        **kwargs,
+    )
+    return fig
 
 
 def gauge(score: float, level: str) -> go.Figure:
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=score,
-        number={"suffix": " / 100", "font": {"size": 40}},
+        number={"suffix": " / 100", "font": {"size": 40, "color": config.THEME_TEXT}},
         title={"text": f"Risk seviyesi: {tr_upper(level)}"},
         gauge={
-            "axis": {"range": [0, 100]},
-            "bar": {"color": "#1f2933", "thickness": 0.25},
+            "axis": {"range": [0, 100], "tickcolor": "#888"},
+            "bar": {"color": config.THEME_TEXT, "thickness": 0.25},
+            "bgcolor": config.THEME_CARD_BG,
+            "bordercolor": config.THEME_BORDER,
             "steps": [
-                {"range": [lo, hi + (1 if hi < 100 else 0)], "color": config.LEVEL_COLORS[name]}
+                {"range": [lo, hi + (1 if hi < 100 else 0)], "color": config.LEVEL_BG_SOLID[name]}
                 for lo, hi, name, _ in config.RISK_LEVELS
             ],
         },
     ))
-    fig.update_layout(height=280, margin=dict(l=40, r=45, t=50, b=10))
-    return fig
+    return dark_layout(fig, height=280, margin=dict(l=40, r=45, t=50, b=10))
 
 
 def category_bar(result: ScanResult) -> go.Figure:
@@ -111,9 +220,25 @@ def category_bar(result: ScanResult) -> go.Figure:
     colors = [config.LEVEL_COLORS[level_for(v)] for v in values]
     fig = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker_color=colors,
                            text=[f"{v:.0f}" for v in values], textposition="outside"))
-    fig.update_layout(height=280, xaxis=dict(range=[0, 110], title="Kategori puanı"),
-                      margin=dict(l=10, r=20, t=30, b=10), title="Kategori bazlı skorlar")
-    return fig
+    return dark_layout(fig, height=280, xaxis=dict(range=[0, 110], title="Kategori puanı", gridcolor="#2a2a2a"),
+                       margin=dict(l=10, r=20, t=30, b=10), title="Kategori bazlı skorlar")
+
+
+def badge(level: str) -> str:
+    return (f'<span class="badge" style="background:{config.LEVEL_COLORS.get(level, "#666")}">'
+            f"{html.escape(tr_upper(level))}</span>")
+
+
+def back_home() -> None:
+    st.button("← Ana Sayfa", key=f"back_{st.session_state['page']}", on_click=go_to, args=("home",))
+
+
+def llm_status(llm: LLMClient) -> tuple[bool, str, str]:
+    """(bağlı mı, sağlayıcı adı, model adı) döndürür."""
+    provider = "OpenAI-uyumlu API" if config.LLM_PROVIDER == "openai" else "Ollama"
+    fallback = config.OPENAI_MODEL if config.LLM_PROVIDER == "openai" else config.OLLAMA_MODEL
+    model = getattr(llm, "model", None) or fallback
+    return llm.is_available(), provider, model
 
 
 def run_scan(mode: str, file_bytes: bytes | None, file_name: str | None, text: str | None) -> None:
@@ -137,18 +262,17 @@ def run_scan(mode: str, file_bytes: bytes | None, file_name: str | None, text: s
     st.session_state["result"] = result
     st.session_state["feedback_done"] = set()
     progress.progress(1.0, text="Tamamlandı")
-    st.success(f"Tarama tamamlandı: {result.file_name} → {result.total_score:.1f} / 100 ({result.level}). "
-               "Sonuçlar için **📊 Sonuç** sekmesine geçin.")
+    st.success(f"Tarama tamamlandı: {result.file_name} → {result.total_score:.1f} / 100 ({result.level}).")
+    st.button("📊 Sonucu görüntüle", type="primary", on_click=go_to, args=("result",))
 
 
 def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
     emoji = config.LEVEL_EMOJI[f.severity]
     cat = config.CATEGORY_LABELS.get(f.category, f.category)
     with st.expander(f"{emoji} {f.clause.label} · {cat} · {f.clause_score:.0f} puan ({f.severity})"):
-        bg = config.LEVEL_BG[f.severity]
+        lv = config.LEVEL_NAMES.index(f.severity)
         st.markdown(
-            f'<div style="background:{bg};padding:10px;border-radius:8px;white-space:pre-wrap">'
-            f"{highlight_clause(f.clause.text, finding_spans([f]))}</div>",
+            f'<div class="clause-box lv-{lv}">{highlight_clause(f.clause.text, finding_spans([f]))}</div>',
             unsafe_allow_html=True,
         )
         c1, c2 = st.columns(2)
@@ -180,8 +304,8 @@ def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
         st.markdown("**Yapay zekâ ikinci görüşü**")
         if f.llm_opinion:
             op = f.llm_opinion
-            st.markdown(f"{config.LEVEL_EMOJI[op.level]} Seviye: **{op.level}** · Riskli mi: "
-                        f"**{'Evet' if op.is_risky else 'Hayır'}** · _{op.provider}_")
+            st.markdown(f"{badge(op.level)} Riskli mi: **{'Evet' if op.is_risky else 'Hayır'}** · _{op.provider}_",
+                        unsafe_allow_html=True)
             st.write(op.explanation)
             if op.cited_sources:
                 st.caption("Atıflar: " + ", ".join(op.cited_sources))
@@ -211,14 +335,21 @@ def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
 
 
 # --------------------------------------------------------------------------
-# Kenar çubuğu
+# Kenar çubuğu: sayfa menüsü + çalışma modu + LLM durumu
 # --------------------------------------------------------------------------
 with st.sidebar:
     st.title("⚖️ Sözleşme Risk Tarayıcı")
+    st.caption("Menü")
+    for key in PAGES:
+        active = st.session_state["page"] == key
+        st.button(page_title(key), key=f"nav_{key}", on_click=go_to, args=(key,),
+                  type="primary" if active else "secondary", **STRETCH)
+    st.markdown("---")
     mode_label = st.radio(
         "Çalışma modu",
         [config.MODE_LABELS[m] for m in config.MODES],
         index=2,
+        key="mode_label",
         help="Skor her modda aynıdır; modlar yalnızca açıklama ve hukuki dayanak katmanlarını değiştirir.",
     )
     mode = {v: k for k, v in config.MODE_LABELS.items()}[mode_label]
@@ -235,19 +366,49 @@ with st.sidebar:
     if st.button("🔄 Bağlantıyı yeniden dene"):
         get_llm.clear()
         st.rerun()
-    st.markdown("---")
-    st.caption(config.DISCLAIMER)
 
-tab_scan, tab_result, tab_compare, tab_eval, tab_about = st.tabs(
-    ["📄 Tara", "📊 Sonuç", "⚖️ Karşılaştır", "🧪 Değerlendirme", "ℹ️ Hakkında"]
-)
 
 # --------------------------------------------------------------------------
-# 1) Tara
+# 0) Ana Sayfa
 # --------------------------------------------------------------------------
-with tab_scan:
-    st.header("Sözleşme tara")
-    disclaimer_box()
+def page_home() -> None:
+    st.markdown(
+        '<div class="hero"><h1>Sözleşme Risk Tarayıcı</h1>'
+        "<p>Sözleşmenizdeki riskli maddeleri imzalamadan önce görün.</p></div>",
+        unsafe_allow_html=True,
+    )
+    ok, provider, model = llm_status(llm)
+    llm_part = (f'<span><span class="dot {"ok" if ok else "off"}"></span>{provider}: '
+                f'<b>{"bağlı" if ok else "bağlı değil"}</b> · {html.escape(model)}</span>')
+    result: ScanResult | None = st.session_state.get("result")
+    if result is not None:
+        scan_part = (f"<span>Son tarama: <b>{html.escape(result.file_name)}</b> · "
+                     f"{result.total_score:.1f} / 100 {badge(result.level)}</span>")
+    else:
+        scan_part = "<span>Son tarama: <b>—</b></span>"
+    st.markdown(f'<div class="status-row">{llm_part}{scan_part}</div>', unsafe_allow_html=True)
+
+    menu = [k for k in PAGES if k != "home"]
+    cols = st.columns(len(menu))
+    for col, key in zip(cols, menu):
+        icon, title, desc = PAGES[key]
+        with col:
+            st.markdown(
+                f'<div class="menu-card"><div class="icon">{icon}</div>'
+                f'<div class="title">{html.escape(title)}</div><div class="desc">{html.escape(desc)}</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.button("Aç →", key=f"card_{key}", on_click=go_to, args=(key,),
+                      type="primary" if key == "scan" else "secondary", **STRETCH)
+
+
+# --------------------------------------------------------------------------
+# 1) Sözleşme Tara
+# --------------------------------------------------------------------------
+def page_scan() -> None:
+    back_home()
+    st.header(page_title("scan"))
+    st.caption(f"Çalışma modu: **{config.MODE_LABELS[mode]}** (kenar çubuğundan değiştirilebilir)")
     source = st.radio("Girdi kaynağı", ["Dosya yükle", "Örnek sözleşme seç", "Metin yapıştır"], horizontal=True)
     file_bytes: bytes | None = None
     file_name: str | None = None
@@ -273,80 +434,90 @@ with tab_scan:
     if st.button("🔍 Taramayı Başlat", type="primary", disabled=not ready):
         run_scan(mode, file_bytes if text is None else None, file_name, text)
 
+
 # --------------------------------------------------------------------------
-# 2) Sonuç
+# 2) Son Sonuç
 # --------------------------------------------------------------------------
-with tab_result:
+def page_result() -> None:
+    back_home()
     result: ScanResult | None = st.session_state.get("result")
     if result is None:
-        st.info("Henüz tarama yapılmadı. **📄 Tara** sekmesinden bir sözleşme tarayın.")
-    else:
-        st.header(f"Sonuç: {result.file_name}")
-        risky = result.risky_findings
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Risk skoru", f"{result.total_score:.1f} / 100")
-        m2.metric("Seviye", f"{config.LEVEL_EMOJI[result.level]} {tr_upper(result.level)}", level_hint(result.level))
-        m3.metric("Riskli madde", len({f.clause.id for f in risky}), f"{len(result.clauses)} maddeden")
-        m4.metric("Süre", f"{result.elapsed_seconds:.2f} sn", config.MODE_LABELS[result.mode])
-        st.caption(f"Sözleşme türü (tahmini): **{result.contract_type}** · LLM sorgusu: {result.llm_calls}")
-        g1, g2 = st.columns(2)
-        g1.plotly_chart(gauge(result.total_score, result.level), **STRETCH)
-        g2.plotly_chart(category_bar(result), **STRETCH)
+        st.header(page_title("result"))
+        st.info("Önce bir sözleşme tarayın.")
+        st.button(page_title("scan"), type="primary", on_click=go_to, args=("scan",), key="goto_scan_empty")
+        return
 
-        for w in result.warnings:
-            (st.warning if w.startswith(("⚠", "⚖", "❓")) else st.info)(w)
+    st.header(f"Sonuç: {result.file_name}")
+    risky = result.risky_findings
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Risk skoru", f"{result.total_score:.1f} / 100")
+    m2.metric("Seviye", f"{config.LEVEL_EMOJI[result.level]} {tr_upper(result.level)}", level_hint(result.level))
+    m3.metric("Riskli madde", len({f.clause.id for f in risky}), f"{len(result.clauses)} maddeden")
+    m4.metric("Süre", f"{result.elapsed_seconds:.2f} sn", config.MODE_LABELS[result.mode])
+    st.caption(f"Sözleşme türü (tahmini): **{result.contract_type}** · LLM sorgusu: {result.llm_calls}")
+    g1, g2 = st.columns(2)
+    g1.plotly_chart(gauge(result.total_score, result.level), **PLOT)
+    g2.plotly_chart(category_bar(result), **PLOT)
 
-        with st.expander("🧮 Skor nasıl hesaplandı?"):
-            st.code(result.score_explanation, language=None)
+    for w in result.warnings:
+        (st.warning if w.startswith(("⚠", "⚖", "❓")) else st.info)(w)
 
-        st.subheader("Bulgular")
-        f1, f2, f3 = st.columns([2, 3, 1])
-        levels = f1.multiselect("Seviye", config.LEVEL_NAMES, default=["orta", "yüksek", "kritik"])
-        cats = f2.multiselect("Kategori", config.CATEGORIES, default=config.CATEGORIES,
-                              format_func=lambda k: config.CATEGORY_LABELS[k])
-        show_all = f3.checkbox("Eşik altını da göster", value=False)
-        shown = [f for f in result.findings if f.severity in levels and f.category in cats
-                 and (show_all or f.clause_score >= config.CLAUSE_RISK_THRESHOLD)]
-        if not shown:
-            st.info("Seçili filtrelere uyan bulgu yok.")
-        for i, f in enumerate(shown):
-            render_finding(result, f, i)
+    with st.expander("🧮 Skor nasıl hesaplandı?"):
+        st.code(result.score_explanation, language=None)
 
-        st.subheader("Tam metin (vurgulu)")
-        with st.expander("Sözleşmenin tamamını göster", expanded=False):
-            st.markdown(f"<style>{CSS}</style><div class='fulltext'>{render_highlighted_text(result)}</div>",
-                        unsafe_allow_html=True)
+    st.subheader("Bulgular")
+    f1, f2, f3 = st.columns([2, 3, 1])
+    levels = f1.multiselect("Seviye", config.LEVEL_NAMES, default=["orta", "yüksek", "kritik"])
+    cats = f2.multiselect("Kategori", config.CATEGORIES, default=config.CATEGORIES,
+                          format_func=lambda k: config.CATEGORY_LABELS[k])
+    show_all = f3.checkbox("Eşik altını da göster", value=False)
+    shown = [f for f in result.findings if f.severity in levels and f.category in cats
+             and (show_all or f.clause_score >= config.CLAUSE_RISK_THRESHOLD)]
+    if not shown:
+        st.info("Seçili filtrelere uyan bulgu yok.")
+    for i, f in enumerate(shown):
+        render_finding(result, f, i)
 
-        st.subheader("Nihai karar (sizde)")
-        st.caption("Sistem karar vermez; yalnızca riskleri gösterir. Yüksek ve kritik maddeleri gözden geçirdikten sonra kararınızı kaydedebilirsiniz.")
-        dcol1, dcol2 = st.columns([2, 3])
-        decision = dcol1.selectbox("Kararınız", FINAL_DECISIONS, index=3)
-        dnote = dcol2.text_input("Not", key="final_note")
-        if st.button("Kararı kaydet"):
-            save_final_decision(result.file_name, decision, result.total_score, result.level, dnote)
-            st.success("Kararınız kaydedildi.")
+    st.subheader("Tam metin (vurgulu)")
+    with st.expander("Sözleşmenin tamamını göster", expanded=False):
+        legend = "".join(
+            f'<span><i style="background:{config.LEVEL_BG[l]};border:1px solid {config.LEVEL_COLORS[l]}"></i>{l}</span>'
+            for l in config.LEVEL_NAMES
+        )
+        st.markdown(f"<div class='legend'>{legend}</div><div class='fulltext'>{render_highlighted_text(result)}</div>",
+                    unsafe_allow_html=True)
 
-        st.subheader("Rapor indir")
-        d1, d2 = st.columns(2)
-        stem = Path(result.file_name).stem
-        d1.download_button("📥 HTML raporu indir", render_html(result).encode("utf-8"),
-                           file_name=f"{stem}_rapor.html", mime="text/html")
-        d2.download_button("📥 JSON indir", to_json(result).encode("utf-8"),
-                           file_name=f"{stem}_sonuc.json", mime="application/json")
-        with st.expander("🕵️ Ajan izi"):
-            st.dataframe(pd.DataFrame(result.trace), **STRETCH)
-        disclaimer_box()
+    st.subheader("Nihai karar (sizde)")
+    st.caption("Sistem karar vermez; yalnızca riskleri gösterir. Yüksek ve kritik maddeleri gözden geçirdikten sonra kararınızı kaydedebilirsiniz.")
+    dcol1, dcol2 = st.columns([2, 3])
+    decision = dcol1.selectbox("Kararınız", FINAL_DECISIONS, index=3)
+    dnote = dcol2.text_input("Not", key="final_note")
+    if st.button("Kararı kaydet"):
+        save_final_decision(result.file_name, decision, result.total_score, result.level, dnote)
+        st.success("Kararınız kaydedildi.")
+
+    st.subheader("Rapor indir")
+    d1, d2 = st.columns(2)
+    stem = Path(result.file_name).stem
+    d1.download_button("📥 HTML raporu indir", render_html(result).encode("utf-8"),
+                       file_name=f"{stem}_rapor.html", mime="text/html")
+    d2.download_button("📥 JSON indir", to_json(result).encode("utf-8"),
+                       file_name=f"{stem}_sonuc.json", mime="application/json")
+    with st.expander("🕵️ Ajan izi"):
+        st.dataframe(pd.DataFrame(result.trace), **STRETCH)
+
 
 # --------------------------------------------------------------------------
-# 3) Karşılaştır
+# 3) İki Sözleşmeyi Karşılaştır
 # --------------------------------------------------------------------------
-with tab_compare:
-    st.header("İki sözleşmeyi karşılaştır")
+def page_compare() -> None:
+    back_home()
+    st.header(page_title("compare"))
     st.caption("Karşılaştırma kural tabanlı skorla yapılır (LLM kullanılmaz).")
     ca, cb = st.columns(2)
     fa = ca.file_uploader("Sözleşme A", type=["pdf", "docx", "txt"], key="cmp_a")
     fb = cb.file_uploader("Sözleşme B", type=["pdf", "docx", "txt"], key="cmp_b")
-    if st.button("Karşılaştır", disabled=not (fa and fb)):
+    if st.button("Karşılaştır", type="primary", disabled=not (fa and fb)):
         try:
             orch = get_orchestrator("regex_rag")
             ra = orch.scan(fa.getvalue(), file_name=fa.name)
@@ -364,22 +535,26 @@ with tab_compare:
         df = pd.DataFrame(cmp.category_rows).drop(columns=["key"])
         st.dataframe(df, **STRETCH, hide_index=True)
         fig = go.Figure([
-            go.Bar(name=f"A: {cmp.name_a}", x=df["Kategori"], y=df["A"]),
-            go.Bar(name=f"B: {cmp.name_b}", x=df["Kategori"], y=df["B"]),
+            go.Bar(name=f"A: {cmp.name_a}", x=df["Kategori"], y=df["A"], marker_color=config.THEME_PRIMARY),
+            go.Bar(name=f"B: {cmp.name_b}", x=df["Kategori"], y=df["B"], marker_color="#fb8c00"),
         ])
-        fig.update_layout(barmode="group", yaxis=dict(range=[0, 100], title="Kategori puanı"), height=360)
-        st.plotly_chart(fig, **STRETCH)
+        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 100], title="Kategori puanı", gridcolor="#2a2a2a"),
+                    height=360)
+        st.plotly_chart(fig, **PLOT)
         st.markdown(f"**Yalnızca A'da riskli:** {', '.join(cmp.only_in_a) or '—'}  \n"
                     f"**Yalnızca B'de riskli:** {', '.join(cmp.only_in_b) or '—'}")
+
 
 # --------------------------------------------------------------------------
 # 4) Değerlendirme
 # --------------------------------------------------------------------------
-with tab_eval:
-    st.header("Karşılaştırmalı değerlendirme (P / R / F1)")
-    st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır. Regex + RAG ve Regex + RAG + LLM "
-               "yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya gösterilen skor değişmez.")
-    if st.button("▶️ Değerlendirmeyi şimdi çalıştır"):
+def page_eval() -> None:
+    back_home()
+    st.header(page_title("eval"))
+    st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır (P / R / F1). Regex + RAG ve "
+               "Regex + RAG + LLM yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya "
+               "gösterilen skor değişmez.")
+    if st.button("▶️ Değerlendirmeyi şimdi çalıştır", type="primary"):
         from src.evaluation.evaluate import run_evaluation
 
         with st.spinner("Üç yapı tüm örnek sözleşmelerde çalıştırılıyor…"):
@@ -398,8 +573,9 @@ with tab_eval:
         st.dataframe(df.drop(columns=["mode"]), **STRETCH, hide_index=True)
         metrics = ["Precision", "Recall", "F1 (mikro)", "F1 (makro)"]
         fig = go.Figure([go.Bar(name=row["Yapı"], x=metrics, y=[row[m] for m in metrics]) for _, row in df.iterrows()])
-        fig.update_layout(barmode="group", yaxis=dict(range=[0, 1]), height=380, title="3 yapı × P / R / F1")
-        st.plotly_chart(fig, **STRETCH)
+        dark_layout(fig, barmode="group", yaxis=dict(range=[0, 1], gridcolor="#2a2a2a"), height=380,
+                    title="3 yapı × P / R / F1")
+        st.plotly_chart(fig, **PLOT)
         detail = latest.replace("evaluation_", "evaluation_detail_")
         if Path(detail).exists():
             with st.expander("Kategori bazlı sonuçlar"):
@@ -410,12 +586,13 @@ with tab_eval:
             st.caption("Bu istatistik ileride kural ağırlıklarını elle ayarlamak için kullanılabilir; sistem ağırlıkları otomatik değiştirmez.")
             st.dataframe(pd.DataFrame(stats).T, **STRETCH)
 
+
 # --------------------------------------------------------------------------
 # 5) Hakkında
 # --------------------------------------------------------------------------
-with tab_about:
-    st.header("Hakkında")
-    disclaimer_box()
+def page_about() -> None:
+    back_home()
+    st.header(page_title("about"))
     st.markdown("""
 **Sözleşme Risk Tarayıcı**, PDF/Word sözleşmelerde riskli olabilecek maddeleri (tek taraflı fesih, cezai şart,
 otomatik yenileme, sorumluluk reddi/sınırlama, gizlilik/rekabet yasağı) tespit eden, hukuki dayanakla ilişkilendiren,
@@ -424,7 +601,7 @@ sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi p
 ### Mimari (5 katman)
 1. **Workflow katmanı** (kural tabanlı, önce çalışır, skoru üretir): dosya okuma → temizleme ve bölme → kategori taraması (regex) → tutar/süre/tarih çıkarımı → risk skoru.
 2. **Agent katmanı** (skoru değiştirmez): Araştırmacı (RAG) → Açıklayıcı (LLM) → Denetçi (Critic), Orkestratör tarafından sırayla çalıştırılır.
-3. **İnsan katmanı**: imzalama/müzakere kararı, yüksek riskli maddelerin gözden geçirilmesi, avukata danışma uyarısı, doğru tespit / yanlış alarm geri bildirimi.
+3. **İnsan katmanı**: imzalama/müzakere kararı, yüksek riskli maddelerin gözden geçirilmesi, avukata danışma önerisi, doğru tespit / yanlış alarm geri bildirimi.
 4. **Araç/Model katmanı**: pdfplumber / PyPDF2 / python-docx, `re`, TF-IDF (scikit-learn), Ollama (yerel) veya OpenAI-uyumlu API, Streamlit.
 5. **Veri katmanı**: örnek sözleşmeler, risk sözlüğü, hukuk bilgi tabanı, açıklama metinleri, sonuçlar.
 
@@ -453,7 +630,6 @@ sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi p
 - Türkçe kural seti sınırlıdır; farklı ifade biçimleri kaçırılabilir veya yanlış alarm üretebilir.
 - Etiketli değerlendirme verisi küçüktür ve proje ekibince gözden geçirilmelidir.
 - LLM halüsinasyon riski vardır; Denetçi ajan bunu kısmen azaltır.
-- **Hukuki tavsiye değildir.**
 """)
     st.subheader("Kaynakça")
     st.markdown("""
@@ -473,3 +649,17 @@ sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi p
 - Wang vd. (2025). ACORD: An expert-annotated dataset for legal contract clause retrieval. arXiv:2501.06582.
 - Wong, Zheng, Su & Tang (2023). Construction contract risk identification based on knowledge-augmented language model. arXiv:2309.12626.
 """)
+
+
+# --------------------------------------------------------------------------
+# Yönlendirme
+# --------------------------------------------------------------------------
+ROUTES = {
+    "home": page_home,
+    "scan": page_scan,
+    "result": page_result,
+    "compare": page_compare,
+    "eval": page_eval,
+    "about": page_about,
+}
+ROUTES.get(st.session_state["page"], page_home)()

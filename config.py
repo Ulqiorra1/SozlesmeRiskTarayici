@@ -52,18 +52,33 @@ RISK_LEVELS: list[tuple[float, float, str, str]] = [
 ]
 LEVEL_ORDER = {"düşük": 0, "orta": 1, "yüksek": 2, "kritik": 3}
 LEVEL_NAMES = ["düşük", "orta", "yüksek", "kritik"]
+# Seviye rozetleri / çubuklar (koyu zeminde canlı renkler)
 LEVEL_COLORS = {
-    "düşük": "#2e7d32",
-    "orta": "#f9a825",
-    "yüksek": "#ef6c00",
-    "kritik": "#c62828",
+    "düşük": "#43a047",
+    "orta": "#fbc02d",
+    "yüksek": "#fb8c00",
+    "kritik": "#e53935",
+}
+# Madde vurgu zeminleri (koyu tema; yarı saydam, üzerine açık renk metin)
+LEVEL_BG_SOLID = {
+    "düşük": "#1b5e20",
+    "orta": "#8d6e00",
+    "yüksek": "#b34700",
+    "kritik": "#8e1b1b",
 }
 LEVEL_BG = {
-    "düşük": "#e8f5e9",
-    "orta": "#fff8e1",
-    "yüksek": "#ffe9d6",
-    "kritik": "#fde0e0",
+    "düşük": "rgba(27, 94, 32, 0.55)",
+    "orta": "rgba(141, 110, 0, 0.55)",
+    "yüksek": "rgba(179, 71, 0, 0.55)",
+    "kritik": "rgba(142, 27, 27, 0.55)",
 }
+# Koyu tema renkleri (arayüz ve HTML rapor ortak kullanır)
+THEME_BG = "#000000"
+THEME_CARD_BG = "#141414"
+THEME_BORDER = "#2a2a2a"
+THEME_TEXT = "#EDEDED"
+THEME_MUTED = "#888888"
+THEME_PRIMARY = "#4F8BF9"
 LEVEL_EMOJI = {"düşük": "🟢", "orta": "🟡", "yüksek": "🟠", "kritik": "🔴"}
 
 # --------------------------------------------------------------------------
@@ -145,10 +160,8 @@ MODE_LABELS = {
 
 SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".txt")
 
-DISCLAIMER = (
-    "Bu rapor bir dönem projesi prototipi tarafından otomatik üretilmiştir ve "
-    "hukuki tavsiye yerine geçmez. Önemli kararlar öncesinde bir avukata danışınız."
-)
+# Tek ve kısa hukuki uyarı (arayüzde, raporda ve CLI'da yalnızca bu sabit kullanılır)
+DISCLAIMER = "Hukuki tavsiye içermez."
 
 if __name__ == "__main__":
     assert abs(sum(CATEGORY_WEIGHTS.values()) - 100) < 1e-9
