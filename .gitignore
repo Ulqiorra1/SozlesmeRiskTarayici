@@ -22,3 +22,6 @@ htmlcov/
 # (anonimleştirdikten sonra paylaşmak isterseniz bu iki satırı kaldırın)
 data/labels/test_set/photos/*
 !data/labels/test_set/photos/.gitkeep
+
+# Kurulum / calistirma gunlukleri (baslat.bat, baslat.sh)
+logs/

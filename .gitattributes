@@ -1,0 +1,5 @@
+# Windows toplu iş dosyaları CRLF, kabuk betikleri LF kalmalı (aksi halde çalışmaz)
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.sh      text eol=lf
+*.command text eol=lf
