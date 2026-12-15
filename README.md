@@ -1,3 +1,10 @@
+Seymen Turan
+Bilişim Sistemleri ve Teknolojileri 2. Sınıf
+0 507 118 80 06
+2526006003
+
+
+
 # Sözleşme Risk Tarayıcı (Contract Risk Scanner)
 
 PDF, Word (DOCX), düz metin ve **taranmış PDF / sözleşme fotoğrafı (JPG, PNG; OCR ile)** sözleşmeleri (kira, iş, abonelik vb.) tarayarak **tek taraflı fesih**, **cezai şart**, **otomatik yenileme**, **sorumluluk reddi / sınırlama** ve **gizlilik / rekabet yasağı** gibi riskli olabilecek maddeleri tespit eden; bunları kısa hukuki notlarla (RAG) ilişkilendiren, sade Türkçe ile açıklayan ve sözleşmeyi **0–100 risk skoru** ile raporlayan, Python tabanlı bir dönem projesi prototipidir.
