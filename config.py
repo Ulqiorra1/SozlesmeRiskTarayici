@@ -19,7 +19,13 @@ CONTRACTS_DIR = DATA_DIR / "contracts"
 KNOWLEDGE_BASE_DIR = DATA_DIR / "knowledge_base"
 LEXICON_PATH = DATA_DIR / "risk_lexicon.json"
 EXPLANATIONS_PATH = DATA_DIR / "explanations.json"
+# "dev" kümesi: 6 sentetik sözleşme + gold_labels.csv (madde düzeyi). Eşikler YALNIZCA burada seçilir.
 LABELS_PATH = DATA_DIR / "labels" / "gold_labels.csv"
+# "test" kümesi: bağımsız etiketlenmiş gerçek/yeni sözleşmeler (düz metin + karakter aralıklı CSV).
+TEST_SET_DIR = DATA_DIR / "labels" / "test_set"
+TEST_PHOTOS_DIR = TEST_SET_DIR / "photos"
+# Dev'de seçilip dondurulan değerlendirme eşikleri (test kümesi bunları DEĞİŞTİREMEZ).
+EVAL_THRESHOLDS_PATH = DATA_DIR / "labels" / "eval_thresholds.json"
 FEEDBACK_DIR = DATA_DIR / "feedback"
 FEEDBACK_PATH = FEEDBACK_DIR / "feedback.jsonl"
 RESULTS_DIR = DATA_DIR / "results"
@@ -172,6 +178,14 @@ LLM_TOTAL_BUDGET_SECONDS = 180
 # Bu kadar ardışık LLM hatasından sonra devre kesici açılır (kalan maddeler hazır metinle açıklanır)
 LLM_MAX_CONSECUTIVE_FAILURES = 3
 LLM_SEED = 42
+
+# --------------------------------------------------------------------------
+# Değerlendirme
+# --------------------------------------------------------------------------
+EVAL_OVERLAP_MIN = 0.5          # sistem maddesi ile gold aralığı en az bu oranda örtüşürse eşleşir
+EVAL_BOOTSTRAP_SAMPLES = 1000
+EVAL_BOOTSTRAP_SEED = 42
+EVAL_CI_LEVEL = 0.95
 
 # Çalışma modları
 MODES = ["regex", "regex_rag", "regex_rag_llm"]

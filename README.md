@@ -70,7 +70,7 @@ Giriş kanalları: PDF • Word (DOCX) • taranmış PDF / fotoğraf (OCR) • 
 | **2. Agent** | `src/agents/base.py`, `researcher.py`, `explainer.py`, `critic.py`, `orchestrator.py` | **Araştırmacı** her bulgu için bilgi tabanından hukuki not getirir; **Açıklayıcı** LLM (yoksa hazır metin) ile sade açıklama ve öneri yazar; **Denetçi** kural seviyesi ile LLM görüşünü karşılaştırır, ayrışma ve doğrulanmamış atıf uyarıları üretir. **Orkestratör**, ajanlardan önce ve sonra skorun aynı olduğunu doğrular; değiştiyse `ArchitectureViolation` istisnası fırlatır (`assert` değildir, `python -O` ile kapanmaz). **Açıklayıcı**, kural tabanlı açıklamayı her zaman yazar ve LLM çıktısıyla **ezmez**; yapay zekâ görüşü ayrı alanda tutulur, arayüz ve rapor ikisini yan yana gösterir. |
 | **3. İnsan** | `src/human/feedback.py`, `app.py` | Kullanıcı her bulguyu “doğru tespit / yanlış alarm” olarak işaretler, sistemin kaçırdığı riskleri “kaçırılan risk (FN)” olarak bildirir; nihai kararını (“İmzalayacağım / Müzakere edeceğim / Avukata danışacağım / Karar vermedim”) kaydeder. Kayıtlar `data/feedback/feedback.jsonl` dosyasına yazılır; her kayıt madde metni özeti ve risk sözlüğü sürümünü taşır, aynı dosya + madde + kategori + karar ikinci kez kaydedilmez. |
 | **4. Araç / Model** | `src/tools/rag.py`, `llm_client.py`, `prompts.py` | TF-IDF hibrit getirici (karakter 3–5 n-gram + kelime), Ollama / OpenAI-uyumlu / Null LLM istemcisi, LLM yanıt önbelleği (SQLite), istem şablonları. RAG indeksi diske yazılmaz (pickle yok); her açılışta bellekte kurulur. |
-| **5. Veri** | `data/` | Örnek sözleşmeler, `risk_lexicon.json`, `knowledge_base/*.md`, `explanations.json`, `labels/gold_labels.csv`, `results/`. |
+| **5. Veri** | `data/` | Örnek sözleşmeler, `risk_lexicon.json`, `knowledge_base/*.md`, `explanations.json`, `labels/gold_labels.csv` (dev), `labels/test_set/` (bağımsız test), `results/`. |
 
 **Çalışma modları** (skor her modda aynıdır):
 
@@ -108,7 +108,9 @@ Giriş kanalları: PDF • Word (DOCX) • taranmış PDF / fotoğraf (OCR) • 
 │   ├── risk_lexicon.json, explanations.json
 │   ├── knowledge_base/     # 18 kısa hukuki not (.md)
 │   ├── contracts/          # 6 örnek sözleşme + taranmış PDF ve fotoğraf (OCR örnekleri)
-│   ├── labels/gold_labels.csv
+│   ├── labels/gold_labels.csv        # dev etiketleri (üretici betik ezmez)
+│   ├── labels/eval_thresholds.json   # dev'de seçilip dondurulan eşikler
+│   ├── labels/test_set/              # bağımsız test kümesi + etiketleme yönergesi (içi bilerek boş)
 │   ├── feedback/  results/
 ├── scripts/generate_sample_contracts.py
 └── tests/                  # pytest (100+ test)
@@ -242,7 +244,7 @@ python -m src.workflow.ocr
 python scripts/generate_sample_contracts.py
 ```
 
-Bu komut `data/contracts/` altına 6 kurgusal sözleşme (her biri 16–19 ana madde, alt maddelerle 19–28 parça) üretir ve `data/labels/gold_labels.csv` dosyasını yeniden oluşturur:
+Bu komut `data/contracts/` altına 6 kurgusal sözleşme (her biri 16–19 ana madde, alt maddelerle 19–28 parça) üretir. **`data/labels/gold_labels.csv`'ye varsayılan olarak dokunmaz**: dosyayı yalnızca `--write-labels` verilirse **ve dosya yoksa** yazar (var olan etiketler asla ezilmez).
 
 | Dosya | Biçim | Başlık stili | Risk profili |
 |---|---|---|---|
@@ -268,7 +270,7 @@ python scripts/generate_sample_contracts.py --only-ocr
 
 PDF'ler Türkçe karakterler için **DejaVuSans** fontuyla üretilir (sistemde yoksa matplotlib içindeki kopya kullanılır). Tüm taraf adları ve adresler kurgusaldır.
 
-**Etiketler hakkında:** Her paragrafın hangi risk kategorilerini içerdiği betik içinde elle işaretlenmiştir (`P("…", C)` gibi). `gold_labels.csv`, bu işaretler ile bölücünün ürettiği maddeler metin önekiyle hizalanarak oluşturulur; tarayıcının tahminleri etiketlere karışmaz. Etiketler (138 madde, 39 riskli) geçicidir: **Etiketler proje ekibi tarafından elle gözden geçirilip düzeltilmelidir; değerlendirmenin geçerliliği buna bağlıdır.**
+**Etiketler hakkında:** `gold_labels.csv` (138 madde) **geliştirme ("dev") kümesidir**. İlk sürümü, betikteki elle işaretli paragrafların bölücünün ürettiği maddelerle hizalanmasıyla oluşmuştur; yani etiket birimi sistemin kendi bölücüsüdür ve dosya artık betikle yeniden üretilmez. Bu küme yalnızca sözlüğü ve eşikleri geliştirmek içindir; **genellenebilir bir başarı ölçüsü değildir**. Bağımsız ölçüm için ayrı bir test kümesi vardır: [`data/labels/test_set/`](data/labels/test_set/README.md) (bkz. [Bölüm 9](#9-değerlendirme)).
 
 ---
 
@@ -436,62 +438,214 @@ uydurma içtihat/karar numarası kullanılmamalıdır.
 
 ## 9. Değerlendirme
 
-```bash
-python cli.py evaluate --modes regex regex_rag regex_rag_llm
-```
+### 9.1 İki küme: dev ve test
 
-Üç yapı, elle etiketlenmiş maddeler üzerinde **madde düzeyinde, çok etiketli** olarak karşılaştırılır (Lippi vd., 2019; Lagioia vd., 2022). Gold satırları önce madde numarası + metin öneki ile, eşleşmezse metin önekiyle bulanık (`difflib.SequenceMatcher ≥ 0,85`) eşleştirilir.
+| Küme | İçerik | Etiket birimi | Ne için kullanılır |
+|---|---|---|---|
+| **dev** | `data/contracts/` altındaki 6 sentetik sözleşme + `data/labels/gold_labels.csv` | Madde (sistemin bölücüsüyle hizalı) | Sözlük geliştirme ve **eşik seçimi** (yalnızca burada) |
+| **test** | `data/labels/test_set/` — gerçek/yeni sözleşmelerin düz metni + ayrı CSV; sözlüğü görmemiş bir etiketleyiciyle birlikte etiketlenir | Paragraf / cümle, **karakter aralığı** `(start, end)` | Bağımsız ölçüm; **eşik ve sözlük ayarlanmaz** |
 
-**Tahmin kuralı:**
+Test kümesinin biçimi, etiketleme yönergesi (kategori tanımları, örnekler, “kimin aleyhine” kuralı) ve fotoğraf (OCR) düzeni [`data/labels/test_set/README.md`](data/labels/test_set/README.md) içindedir; bu klasöre örnek sözleşme veya etiket **konmaz**, yalnızca yapı ve yükleyici kod hazırdır (`python -m src.evaluation.testset check`).
 
-| Yapı | Pozitif sayılma koşulu |
+Ayrımı koruyan mekanizmalar: (1) `evaluate --set test --tune` reddedilir; (2) test eşikleri dev'de dondurulmuş `data/labels/eval_thresholds.json` dosyasından okunur ve dosya yoksa test çalışmaz; (3) eşikler dondurulduktan sonra `risk_lexicon.json` değişirse rapor “sözlük değişmiş, test bağımsız sayılamaz” uyarısı verir (dosyanın sha256'sı karşılaştırılır).
+
+### 9.2 Yapılar
+
+Üç yapı da aynı kural bulgularından başlar; **kullanıcıya gösterilen risk skoru hiçbir yapıda değişmez**, ayarlamalar yalnızca değerlendirme tahminidir.
+
+| Yapı | Tahmin kuralı |
 |---|---|
-| (A) Yalnızca regex | Kategori eşleşmesi **ve** madde puanı ≥ 25 |
-| (B) Regex + RAG | (A) **ve değil** [getirilen en iyi notun kategorileri bulgu kategorisini içermiyor **ve** puan < 40] |
-| (C) Regex + RAG + LLM | (B) **ve değil** [LLM `is_risky=false` **ve** puan < 50] |
+| **A** Yalnızca regex | Kategori eşleşmesi **ve** madde puanı ≥ 25 |
+| **B** Regex + RAG | A'nın tahmini, RAG'in getirdiği **ilk notun bonussuz ham benzerliği** (kategori / sözleşme türü bonusu eklenmeden önceki TF-IDF kosinüsü) τ'nun altındaysa **düşürülür** |
+| **C** Regex + RAG + LLM | B'nin üstüne, LLM'in **tüm maddeler** (kural eşleşmeyenler dahil) için verdiği kategori kararı: LLM, puanı eşiğin altındaki bir tahmini **silebilir** ve kuralın bulmadığı bir kategoriyi **ekleyebilir** |
 
-> ⚠️ (B) ve (C)'deki ayarlamalar **yalnızca değerlendirme tahminidir**; RAG'in ve LLM'in yanlış alarmları azaltma etkisini ölçmek için kullanılır. **Kullanıcıya gösterilen risk skoru hiçbir modda değişmez.**
+C'nin ayrıntıları: LLM'e kural puanı, regex eşleşmesi ya da RAG notu verilmez (bağımsız karar); istem `prompts.build_classifier_prompt` içindedir. **LLM önbelleği değerlendirmede kapalıdır.** **C için Ollama (ya da başka bir LLM) gerekir**; erişilemezse C, B'nin kopyası gibi gösterilmez, raporda **“ölçülmedi”** yazar. Çalışan model adı, önbellek durumu, sıcaklık/tohum, çağrı sayısı ve LLM'in sildiği/eklediği tahminlerin doğruluğu sonuç dosyasına (`evaluation_*.md/.json`) yazılır. Harici (OpenAI-uyumlu) API seçiliyse maddeler dışarı gideceği için `--allow-external-llm` onayı gerekir.
 
-Çıktılar `data/results/` altına yazılır: `evaluation_{zaman}.csv` (özet), `evaluation_detail_{zaman}.csv` (kategori bazlı TP/FP/FN, P/R/F1) ve `evaluation_{zaman}.md`. Arayüzdeki **🧪 Değerlendirme** sayfası son sonucu tablo ve gruplu çubuk grafik olarak gösterir.
+### 9.3 Hizalama ve sayım
 
-**OCR'ın etkisi (`--include-ocr`):** Aynı sözleşmenin dijital sürümü (`kira_sozlesmesi_1.docx`) ile taranmış sürümü (`kira_sozlesmesi_taranmis.pdf`, OCR ile okunur) **aynı elle etiketlerle** değerlendirilir ve P/R/F1 yan yana raporlanır. OCR hatası nedeniyle hizalanamayan maddeler “Eşleşmeyen madde” sütununda görünür ve kaçırılmış sayılır. Sonuç `ocr_evaluation_{zaman}.csv` dosyasına ve `.md` raporuna eklenir; arayüzde “OCR karşılaştırmasını da yap” seçeneğiyle çalıştırılabilir. Tesseract gerektirir.
+- Sistem maddesi, bir gold aralığıyla **en az %50 örtüşürse** (kesişim ÷ kısa olan aralığın uzunluğu) eşleşir. Sistem maddelerinin ham metindeki konumu, kelime düzeyinde hizalamayla (`src/evaluation/alignment.py`) bulunur; aynı yöntem fotoğrafın OCR metni için de çalışır.
+- Eşleşen gold biriminin kategorisini tahmin eden sistem → **TP**; tahmin etmeyen → **FN**. **Gold ile eşleşmeyen** (ya da eşleştiği gold birimlerinde o kategori bulunmayan) her sistem tahmini → **yanlış alarm (FP)**.
+- Dev kümesinde madde numarası + metin öneki + bulanık eşleştirme (`SequenceMatcher ≥ 0,85`) kullanılır.
+
+### 9.4 İstatistik
+
+Her metrik için **1000 örneklemli bootstrap %95 güven aralığı** (yüzdelik; birimler yerine koyarak çekilir, tohum 42; yapılar aynı örneklemleri paylaşır). **A–B ve A–C için McNemar testi** (tam iki yanlı; birim: etiket birimi × kategori hücresi). **Desteği (gold pozitif sayısı) 0 olan kategoriler makro ortalamaya katılmaz**; bir bootstrap örnekleminde desteği 0 kalan kategori de o örneklemin makrosundan çıkarılır.
+
+### 9.5 Komutlar
 
 ```bash
-python -m src.evaluation.evaluate --include-ocr
+python cli.py evaluate --set dev --tune --update-readme   # eşikleri dev'de seç + dondur + README'yi güncelle
+python cli.py evaluate --set dev --include-ocr            # + sentetik taranmış PDF karşılaştırması
+python cli.py evaluate --set test --update-readme         # bağımsız test (eşik ayarı yok)
 ```
 
-Geliştirme ortamındaki sonuç (Tesseract 5.3.4, `tur+eng`; üç yapıda da aynı):
+Çıktılar `data/results/` altına yazılır: `evaluation_{küme}_{zaman}.csv/.md/.json`, `evaluation_detail_{küme}_{zaman}.csv` (kategori bazlı TP/FP/FN/destek/P/R/F1 + güven aralıkları). Arayüzdeki **🧪 Değerlendirme** sayfası son sonucu gösterir.
 
-| Sürüm | Precision | Recall | F1 (mikro) | Eşleşmeyen madde | Risk skoru | OCR güveni |
-|---|---|---|---|---|---|---|
-| Dijital (DOCX) | 1,000 | 1,000 | 1,000 | 0 | 90,4 | — |
-| Taranmış PDF (OCR) | 1,000 | 1,000 | 1,000 | 0 | 87,4 | %95 |
+### 9.6 Eşikler: yalnızca dev'de, gerekçesiyle
 
-OCR ön işleme, görüntüyü DPI bilgisinden bağımsız olarak en fazla **2480 px** genişliğe (A4 @ 300 DPI) büyütür; daha geniş görüntüler büyütülmez.
+Önceki sürümde sabit `40` (RAG) ve `50` (LLM) eşikleri vardı; bunların arkasında bir seçim prosedürü yoktu ve **kaldırıldı**. Yerine:
 
-Yorum: Bu örnekte OCR madde düzeyindeki tespitleri değiştirmedi; toplam skordaki küçük fark, bazı değerlerin (ör. “%2” oranı) OCR'da hatalı okunup değer bonusunun düşmesinden kaynaklanıyor. Örnek, temiz bir yazıcı çıktısından üretildiği için gerçek telefon fotoğraflarında sonuçlar daha düşük olabilir.
+- **B için τ (ham benzerlik):** 0,00–0,50 arasında 0,02 adımlı ızgaradan, **dev kümesinde en yüksek mikro-F1'i veren** değer seçilir; eşitlikte **en küçük** τ (daha az müdahale). τ = 0 ise B ≡ A'dır. Ham benzerlik kullanılır çünkü kategori bonusu ilk notun kategorisini neredeyse her zaman bulgu kategorisiyle uyumlu yapar; bu uyum ayırt edici değildir.
+- **C için silme eşiği:** LLM'in bir tahmini silebilmesi için kuralın madde puanının bu değerin altında olması gerekir (güçlü kural kanıtı tek başına LLM'e yenilmesin). Izgara `0, 30, 40, 50, 60, 70, 80, 101` (0: hiç silme, 101: her zaman); ölçüt B ile aynıdır. LLM erişilemeyen bir makinede seçilemez; bu durumda dosyada boş kalır ve C ölçülmez.
+- Seçilen değerler ve tüm ızgara `data/labels/eval_thresholds.json` içinde dondurulur; test kümesi bunları **değiştiremez**. Aşağıdaki blok bu dosyadan üretilir.
 
-**Tablo nasıl okunur?**
+<!-- EVAL-THRESHOLDS:BEGIN (otomatik üretilir: python cli.py evaluate --set dev --tune --update-readme) -->
 
-- **Precision:** Sistemin “riskli” dediği maddelerin ne kadarı gerçekten riskli (yanlış alarm ne kadar az).
-- **Recall:** Gerçekten riskli maddelerin ne kadarı bulundu.
-- **F1 (mikro):** Tüm kategorilerin TP/FP/FN'leri toplanarak; **F1 (makro):** kategori F1'lerinin ortalaması.
-- **Kaçırma oranı** = FN / (TP + FN): gerçekte riskli olup sistemin “risk yok” dediği maddelerin oranı (Liu vd., 2025'te açık kaynaklı LLM'lerin sıkça düştüğü hata türü).
-- **Ort. süre (sn)** ve **LLM çağrısı:** maliyet/verim karşılaştırması.
+#### Dev'de seçilen eşikler
 
-**Geliştirme ortamında elde edilen sonuç** (138 madde, kiracı/çalışan/abone perspektifi; LLM erişilemediği için (C) hazır metinlerle çalıştı):
+Seçim tarihi: 2026-12-15T00:07:27 · dev birim sayısı: 138 · ölçüt: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 
-| Yapı | Precision | Recall | F1 (mikro) | F1 (makro) | Kaçırma oranı | Ort. süre (sn) |
-|---|---|---|---|---|---|---|
-| Yalnızca regex | 0,792 | 0,927 | 0,854 | 0,846 | 0,073 | 0,08 |
-| Regex + RAG | 0,792 | 0,927 | 0,854 | 0,846 | 0,073 | 0,07 |
-| Regex + RAG + LLM | (Ollama çalışırken yeniden ölçülmeli) | | | | | |
+| Eşik | Değer |
+|---|---|
+| B: ilk notun ham benzerliği ≥ τ | **0.0** |
+| C: LLM, puanı bu değerin altındaki tahmini silebilir | **seçilmedi (dev'de LLM yoktu)** |
 
-Kategori bazında (regex): tek taraflı fesih P 0,600 / R 1,000 (önceki sürüm: 0,333 / 0,667), cezai şart 0,833 / 0,909, otomatik yenileme 0,800 / 0,800, sorumluluk reddi 0,833 / 0,909, gizlilik/rekabet 0,889 / 1,000.
+**B için τ ızgarası** (dev; her satır o τ ile B'nin mikro ölçüleri):
 
-> ⚠️ **Döngüsellik uyarısı:** Önceki sürüm P 0,720 / R 0,878 / F1 0,791 idi. Artış büyük ölçüde taraf perspektifinden ve olumsuz fiil işlenmesinden geliyor; sözlüğe eklenen kalıplar test sözleşmelerinden kopyalanmamış genel kalıplardır, ancak kurallar yine **aynı 138 maddelik etiketli küme** gözetilerek gözden geçirilmiştir. Bu sayılar bağımsız bir test kümesi sonucu değildir; genellenebilirlik için ayrı, daha büyük bir etiketli küme gerekir. Kalan hatalara örnek: kanuni 15 günlük yenileme bildirimi (TBK m. 347) kiracıya yük olarak sayılıyor; “taraflar … haklı nedenle derhal feshedebilir” (öznesi “taraflar”) ve deneme süresindeki karşılıklı fesih hâlâ yanlış alarm veriyor.
+| τ | Precision | Recall | F1 (mikro) | Tahmin sayısı |
+|---|---|---|---|---|
+| 0.00 ← seçilen | 0.792 | 0.927 | 0.854 | 48 |
+| 0.04 | 0.792 | 0.927 | 0.854 | 48 |
+| 0.08 | 0.792 | 0.927 | 0.854 | 48 |
+| 0.12 | 0.792 | 0.927 | 0.854 | 48 |
+| 0.16 | 0.778 | 0.854 | 0.814 | 45 |
+| 0.20 | 0.756 | 0.756 | 0.756 | 41 |
+| 0.24 | 0.824 | 0.683 | 0.747 | 34 |
+| 0.28 | 0.840 | 0.512 | 0.636 | 25 |
+| 0.32 | 0.810 | 0.415 | 0.548 | 21 |
+| 0.36 | 0.667 | 0.195 | 0.302 | 12 |
+| 0.40 | 0.600 | 0.146 | 0.235 | 10 |
+| 0.44 | 0.250 | 0.024 | 0.044 | 4 |
+| 0.48 | 0.250 | 0.024 | 0.044 | 4 |
 
-Yorum: Kural tabanlı tarayıcı yüksek recall (düşük kaçırma oranı) sağlıyor; yanlış alarmların büyük kısmı dengeli sözleşmelerdeki karşılıklı/sınırlı maddelerden (ör. tazminatlı 1 yıllık rekabet yasağı, kanuni 15 günlük yenileme bildirimi) geliyor. Kategori bonusu nedeniyle RAG'in getirdiği en iyi not neredeyse her zaman bulgu kategorisiyle uyumlu olduğundan (B), bu veri setinde (A) ile aynı sonucu verdi. Bu yanlış alarmlar tam da (C)'deki LLM ikinci görüşünün azaltması beklenen türdendir; Ollama kurulu bir makinede `python cli.py evaluate` ile ölçülmelidir.
+C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemedi; Ollama'lı bir makinede `python cli.py evaluate --set dev --tune` ile seçilmelidir.
+
+<!-- EVAL-THRESHOLDS:END -->
+
+### 9.7 Sonuçlar
+
+> Bu bölümdeki sayıların hiçbiri elle yazılmamıştır; `--update-readme` ile `evaluate` çıktısından üretilir. **Dev sonuçları, sözlüğün geliştirildiği küçük ve sentetik bir kümede ölçüldüğü için iyimserdir ve genellenemez.**
+
+<!-- EVAL-DEV:BEGIN (otomatik üretilir: python cli.py evaluate --set dev --update-readme) -->
+
+#### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
+
+Tarih: 2026-12-15T00:10:43 · Belge: 6 · Etiketli birim: 138 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+
+- **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
+- **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
+- **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
+- **Sözlük:** sürüm 1.1 (sha256 0e70d80b9ce5…)
+
+##### Genel sonuçlar (mikro; makro = desteği > 0 kategorilerin ortalaması)
+
+| Yapı | Precision | Recall | F1 (mikro) | F1 (makro) |
+|---|---|---|---|---|
+| A: Yalnızca regex | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| B: Regex + RAG | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| C: Regex + RAG + LLM | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** |
+
+Hücre biçimi: nokta tahmini [%95 aralık].
+
+##### Kategori bazlı sonuçlar (destek = gold pozitif birim sayısı)
+
+| Kategori | Destek | Yapı | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|
+| Tek Taraflı Fesih | 6 | A | 6 | 4 | 0 | 0.600 [0.286–0.909] | 1.000 [1.000–1.000] | 0.750 [0.444–0.952] |
+| Tek Taraflı Fesih | 6 | B | 6 | 4 | 0 | 0.600 [0.286–0.909] | 1.000 [1.000–1.000] | 0.750 [0.444–0.952] |
+| Cezai Şart | 11 | A | 10 | 2 | 1 | 0.833 [0.571–1.000] | 0.909 [0.700–1.000] | 0.870 [0.667–1.000] |
+| Cezai Şart | 11 | B | 10 | 2 | 1 | 0.833 [0.571–1.000] | 0.909 [0.700–1.000] | 0.870 [0.667–1.000] |
+| Sorumluluk Reddi / Sınırlama | 11 | A | 10 | 2 | 1 | 0.833 [0.583–1.000] | 0.909 [0.692–1.000] | 0.870 [0.667–1.000] |
+| Sorumluluk Reddi / Sınırlama | 11 | B | 10 | 2 | 1 | 0.833 [0.583–1.000] | 0.909 [0.692–1.000] | 0.870 [0.667–1.000] |
+| Otomatik Yenileme | 5 | A | 4 | 1 | 1 | 0.800 [0.286–1.000] | 0.800 [0.333–1.000] | 0.800 [0.333–1.000] |
+| Otomatik Yenileme | 5 | B | 4 | 1 | 1 | 0.800 [0.286–1.000] | 0.800 [0.333–1.000] | 0.800 [0.333–1.000] |
+| Gizlilik / Rekabet Yasağı | 8 | A | 8 | 1 | 0 | 0.889 [0.665–1.000] | 1.000 [1.000–1.000] | 0.941 [0.799–1.000] |
+| Gizlilik / Rekabet Yasağı | 8 | B | 8 | 1 | 0 | 0.889 [0.665–1.000] | 1.000 [1.000–1.000] | 0.941 [0.799–1.000] |
+
+Desteği 0 olan kategoriler (makroya katılmadı): yok
+
+##### Yapılar arası karşılaştırma (McNemar, tam iki yanlı)
+
+| Karşılaştırma | Yalnızca ilki doğru | Yalnızca ikincisi doğru | p |
+|---|---|---|---|
+| A–B | 0 | 0 | 1,000 |
+| A–C | – | – | ölçülmedi |
+
+Birim: (etiket birimi × kategori) hücresi; sonuç = tahminin gold'a eşit olup olmaması. Aynı belgedeki hücreler bağımsız değildir; p değerleri yol göstericidir.
+
+##### B yapısı: A'dan neden farklı / aynı?
+
+B, A'nın 48 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerliğine** bakar; τ = 0.0 altında kalanı düşürür.
+- Ham benzerlik, doğru (TP) tahminler: n=38, min 0.134, medyan 0.298, ort. 0.294, maks 0.486
+- Ham benzerlik, yanlış alarm (FP) tahminler: n=10, min 0.202, medyan 0.265, ort. 0.333, maks 0.536
+- τ altında kalıp düşürülen: **0** (bunların 0'i doğru tahmin, 0'i yanlış alarm).
+- **B, A ile aynı çıktı:** hiçbir tahminin ham benzerliği τ'nun altında değil (en düşük = 0.134). RAG bu veride ayırt edici bilgi eklemiyor.
+- İlk notun kategorisi bulgu kategorisiyle uyumlu: %98 (kategori bonusu sıralamayı zaten bu yöne çektiği için bu uyum ayırt edici değildir; bu yüzden B'de bonussuz ham benzerlik kullanılır).
+
+##### C yapısı: LLM
+
+- **Ollama (veya başka bir LLM) gereklidir.** Yapılandırılmış model: `ollama:qwen2.5:7b-instruct`; çalışan model: `yok (erişilemedi)`. Önbellek: kapalı; sıcaklık 0.1, tohum 42.
+- **C ölçülmedi.** LLM erişilemedi → C ölçülmedi. Ollama gerekir (model: ollama:qwen2.5:7b-instruct). Ollama'ya bağlanılamadı (http://localhost:11434): ConnectionError Hazır açıklama metinleri kullanılacak.
+
+##### OCR: gerçek telefon fotoğrafları
+
+| Satır | Sonuç |
+|---|---|
+| OCR (gerçek telefon fotoğrafı) | **ölçülmedi** — fotoğraflar yalnızca test kümesinde (test_set/photos/) değerlendirilir |
+
+##### Sınırlılıklar
+
+- **Küçük örneklem, sentetik dev kümesi:** 6 kurgusal sözleşme, 138 etiketli birim; kategori başına pozitif sayısı Tek Taraflı Fesih 6, Cezai Şart 11, Sorumluluk Reddi / Sınırlama 11, Otomatik Yenileme 5, Gizlilik / Rekabet Yasağı 8 (yukarıdaki *Destek* sütunu). Güven aralıkları geniştir; aralıklar örtüşen yapılar arasındaki farklar anlamlı sayılamaz.
+- Dev etiketleri, sistemin kendi bölücüsünün ürettiği maddelerle hizalanarak üretilmiştir (etiket birimi = sistem birimi). Bu, hizalama hatasını yapay olarak sıfıra yaklaştırır; bağımsız test kümesi bu yüzden ayrıdır.
+- Sözlük kuralları ve eşikler bu kümeye bakılarak geliştirilmiştir; bu sayılar genellenebilir performans değil, **geliştirme (iyimser) sonuçlarıdır**.
+- Birimler aynı sözleşmelerden geldiği için bootstrap aralıkları (birim düzeyinde yeniden örnekleme) gerçek belirsizlikten dar gösterir.
+
+<!-- EVAL-DEV:END -->
+
+<!-- EVAL-TEST:BEGIN (otomatik üretilir: python cli.py evaluate --set test --update-readme) -->
+
+#### Değerlendirme sonuçları — TEST (bağımsız) kümesi
+
+Tarih: 2026-12-15T00:10:44 · Belge: 0 · Etiketli birim: 0 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+
+- **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
+- **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
+- **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
+- **Sözlük:** sürüm 1.1 (sha256 0e70d80b9ce5…)
+
+Bu kümede etiketli sözleşme yok; **hiçbir yapı ölçülmedi**.
+
+##### C yapısı: LLM
+
+- **Ollama (veya başka bir LLM) gereklidir.** Yapılandırılmış model: `ollama:qwen2.5:7b-instruct`; çalışan model: `yok (erişilemedi)`. Önbellek: kapalı; sıcaklık 0.1, tohum 42.
+- **C ölçülmedi.** LLM erişilemedi → C ölçülmedi. Ollama gerekir (model: ollama:qwen2.5:7b-instruct). Ollama'ya bağlanılamadı (http://localhost:11434): ConnectionError Hazır açıklama metinleri kullanılacak.
+
+##### OCR: gerçek telefon fotoğrafları
+
+| Satır | Sonuç |
+|---|---|
+| OCR (gerçek telefon fotoğrafı) | **ölçülmedi** — test kümesinde etiketli sözleşme yok |
+
+##### Sınırlılıklar
+
+- Örneklem: 0 belge, 0 etiketli birim; kategori destekleri yukarıda. Desteği küçük kategorilerin aralıkları geniştir.
+- Eşikler dev'de seçilip dondurulmuştur; bu kümede hiçbir eşik ya da sözlük kuralı ayarlanmamalıdır.
+- Bootstrap birim düzeyindedir; aynı belgedeki birimler ilişkili olduğundan aralıklar gerçek belirsizlikten dar çıkabilir.
+
+<!-- EVAL-TEST:END -->
+
+### 9.8 OCR değerlendirmesi
+
+- **Gerçek telefon fotoğrafları:** `data/labels/test_set/photos/` altına konan fotoğraflar (etiketli bir sözleşmeye ait) OCR'dan geçirilir ve **ayrı bir rapor satırı** olarak, aynı belgelerin dijital metniyle yan yana verilir. Fotoğraf yoksa satır **“ölçülmedi”** yazar; sentetik sonuçlardan genelleme yapılmaz. Belge sayısı küçükse güven aralığı verilmez ve rapor bunu açıkça belirtir.
+- **Sentetik taranmış PDF** (`--include-ocr`, yalnızca dev): temiz yazıcı çıktısından üretilmiş tek belge; gerçek fotoğraf başarısını temsil etmez.
+- OCR ön işleme, görüntüyü DPI bilgisinden bağımsız olarak en fazla **2480 px** genişliğe (A4 @ 300 DPI) büyütür; daha geniş görüntüler büyütülmez.
+
+### 9.9 Tablo nasıl okunur?
+
+- **Destek:** kategorideki gold pozitif birim sayısı. Küçükse oran oynaktır; güven aralığına bakın.
+- **Precision:** sistemin “riskli” dediklerinin ne kadarı gerçekten riskli. **Recall:** gerçekten riskli olanların ne kadarı bulundu. **F1 (mikro):** TP/FP/FN toplanarak; **F1 (makro):** desteği > 0 kategorilerin F1 ortalaması.
+- **Kaçırma oranı** = FN / (TP + FN) (Liu vd., 2025'te açık kaynaklı LLM'lerin sıkça düştüğü hata türü).
+- **Güven aralığı:** [alt–üst] %95 bootstrap. Aralıklar örtüşüyorsa fark kanıtlanmış sayılmaz. **McNemar p:** iki yapının hata oranı farkı; küçük örneklemde güçsüzdür, “fark yok” demek “eşdeğer” demek değildir.
 
 ---
 
@@ -509,7 +663,9 @@ pytest -v
 
 - **OCR sınırlı:** Taranmış PDF ve fotoğraflar Tesseract ile okunur; **el yazısında başarı düşüktür**, **düşük çözünürlüklü, bulanık, gölgeli veya eğik (±5°'den fazla) fotoğraflarda** okuma hataları artar. Tablo ve çok sütunlu sayfa düzenleri satır sırasını bozabilir. OCR hataları madde bölmeyi ve tutar/süre çıkarımını etkileyebilir; önemli maddeler asıl belgeden kontrol edilmelidir.
 - **Türkçe kural seti sınırlı:** Farklı ifade biçimleri kaçırılabilir (ör. “bunun yanında … indirimlerini iade etmekle yükümlüdür”) veya bağlamdan bağımsız eşleşmeler yanlış alarm üretebilir.
-- **Etiketli veri küçük ve kurgusal:** 6 sözleşme, 138 madde; etiketler proje ekibince gözden geçirilmelidir. Sonuçlar genellenemez.
+- **Dev kümesi küçük ve sentetik:** 6 kurgusal sözleşme, 138 madde; etiket birimi sistemin bölücüsüdür. Sözlük ve eşikler bu kümeye bakılarak geliştirildiği için dev sonuçları iyimserdir. Bağımsız test kümesi (`data/labels/test_set/`) doldurulana kadar **genellenebilir bir başarı ölçüsü yoktur**; gerçek telefon fotoğrafı OCR başarısı da fotoğraf eklenene kadar ölçülmemiştir.
+- **Yapı C değerlendirmesi LLM'e bağlıdır:** Ollama olmayan makinede C ölçülemez; ölçüldüğünde de sonuç modele, sıcaklığa ve istemin biçimine bağlıdır (model adı sonuç dosyasına yazılır).
+- **Bootstrap aralıkları iyimser olabilir:** birimler aynı sözleşmelerden geldiği için birbirinden bağımsız değildir.
 - **LLM halüsinasyon riski:** LLM uydurma kaynak veya sayı üretebilir; Denetçi ajan, bilgi tabanında olmayan atıfları ve madde metninde geçmeyen sayıları işaretleyerek bu riski **kısmen** azaltır.
 - **Denetçi'nin “LLM daha riskli buldu” dalı şu an çalışmaz:** LLM yalnızca kural puanı ≥ 25 olan maddelere sorulduğundan, “kural puanı düşük ama LLM riskli buldu” uyarısı (`LLM_MORE_RISKY`) ancak C modunda tüm maddeler LLM'e gönderildiğinde tetiklenir. Kod bu planlanan değişiklik için korunuyor; kural setinin kaçırdığı riskleri bugün yalnızca kullanıcının “kaçırılan risk” bildirimi yakalar.
 - **Kaynak sınırları:** Yükleme en fazla 25 MB (`.streamlit/config.toml`), OCR belge başına en fazla 30 sayfa/fotoğraf (aşılırsa açık hata), görüntü başına en fazla 50 milyon piksel (sıkıştırma bombası koruması).

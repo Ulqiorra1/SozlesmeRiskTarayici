@@ -9,7 +9,6 @@ from src.agents.critic import STRONG_DIVERGENCE, unknown_numbers, unknown_source
 from src.agents.base import BaseAgent
 from src.agents.orchestrator import ArchitectureViolation, Orchestrator, score_snapshot
 from src.agents.researcher import ResearcherAgent
-from src.evaluation.evaluate import predict
 from src.models import LegalNote
 from src.tools.llm_client import NullLLMClient, extract_json
 from src.tools.prompts import build_explainer_prompt
@@ -143,15 +142,6 @@ def test_unknown_source_and_number_checks(lexicon, sample_text):
     result = run_workflow(None, lexicon, text=sample_text)
     finding = next(f for f in result.findings if f.category == "cezai_sart")
     assert "987654" in unknown_numbers("Bu maddede 987654 TL ceza var.", finding)
-
-
-def test_evaluation_prediction_uses_llm_opinion(lexicon, kb, explanations, sample_text):
-    result = orchestrator("regex_rag_llm", MockLLM(DISAGREE), lexicon, kb, explanations).scan(text=sample_text)
-    for f in result.findings:
-        if f.clause_score >= 25:
-            in_llm = f.category in predict(result, f.clause, "regex_rag_llm")
-            assert in_llm == (f.clause_score >= 50)
-            assert f.category in predict(result, f.clause, "regex")
 
 
 def test_extract_json_from_wrapped_text():

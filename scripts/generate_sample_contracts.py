@@ -2,9 +2,13 @@
 """Örnek PDF/DOCX sözleşmeleri ve elle etiketlenmiş değerlendirme verisini üretir.
 
 Kullanım:
-    python scripts/generate_sample_contracts.py            # 6 sözleşme + gold_labels.csv
-    python scripts/generate_sample_contracts.py --no-labels
-    python scripts/generate_sample_contracts.py --only-ocr  # yalnızca taranmış örnekler
+    python scripts/generate_sample_contracts.py                  # yalnızca 6 sözleşme (+ OCR örnekleri)
+    python scripts/generate_sample_contracts.py --write-labels   # + gold_labels.csv (dosya YOKSA)
+    python scripts/generate_sample_contracts.py --only-ocr       # yalnızca taranmış örnekler
+
+ETİKETLERE VARSAYILAN OLARAK DOKUNULMAZ. `data/labels/gold_labels.csv` elle gözden geçirilmiş
+"dev" etiketleridir; betik onu yalnızca `--write-labels` verilirse VE dosya yoksa yazar
+(var olan dosya asla ezilmez; yeniden üretmek için dosyayı bilerek silmeniz gerekir).
 
 Ek olarak OCR denemeleri için yüksek riskli kira sözleşmesinin (KIRA_1) "taranmış"
 sürümleri üretilir: kira_sozlesmesi_taranmis.pdf (metin katmanı olmayan, görüntü
@@ -16,9 +20,10 @@ dengeli/düşük risklidir. Taraf adları ve adresler TAMAMEN KURGUSALDIR.
 
 Etiketler: Her paragraf yazılırken hangi risk kategorilerini içerdiği elle
 işaretlenmiştir (aşağıdaki P(...) çağrılarındaki kategori kısaltmaları).
-`gold_labels.csv`, bu açıklamalar ile segmenter'ın ürettiği maddeler metin
-eşleştirmesiyle hizalanarak oluşturulur; tarayıcının (regex) tahminleri
-etiketlere KARIŞMAZ. Etiketler proje ekibi tarafından elle gözden geçirilmelidir.
+`--write-labels` ile üretilen ilk `gold_labels.csv`, bu işaretler ile segmenter'ın ürettiği
+maddelerin metin eşleştirmesinden doğar: ETİKET BİRİMİ sistemin bölücüsüdür. Bu yüzden bu
+küme yalnızca geliştirme ("dev") içindir; bağımsız test etiketleri `data/labels/test_set/`
+altında, karakter aralığıyla tutulur ve bu betikten ÜRETİLMEZ.
 """
 from __future__ import annotations
 
@@ -861,9 +866,11 @@ def write_gold_labels(rows: list[dict[str, object]], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Örnek sözleşmeleri ve gold_labels.csv'yi üretir.")
+    parser = argparse.ArgumentParser(description="Örnek sözleşmeleri üretir (etiketlere varsayılan olarak dokunmaz).")
     parser.add_argument("--out", type=Path, default=config.CONTRACTS_DIR, help="Çıktı klasörü")
-    parser.add_argument("--no-labels", action="store_true", help="gold_labels.csv üretme")
+    parser.add_argument("--write-labels", action="store_true",
+                        help="gold_labels.csv'yi yaz (YALNIZCA dosya yoksa; var olan dosya ezilmez)")
+    parser.add_argument("--labels-path", type=Path, default=config.LABELS_PATH, help=argparse.SUPPRESS)
     parser.add_argument("--no-ocr", action="store_true", help="Taranmış PDF / fotoğraf örneklerini üretme")
     parser.add_argument("--only-ocr", action="store_true", help="Yalnızca taranmış PDF / fotoğraf örneklerini üret")
     args = parser.parse_args(argv)
@@ -874,6 +881,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Üretildi: {path}")
         return 0
     all_rows: list[dict[str, object]] = []
+    write_labels = args.write_labels
+    if write_labels and args.labels_path.exists():
+        logger.warning("%s zaten var; elle gözden geçirilmiş etiketler korunuyor, yazılmayacak.", args.labels_path)
+        write_labels = False
     for contract in CONTRACTS:
         path = args.out / contract["file"]
         if path.suffix == ".docx":
@@ -881,12 +892,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             write_pdf(contract, path)
         logger.info("Üretildi: %s", path)
-        if not args.no_labels:
+        if write_labels:
             all_rows.extend(build_gold_rows(contract, path))
-    if not args.no_labels:
-        write_gold_labels(all_rows, config.LABELS_PATH)
+    if write_labels:
+        write_gold_labels(all_rows, args.labels_path)
         positives = sum(1 for r in all_rows if any(r[c] for c in config.CATEGORIES))
-        logger.info("gold_labels.csv yazıldı: %d satır (%d riskli madde).", len(all_rows), positives)
+        logger.info("%s yazıldı: %d satır (%d riskli madde).", args.labels_path.name, len(all_rows), positives)
     if not args.no_ocr:
         try:
             for path in write_scanned_samples(args.out):

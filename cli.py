@@ -6,7 +6,8 @@
     python cli.py scan data/contracts/kira_sozlesmesi_1.docx --taraf guclu   # kiraya veren gözüyle
     python cli.py scan-dir data/contracts --mode regex
     python cli.py compare a.pdf b.docx
-    python cli.py evaluate --modes regex regex_rag regex_rag_llm   # (src.evaluation.evaluate ile aynı seçenekler)
+    python cli.py evaluate --set dev --tune     # dev'de eşik seç + dondur (src.evaluation.evaluate ile aynı seçenekler)
+    python cli.py evaluate --set test           # bağımsız test kümesi (eşik ayarı yok)
 
 Beklenen hatalar (dosya yok, belge okunamadı, OCR yok, sözlük geçersiz, LLM hatası) Türkçe bir
 mesajla ve 2 çıkış koduyla bildirilir; `scan-dir` bir dosyada hata alınca diğerlerine devam eder

@@ -667,30 +667,35 @@ def page_compare() -> None:
 # --------------------------------------------------------------------------
 # 4) Değerlendirme
 # --------------------------------------------------------------------------
-def show_eval_results() -> None:
-    """Son değerlendirme ve OCR karşılaştırması sonuç dosyalarını gösterir."""
-    files = sorted(f for f in glob.glob(str(config.RESULTS_DIR / "evaluation_*.csv")) if "detail" not in f)
+def show_eval_results(eval_set: str = "dev") -> None:
+    """Seçilen kümenin son değerlendirme raporunu ve (dev için) sentetik OCR karşılaştırmasını gösterir."""
+    files = sorted(glob.glob(str(config.RESULTS_DIR / f"evaluation_{eval_set}_*.csv")))
     if not files:
-        st.info("Henüz değerlendirme sonucu yok. Yukarıdaki butonla çalıştırabilirsiniz.")
+        st.info(f"Henüz '{eval_set}' kümesi için değerlendirme sonucu yok. Yukarıdaki butonla çalıştırabilirsiniz.")
     else:
         latest = files[-1]
-        st.caption(f"Son sonuç dosyası: `{Path(latest).name}`")
+        st.caption(f"Son sonuç dosyası: `{Path(latest).name}` · sütunlar nokta tahmini; köşeli parantezli sütunlar "
+                   "%95 bootstrap güven aralığıdır.")
         df = pd.read_csv(latest)
         st.dataframe(df.drop(columns=["mode"]), **STRETCH, hide_index=True)
         metrics = ["Precision", "Recall", "F1 (mikro)", "F1 (makro)"]
         fig = go.Figure([go.Bar(name=row["Yapı"], x=metrics, y=[row[m] for m in metrics]) for _, row in df.iterrows()])
         dark_layout(fig, barmode="group", yaxis=dict(range=[0, 1], gridcolor=config.THEME_BORDER), height=380,
-                    title="3 yapı × P / R / F1")
+                    title="Ölçülen yapılar × P / R / F1")
         st.plotly_chart(fig, **PLOT)
-        detail = latest.replace("evaluation_", "evaluation_detail_")
+        detail = latest.replace("evaluation_", "evaluation_detail_", 1)
         if Path(detail).exists():
-            with st.expander("Kategori bazlı sonuçlar"):
+            with st.expander("Kategori bazlı sonuçlar (destek ve güven aralıklarıyla)"):
                 st.dataframe(pd.read_csv(detail), **STRETCH, hide_index=True)
-    ocr_files = sorted(glob.glob(str(config.RESULTS_DIR / "ocr_evaluation_*.csv")))
+        report_md = Path(latest).with_suffix(".md")
+        if report_md.exists():
+            with st.expander("Tam rapor: McNemar, B / C ayrıntıları, OCR satırı, sınırlılıklar"):
+                st.markdown(report_md.read_text(encoding="utf-8"))
+    ocr_files = sorted(glob.glob(str(config.RESULTS_DIR / "ocr_evaluation_*.csv"))) if eval_set == "dev" else []
     if ocr_files:
-        st.subheader("OCR etkisi: dijital ve taranmış sürüm")
-        st.caption(f"Son OCR karşılaştırması: `{Path(ocr_files[-1]).name}` · Taranmış sürüm, dijital sürümün elle "
-                   "etiketleriyle değerlendirilir; OCR hatası nedeniyle eşleşmeyen maddeler kaçırılmış sayılır.")
+        st.subheader("OCR: sentetik taranmış PDF (gerçek fotoğraf değil)")
+        st.caption(f"Son sentetik OCR karşılaştırması: `{Path(ocr_files[-1]).name}` · Gerçek telefon fotoğrafı sonuçları "
+                   "yalnızca test kümesi raporunda yer alır.")
         odf = pd.read_csv(ocr_files[-1])
         st.dataframe(odf.drop(columns=["mode"], errors="ignore"), **STRETCH, hide_index=True)
 
@@ -698,28 +703,32 @@ def show_eval_results() -> None:
 def page_eval() -> None:
     back_home()
     st.header(page_title("eval"))
-    st.caption("Üç yapı elle etiketlenmiş maddeler üzerinde karşılaştırılır (P / R / F1). Regex + RAG ve "
-               "Regex + RAG + LLM yapılarındaki ayarlamalar yalnızca değerlendirme tahminidir; kullanıcıya "
-               "gösterilen skor değişmez.")
+    st.caption("Üç yapı etiketli birimler üzerinde karşılaştırılır (P / R / F1, %95 bootstrap güven aralığı, McNemar). "
+               "**dev**: 6 sentetik sözleşme (eşikler yalnızca burada seçilir; iyimser, genellenemez). **test**: "
+               "`data/labels/test_set/` altındaki bağımsız etiketli sözleşmeler. Regex + RAG ve Regex + RAG + LLM "
+               "ayarlamaları yalnızca değerlendirme tahminidir; kullanıcıya gösterilen skor değişmez. "
+               "Yapı C için Ollama gerekir; yoksa 'ölçülmedi' yazar.")
+    eval_set = st.radio("Küme", ["dev", "test"], horizontal=True, key="eval_set")
     include_ocr = st.checkbox(
         "OCR karşılaştırmasını da yap (dijital ve taranmış sürüm)", value=False,
-        disabled=not get_ocr_status()[0],
-        help="Aynı sözleşmenin dijital ve taranmış (OCR ile okunan) sürümlerinin P/R/F1'i yan yana raporlanır. "
-             "Tesseract kurulu olmalıdır.",
+        disabled=not get_ocr_status()[0] or eval_set != "dev",
+        help="Yalnızca dev: sentetik taranmış PDF ile dijital sürümün P/R/F1'i yan yana. Tesseract gerekir. "
+             "Test kümesinde gerçek fotoğraflar (test_set/photos/) her zaman değerlendirilir.",
     )
     if st.button("▶️ Değerlendirmeyi şimdi çalıştır", type="primary", key="run_eval"):
         from src.evaluation import evaluate
 
-        with st.spinner("Üç yapı tüm örnek sözleşmelerde çalıştırılıyor…"):
+        with st.spinner("Yapılar seçilen kümedeki tüm sözleşmelerde çalıştırılıyor…"):
             try:
-                evaluate.run_evaluation(llm=get_llm(), include_ocr=include_ocr)
+                evaluate.run_evaluation(llm=get_llm(), include_ocr=include_ocr, eval_set=eval_set)
                 st.success("Değerlendirme tamamlandı.")
             except FileNotFoundError as exc:
-                st.error(f"Gerekli dosya bulunamadı: {md_escape(exc)}. Önce örnek veriyi üretin.")
+                st.error(f"Gerekli dosya bulunamadı: {md_escape(exc)}. Dev için örnek veriyi üretin; test için "
+                         "önce dev'de eşikleri seçin (`python cli.py evaluate --set dev --tune`).")
             except Exception as exc:  # noqa: BLE001 - arayüz hiçbir hatada çökmemeli
                 st.error(f"Değerlendirme sırasında hata oluştu: {md_escape(exc)}")
     try:
-        show_eval_results()
+        show_eval_results(eval_set)
     except Exception as exc:  # noqa: BLE001 - bozuk / eksik sonuç dosyası
         st.error(f"Değerlendirme sonuçları okunamadı: {md_escape(exc)}")
     stats = false_alarm_stats()
