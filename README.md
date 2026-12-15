@@ -1,4 +1,4 @@
-Seymen Turan
+- Seymen Turan
 - Bilişim Sistemleri ve Teknolojileri 2. Sınıf
 - 0 507 118 80 06
 - 2526006003
