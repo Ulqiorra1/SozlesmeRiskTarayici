@@ -124,21 +124,21 @@ class KnowledgeBase:
         if not query.strip():
             return []
         sims = self.similarities(query)
-        scored: list[tuple[float, KnowledgeNote]] = []
+        scored: list[tuple[float, float, KnowledgeNote]] = []
         for sim, note in zip(sims, self.notes):
             if sim < config.RAG_MIN_SIMILARITY:
                 continue
             bonus = config.RAG_CATEGORY_BONUS if category and category in note.categories else 0.0
             if contract_type and contract_type != "bilinmiyor" and note.contract_types:
                 bonus += config.RAG_TYPE_BONUS if contract_type in note.contract_types else -config.RAG_TYPE_BONUS
-            scored.append((float(sim) + bonus, note))
-        scored.sort(key=lambda x: (-x[0], x[1].doc_id))
+            scored.append((float(sim) + bonus, float(sim), note))
+        scored.sort(key=lambda x: (-x[0], x[2].doc_id))
         return [
             LegalNote(
                 doc_id=n.doc_id, title=n.title, source=n.source, text=n.text,
-                score=round(s, 4), categories=list(n.categories),
+                score=round(s, 4), categories=list(n.categories), raw_similarity=round(raw, 4),
             )
-            for s, n in scored[:k]
+            for s, raw, n in scored[:k]
         ]
 
     def notes_for_category(self, category: str) -> list[KnowledgeNote]:

@@ -112,6 +112,9 @@ class LegalNote:
     text: str
     score: float
     categories: list[str] = field(default_factory=list)
+    # Kategori / sözleşme türü bonusları EKLENMEDEN önceki hibrit TF-IDF kosinüs benzerliği.
+    # `score` sıralama içindir (bonuslu); notun maddeye gerçekten ne kadar benzediğini bu alan söyler.
+    raw_similarity: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -121,6 +124,7 @@ class LegalNote:
             "text": self.text,
             "score": round(self.score, 4),
             "categories": list(self.categories),
+            "raw_similarity": round(self.raw_similarity, 4),
         }
 
 

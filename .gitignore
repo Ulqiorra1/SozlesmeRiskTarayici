@@ -17,3 +17,8 @@ data/feedback/*
 .coverage.*
 htmlcov/
 *.log
+
+# Test kümesi fotoğrafları kişisel veri / EXIF içerebilir: varsayılan olarak izlenmez
+# (anonimleştirdikten sonra paylaşmak isterseniz bu iki satırı kaldırın)
+data/labels/test_set/photos/*
+!data/labels/test_set/photos/.gitkeep

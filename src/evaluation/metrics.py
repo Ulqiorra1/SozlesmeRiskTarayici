@@ -92,13 +92,16 @@ def compute_metrics(
         fn=sum(m.fn for m in per_cat.values()),
         tn=sum(m.tn for m in per_cat.values()),
     )
-    n = len(cats) or 1
+    # Makro ortalama YALNIZCA desteği (gold pozitif sayısı) > 0 olan kategorilerle alınır:
+    # hiç pozitifi olmayan bir kategorinin recall'u tanımsızdır, 0 sayılması ortalamayı haksız düşürür.
+    macro_cats = [c for c, m in per_cat.items() if m.support > 0]
+    n = len(macro_cats) or 1
     macro = {
-        "precision": round(sum(m.precision for m in per_cat.values()) / n, 4),
-        "recall": round(sum(m.recall for m in per_cat.values()) / n, 4),
-        "f1": round(sum(m.f1 for m in per_cat.values()) / n, 4),
-        "miss_rate": round(sum(m.miss_rate for m in per_cat.values()) / n, 4),
+        key: round(sum(getattr(per_cat[c], attr) for c in macro_cats) / n, 4)
+        for key, attr in (("precision", "precision"), ("recall", "recall"), ("f1", "f1"), ("miss_rate", "miss_rate"))
     }
+    macro["categories"] = macro_cats
+    macro["excluded_zero_support"] = [c for c in cats if c not in macro_cats]
     confusion = [
         {"Kategori": c, "TP": m.tp, "FP": m.fp, "FN": m.fn, "TN": m.tn} for c, m in per_cat.items()
     ]
