@@ -1,5 +1,28 @@
 # Sözleşme Risk Tarayıcı (Contract Risk Scanner)
 
+## Hızlı başlangıç
+
+1. GitHub'da **Code → Download ZIP** (veya `git clone`).
+2. ZIP'e sağ tık → **Tümünü ayıkla**. **ZIP'in içinden çalıştırmayın.**
+3. **`baslat.bat`**'a çift tıklayın (macOS: `baslat.command`, Linux: `./baslat.sh`).
+4. İlk açılış birkaç dakika sürer (sanal ortam ve paketler kurulur); sonraki açılışlar hızlıdır. Tarayıcı kendiliğinden açılır.
+5. İsteğe bağlı: [Ollama](#3-ollama-kurulumu-isteğe-bağlı) (yapay zekâ görüşü için) ve [Tesseract](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar) (fotoğraf / taranmış PDF için). Kurulu değilse betik uyarı verir ama durmaz; uygulama hazır açıklama metinleriyle çalışır.
+
+Betik ne yapar: Python 3.10–3.13'ü bulur (3.12 önerilir), `venv` oluşturur, `requirements.txt` değiştiyse paketleri kurar (değişmediyse atlar), `.env` yoksa `.env.example`'dan kopyalar, örnek sözleşme yoksa üretir (etiketlere dokunmaz) ve uygulamayı başlatır. Kurulum çıktısı `logs/kurulum.log` dosyasındadır. Testler için `testleri_calistir.bat` (veya `venv` içinde `python -m pytest -v`).
+
+| Sorun | Çözüm |
+|---|---|
+| “Proje ZIP içinden çalıştırılıyor” / `requirements.txt` bulunamadı | ZIP'i çift tıklayıp içinden çalıştırdınız. ZIP'e sağ tık → **Tümünü ayıkla**, çıkan klasördeki `baslat.bat`'ı çalıştırın. |
+| “python tanınmıyor” / “Python bulunamadı” | [python.org](https://www.python.org/downloads/)'dan Python 3.12 kurun ve kurulumda **“Add python.exe to PATH”** kutusunu işaretleyin; sonra `baslat.bat`'ı yeniden çalıştırın. |
+| Python 3.14 ile paket kurulum hatası | Bazı paketlerin 3.14 sürümü henüz yok. Python 3.12 kurun (birlikte kurulabilir; betik önce 3.12'yi arar). Bozuk `venv` klasörünü silip yeniden çalıştırın. |
+| Windows SmartScreen uyarısı (“Windows bilgisayarınızı korudu”) | **Ek bilgi → Yine de çalıştır**. Dosya internetten indirildiği için çıkar; içeriği düz metindir, Not Defteri ile açıp okuyabilirsiniz. |
+| OneDrive klasöründe (ör. `OneDrive\Masaüstü`) yavaşlık / kilitli dosya hatası | OneDrive `venv` içindeki binlerce dosyayı eşitlemeye çalışır. Projeyi OneDrive dışına (ör. `C:\Projeler\SozlesmeRiskTarayici`) taşıyın. |
+| macOS: “geliştiricisi doğrulanamadı” / izin yok | `baslat.command`'a sağ tık → **Aç**; ya da terminalde `chmod +x baslat.command baslat.sh`. |
+
+Ayrıntılı hata listesi için [Bölüm 14](#14-sık-karşılaşılan-hatalar-ve-çözümleri).
+
+---
+
 PDF, Word (DOCX), düz metin ve **taranmış PDF / sözleşme fotoğrafı (JPG, PNG; OCR ile)** sözleşmeleri (kira, iş, abonelik vb.) tarayarak **tek taraflı fesih**, **cezai şart**, **otomatik yenileme**, **sorumluluk reddi / sınırlama** ve **gizlilik / rekabet yasağı** gibi riskli olabilecek maddeleri tespit eden; bunları kısa hukuki notlarla (RAG) ilişkilendiren, sade Türkçe ile açıklayan ve sözleşmeyi **0–100 risk skoru** ile raporlayan, Python tabanlı bir dönem projesi prototipidir.
 
 > ⚖️ **Hukuki uyarı:** Bu yazılım bir dönem projesi prototipidir ve **hukuki tavsiye yerine geçmez**. Ürettiği raporlar otomatik analiz sonucudur; önemli kararlar öncesinde mutlaka bir avukata danışınız. **Nihai karar her zaman kullanıcıya aittir.**
