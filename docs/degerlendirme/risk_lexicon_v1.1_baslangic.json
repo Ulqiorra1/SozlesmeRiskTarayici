@@ -1,0 +1,666 @@
+{
+  "version": "1.1",
+  "description": "Sözleşme Risk Tarayıcı risk sözlüğü. Desenler tr_lower() ile küçültülmüş metne IGNORECASE|UNICODE bayraklarıyla uygulanır.",
+  "categories": {
+    "tek_tarafli_fesih": {
+      "label": "Tek Taraflı Fesih",
+      "weight": 25,
+      "description": "Taraflardan yalnızca birine (genellikle güçlü tarafa) sözleşmeyi dilediği zaman, gerekçesiz veya bildirimsiz sona erdirme ya da hizmeti durdurma hakkı tanıyan maddeler.",
+      "rules": [
+        {
+          "id": "TTF-01",
+          "pattern": "tek\\s*(taraflı|yanlı)\\s+(olarak\\s+)?[^.;]{0,40}(fesh|sona\\s+erdir|iptal\\s+et|son\\s+ver)",
+          "weight": 1.0,
+          "description": "Açıkça tek taraflı fesih/sona erdirme yetkisi"
+        },
+        {
+          "id": "TTF-02",
+          "pattern": "(dilediği|istediği|uygun\\s+gördüğü)\\s+(her\\s+)?(zaman|an|takdirde)[^.;]{0,80}(fesh|sona\\s+erdir|iptal|son\\s+ver)",
+          "weight": 1.0,
+          "description": "Dilediği zaman fesih"
+        },
+        {
+          "id": "TTF-03",
+          "pattern": "(fesh|sona\\s+erdir|son\\s+ver)\\w*[^.;]{0,40}(dilediği|istediği)\\s+(zaman|an)",
+          "weight": 0.9,
+          "description": "Fesih + dilediği zaman (ters sıra)"
+        },
+        {
+          "id": "TTF-04",
+          "pattern": "(herhangi\\s+bir\\s+)?(sebep|gerekçe|neden)\\s+göstermeksizin",
+          "weight": 0.6,
+          "description": "Gerekçe göstermeksizin"
+        },
+        {
+          "id": "TTF-05",
+          "pattern": "(bildirim|ihbar)(sız|\\s*(de|da)\\s+bulunmaksızın|\\s+yapmaksızın|\\s+süresi\\s+(beklemeksizin|tanınmaksızın))",
+          "weight": 0.8,
+          "description": "Bildirimsiz/ihbarsız fesih"
+        },
+        {
+          "id": "TTF-06",
+          "pattern": "derhal\\s+(ve\\s+\\w+\\s+)?(olarak\\s+)?(fesh|sona\\s+erdir|iptal|son\\s+ver)",
+          "weight": 0.9,
+          "description": "Derhal sona erdirme hakkı"
+        },
+        {
+          "id": "TTF-07",
+          "pattern": "(fesih|feshetme|sona\\s+erdirme|iptal)\\s+(hakkını|yetkisini)\\s+(saklı\\s+tutar|haizdir|elinde\\s+bulundurur)",
+          "weight": 0.9,
+          "description": "Fesih hakkını saklı tutar"
+        },
+        {
+          "id": "TTF-08",
+          "pattern": "tazminat(sız|\\s+(ödemeksizin|ödenmeksizin))[^.;]{0,60}(fesh|sona\\s+erdir|son\\s+ver)|(fesh|sona\\s+erdir)\\w*[^.;]{0,60}tazminat(sız|\\s+(ödemeksizin|ödenmeksizin))",
+          "weight": 0.9,
+          "description": "Tazminatsız fesih"
+        },
+        {
+          "id": "TTF-09",
+          "pattern": "hizmet\\w*\\s+([^.;]{0,40}\\s)?(askıya\\s+al|durdur|kes(ebilir|me\\s+hakkı)|kısıtla)",
+          "weight": 0.8,
+          "description": "Hizmeti askıya alma/durdurma hakkı"
+        },
+        {
+          "id": "TTF-10",
+          "pattern": "fesh(ed|et)(ebilir|me\\s+hakkı|eceğ|ebilecek)",
+          "weight": 0.5,
+          "description": "Genel fesih yetkisi (çekimli)"
+        },
+        {
+          "id": "TTF-11",
+          "pattern": "sona\\s+erdir(ebilir|me\\s+hakkı|ebilecek)",
+          "weight": 0.5,
+          "description": "Genel sona erdirme yetkisi"
+        },
+        {
+          "id": "TTF-12",
+          "pattern": "(münhasıran\\s+)?kendi\\s+takdir\\w*\\s+(göre|bağlı|ile)",
+          "weight": 0.5,
+          "description": "Tek tarafın takdirine bırakma"
+        },
+        {
+          "id": "TTF-13",
+          "pattern": "(sebep|gerekçe|neden)\\w*\\s+(bildirmeden|belirtmeden|bildirmeksizin|belirtmeksizin)",
+          "weight": 0.6,
+          "description": "Sebep bildirmeden/belirtmeden sona erdirme"
+        },
+        {
+          "id": "TTF-14",
+          "pattern": "bitir(ebilir|me\\s+hakkı)|iptal\\s+edebilir",
+          "weight": 0.5,
+          "description": "Bitirebilir / iptal edebilir (fesih eşanlamlıları)"
+        }
+      ],
+      "negative_rules": [
+        {
+          "id": "TTF-N01",
+          "pattern": "(taraflardan\\s+(her\\s+)?(biri|herhangi\\s+biri)|her\\s+iki\\s+taraf|tarafların\\s+her\\s+biri|taraflar\\s+karşılıklı)",
+          "description": "Karşılıklı fesih hakkı → riski azaltır"
+        },
+        {
+          "id": "TTF-N02",
+          "pattern": "(haklı|geçerli)\\s+(bir\\s+)?(sebep|neden)",
+          "description": "Haklı/geçerli nedene bağlı fesih"
+        },
+        {
+          "id": "TTF-N03",
+          "pattern": "(kiracı|işçi|abone|kullanıcı|müşteri)\\w*\\s+(de\\s+)?aynı\\s+(şartlar|koşullar|haklar)\\w*|karşılıklı\\s+olarak\\s+fesh|cayma\\s+hakkına\\s+sahip",
+          "description": "Karşı tarafa da eşit fesih hakkı / tüketicinin cayma hakkı"
+        }
+      ],
+      "amplifiers": [
+        {
+          "id": "TTF-A01",
+          "pattern": "herhangi\\s+bir\\s+(sebep|gerekçe|neden)\\s+göstermeksizin|gerekçe\\s+göstermeksizin|derhal|(sebep|gerekçe|neden)\\w*\\s+(bildirmeden|belirtmeden)",
+          "bonus": 0.3,
+          "description": "Gerekçesiz / derhal"
+        },
+        {
+          "id": "TTF-A02",
+          "pattern": "tazminat(sız|\\s+ödemeksizin)|hiçbir\\s+(tazminat|bedel)\\s+(ödemeksizin|talep\\s+edilemez)",
+          "bonus": 0.2,
+          "description": "Tazminatsız"
+        },
+        {
+          "id": "TTF-A03",
+          "pattern": "bildirimsiz|ihbarsız|önceden\\s+bildirim(de\\s+bulunmaksızın|\\s+yapmaksızın)",
+          "bonus": 0.2,
+          "description": "Bildirimsiz"
+        }
+      ],
+      "party_sensitive": true,
+      "user_restriction_rules": [
+        {
+          "id": "TTF-K01",
+          "pattern": "\\b(ancak|yalnızca|sadece)\\b",
+          "weight": 0.6,
+          "description": "Kullanıcının fesih hakkı koşula/kısıta bağlanmış"
+        },
+        {
+          "id": "TTF-K02",
+          "pattern": "en\\s+az\\s+\\S+\\s+(\\([^)]*\\)\\s+)?(gün|hafta|ay|yıl)\\w*\\s+önce",
+          "weight": 0.3,
+          "description": "Kullanıcıya uzun önceden bildirim şartı"
+        },
+        {
+          "id": "TTF-K03",
+          "pattern": "taahhüt\\s+süresi\\w*\\s+(sonunda|bitiminde|dolmadan|dolmadıkça)",
+          "weight": 0.4,
+          "description": "Fesih taahhüt süresine bağlanmış"
+        },
+        {
+          "id": "TTF-K04",
+          "pattern": "kaydıyla|şartıyla|koşuluyla",
+          "weight": 0.2,
+          "description": "Kullanıcının fesih hakkı şarta bağlanmış"
+        }
+      ],
+      "user_restriction_mode": "replace"
+    },
+    "cezai_sart": {
+      "label": "Cezai Şart",
+      "weight": 25,
+      "description": "Sözleşmeye aykırılık, erken fesih veya gecikme halinde bir tarafa ceza, cayma bedeli, yüksek faiz veya götürü tazminat yükleyen maddeler.",
+      "rules": [
+        {
+          "id": "CS-01",
+          "pattern": "cezai\\s+şart",
+          "weight": 1.0,
+          "description": "Açık cezai şart ifadesi"
+        },
+        {
+          "id": "CS-02",
+          "pattern": "ceza\\s+(bedeli|tutarı|olarak|ödeme\\w*)",
+          "weight": 0.9,
+          "description": "Ceza bedeli"
+        },
+        {
+          "id": "CS-03",
+          "pattern": "(bedel|ücret)\\w*\\s+(tutarında|kadar|katı|misli)[^.;]{0,60}(ceza|tazminat)",
+          "weight": 1.0,
+          "description": "Bedel katı tutarında ceza"
+        },
+        {
+          "id": "CS-04",
+          "pattern": "tazminat\\w*\\s+ödemeyi\\s+(kabul|taahhüt)",
+          "weight": 0.9,
+          "description": "Tazminat ödemeyi kabul ve taahhüt"
+        },
+        {
+          "id": "CS-05",
+          "pattern": "cayma\\s+bedel\\w*",
+          "weight": 0.9,
+          "description": "Cayma bedeli"
+        },
+        {
+          "id": "CS-06",
+          "pattern": "erken\\s+(fesih|sonlandırma|ayrılma|iptal)\\s+(bedeli|ücreti|cezası|tazminatı)",
+          "weight": 1.0,
+          "description": "Erken fesih bedeli"
+        },
+        {
+          "id": "CS-07",
+          "pattern": "kalan\\s+(sürenin|süreye\\s+ait|aylara\\s+ait|dönem\\w*|ayların)[^.;]{0,60}(tamamı|toplamı|bedel)",
+          "weight": 0.9,
+          "description": "Kalan sürenin bedeli"
+        },
+        {
+          "id": "CS-08",
+          "pattern": "(gecikme|temerrüt)\\s+(faizi|zammı|cezası|tazminatı)",
+          "weight": 0.6,
+          "description": "Gecikme/temerrüt faizi"
+        },
+        {
+          "id": "CS-09",
+          "pattern": "pişmanlık\\s+akçesi",
+          "weight": 0.8,
+          "description": "Pişmanlık akçesi"
+        },
+        {
+          "id": "CS-10",
+          "pattern": "götürü\\s+tazminat",
+          "weight": 0.8,
+          "description": "Götürü tazminat"
+        },
+        {
+          "id": "CS-11",
+          "pattern": "(aylık|günlük|yıllık)\\s+(yüzde\\s+\\w+|%\\s*\\d+[,.]?\\d*)[^.;]{0,40}(faiz|gecikme|ceza)",
+          "weight": 0.6,
+          "description": "Yüksek periyodik faiz/ceza oranı"
+        },
+        {
+          "id": "CS-12",
+          "pattern": "muaccel\\s+(hale\\s+gel|olur)|muacceliyet",
+          "weight": 0.7,
+          "description": "Muacceliyet (kalan borcun tamamının istenmesi)"
+        },
+        {
+          "id": "CS-13",
+          "pattern": "(halinde|takdirde|durumunda|\\w+[rz](?:sa|se))\\b[^.;]{0,80}?(\\d[\\d.,]*\\s*(?:tl|türk\\s+lirası|usd|eur|euro|dolar|gbp|sterlin|₺|\\$|€|£)|(?:₺|\\$|€|£)\\s*\\d[\\d.,]*)[^.;]{0,40}ödemekle\\s+yükümlü",
+          "weight": 0.8,
+          "description": "Koşula bağlı tutar ödeme yükümlülüğü (cezai şart niteliği)"
+        }
+      ],
+      "negative_rules": [
+        {
+          "id": "CS-N01",
+          "pattern": "(her\\s+iki\\s+taraf|taraflardan\\s+her\\s+biri|tarafların\\s+her\\s+biri)[^.;]{0,80}(ceza|cezai|tazminat)",
+          "description": "Karşılıklı ve eşit ceza"
+        },
+        {
+          "id": "CS-N02",
+          "pattern": "(cezai\\s+şart|ceza)\\w*[^.;]{0,40}(öngörülmemiştir|uygulanmaz|talep\\s+edilmez|bulunmamaktadır)|herhangi\\s+bir\\s+(cezai\\s+şart|ceza|cayma\\s+bedeli)\\w*\\s+(öngörülmemiş|uygulanmay|talep\\s+edilmey)|(cezai\\s+şart|ceza|bedel)\\w*\\s+ödemeksizin",
+          "description": "Cezanın olmadığını belirten ifade"
+        },
+        {
+          "id": "CS-N03",
+          "pattern": "(tbk|borçlar\\s+kanunu)\\w*\\s*(m\\.|madde|md\\.)?\\s*182|(hâkim|hakim)\\w*\\s+[^.;]{0,30}indiril",
+          "description": "Fahiş cezanın indirilebileceğinin kabulü"
+        }
+      ],
+      "amplifiers": [
+        {
+          "id": "CS-A01",
+          "pattern": "kalan\\s+sürenin\\s+tamamı|tamamını\\s+(defaten|peşin|derhal|nakden)",
+          "bonus": 0.3,
+          "description": "Kalan sürenin tamamı / defaten"
+        },
+        {
+          "id": "CS-A02",
+          "pattern": "(ayrıca|ek\\s+olarak|bunun\\s+yanı\\s*sıra)[^.;]{0,40}(tazminat|zarar)|(ifa|asıl\\s+borç)\\w*\\s+(ile\\s+)?birlikte",
+          "bonus": 0.2,
+          "description": "Ceza + ayrıca tazminat (kümülatif)"
+        },
+        {
+          "id": "CS-A03",
+          "pattern": "(herhangi\\s+bir\\s+)?ihtar\\w*\\s+gerek\\s+(olmaksızın|kalmaksızın)|ihtarsız",
+          "bonus": 0.2,
+          "description": "İhtarsız ceza"
+        }
+      ]
+    },
+    "otomatik_yenileme": {
+      "label": "Otomatik Yenileme",
+      "weight": 15,
+      "description": "Süre sonunda sözleşmenin kendiliğinden uzaması, kısa bildirim penceresi, taahhüt sonrası daha yüksek tarifeye geçiş ve otomatik fiyat artışı içeren maddeler.",
+      "rules": [
+        {
+          "id": "OY-01",
+          "pattern": "kendiliğinden\\s+(yenilen|uza|devam|uzatıl)",
+          "weight": 1.0,
+          "description": "Kendiliğinden yenilenir"
+        },
+        {
+          "id": "OY-02",
+          "pattern": "otomatik\\s+(olarak\\s+)?(yenilen|uzat|uza|devam)",
+          "weight": 1.0,
+          "description": "Otomatik olarak uzatılır"
+        },
+        {
+          "id": "OY-03",
+          "pattern": "aynı\\s+(şartlar|koşullar)(la|ile)[^.;]{0,60}(uza|yenilen|devam|uzatıl)",
+          "weight": 0.9,
+          "description": "Aynı şartlarla uzar"
+        },
+        {
+          "id": "OY-04",
+          "pattern": "fesih\\s+bildirimi\\w*\\s+(de|da)?\\s*bulunulmadıkça|bildirim\\w*\\s+(de|da)?\\s*bulunulmadığı\\s+(takdirde|sürece)",
+          "weight": 0.8,
+          "description": "Fesih bildiriminde bulunulmadıkça"
+        },
+        {
+          "id": "OY-05",
+          "pattern": "süre\\w*\\s+bitimi\\w*\\s+[^.;]{0,30}önce[^.;]{0,50}(yazılı\\s+)?bildirim",
+          "weight": 0.6,
+          "description": "Süre bitiminden önce yazılı bildirim"
+        },
+        {
+          "id": "OY-06",
+          "pattern": "taahhüt\\s+süresi\\w*\\s+(sonunda|bitiminde|sona\\s+erme\\w*)[^.;]{0,100}(tarife|ücret|fiyat)",
+          "weight": 0.9,
+          "description": "Taahhüt sonunda tarifeye geçiş"
+        },
+        {
+          "id": "OY-07",
+          "pattern": "her\\s+(yıl|sene|dönem|ay)[^.;]{0,80}(oranında|nispetinde|kadar)\\s+(artırıl|arttırıl|güncellen)",
+          "weight": 0.7,
+          "description": "Her yıl belirli oranda artış"
+        },
+        {
+          "id": "OY-08",
+          "pattern": "(birer|bir|ikişer)\\s+(yıllık|aylık)\\s+(dönemler|süreler)\\w*\\s+(halinde|için)?\\s*(uza|yenilen|devam)",
+          "weight": 0.9,
+          "description": "Dönemsel uzama"
+        },
+        {
+          "id": "OY-09",
+          "pattern": "yenilenmiş\\s+sayılır|uzatılmış\\s+sayılır|yenilenir\\b",
+          "weight": 0.6,
+          "description": "Yenilenmiş sayılır"
+        },
+        {
+          "id": "OY-10",
+          "pattern": "(standart|güncel|geçerli|liste)\\s+tarife\\w*\\s+(geçiril|üzerinden|uygulan|dahil\\s+edil)",
+          "weight": 0.7,
+          "description": "Standart tarifeye geçiş"
+        },
+        {
+          "id": "OY-11",
+          "pattern": "(ücret|fiyat|tarife|bedel)\\w*[^.;]{0,40}(değiştirme|artırma|güncelleme)\\s+hakkı",
+          "weight": 0.6,
+          "description": "Fiyatı değiştirme hakkı"
+        },
+        {
+          "id": "OY-12",
+          "pattern": "iptal\\s+edilmediği\\s+(takdirde|sürece|müddetçe)[^.;]{0,80}(uza|yenilen|devam|uzatıl)",
+          "weight": 0.9,
+          "description": "İptal edilmediği takdirde uzar"
+        }
+      ],
+      "negative_rules": [
+        {
+          "id": "OY-N01",
+          "pattern": "yenilenmez|uzamaz|kendiliğinden\\s+sona\\s+erer|otomatik\\s+(olarak\\s+)?(yenilenmez|uzamaz)",
+          "description": "Yenilenmediğini belirten ifade"
+        },
+        {
+          "id": "OY-N02",
+          "pattern": "(tarafların|her\\s+iki\\s+tarafın)\\s+(yazılı\\s+)?(onayı|mutabakatı|anlaşması)\\s+ile|yeni\\s+bir\\s+(sözleşme|kontrat)\\s+(ile|yapıl)",
+          "description": "Yenileme için karşılıklı onay"
+        },
+        {
+          "id": "OY-N03",
+          "pattern": "tüfe|tüketici\\s+fiyat\\s+endeksi|on\\s+iki\\s+aylık\\s+ortalama",
+          "description": "Artışın TÜFE ile sınırlanması"
+        }
+      ],
+      "amplifiers": [
+        {
+          "id": "OY-A01",
+          "pattern": "(daha\\s+yüksek|yüksek|güncel|kampanyasız)\\s+(tarife|ücret|fiyat)",
+          "bonus": 0.3,
+          "description": "Daha yüksek tarifeye geçiş"
+        },
+        {
+          "id": "OY-A02",
+          "pattern": "ayrıca\\s+bildirim\\s+yapılmaksızın|herhangi\\s+bir\\s+bildirime\\s+gerek\\s+(olmaksızın|kalmaksızın)|bildirim\\s+yapılmaksızın",
+          "bonus": 0.3,
+          "description": "Bildirimsiz yenileme / artış"
+        },
+        {
+          "id": "OY-A03",
+          "pattern": "(cayma|fesih)\\s+(hakkı\\s+)?(bulunmamaktadır|kullanılamaz|tanınmaz)",
+          "bonus": 0.2,
+          "description": "Çıkış hakkının kısıtlanması"
+        }
+      ],
+      "party_sensitive": true,
+      "user_restriction_rules": [
+        {
+          "id": "OY-K01",
+          "pattern": "\\b(ancak|yalnızca|sadece)\\b",
+          "weight": 0.6,
+          "description": "Kullanıcının yenilemeyi durdurma hakkı kısıtlanmış"
+        },
+        {
+          "id": "OY-K02",
+          "pattern": "en\\s+az\\s+\\S+\\s+(\\([^)]*\\)\\s+)?(gün|hafta|ay|yıl)\\w*\\s+önce",
+          "weight": 0.3,
+          "description": "Yenilemeyi durdurmak için uzun bildirim şartı"
+        },
+        {
+          "id": "OY-K03",
+          "pattern": "(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadıkça|bildirmedikçe|iptal\\s+etmedikçe|(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadığı\\s+(takdirde|sürece)",
+          "weight": 0.6,
+          "description": "Yenilemeyi durdurma yükü kullanıcıda (bildirmedikçe yenilenir)"
+        }
+      ],
+      "user_restriction_mode": "keep"
+    },
+    "sorumluluk_reddi": {
+      "label": "Sorumluluk Reddi / Sınırlama",
+      "weight": 20,
+      "description": "Bir tarafın zararlardan sorumluluğunu tamamen kaldıran, düşük bir tutarla sınırlayan, geniş mücbir sebep tanımı yapan veya karşı tarafı haklarından feragat ettiren maddeler.",
+      "rules": [
+        {
+          "id": "SR-01",
+          "pattern": "hiçbir\\s+(şekilde\\s+|surette\\s+|koşulda\\s+)?sorumlulu\\w*\\s+(kabul\\s+etmez|yoktur|bulunma\\w*|üstlenmez|olmayacak)",
+          "weight": 1.0,
+          "description": "Hiçbir sorumluluk kabul etmez"
+        },
+        {
+          "id": "SR-02",
+          "pattern": "sorumlu\\s+(tutulamaz|olmayacak\\w*|değildir|olmaz|tutulmayacak\\w*)",
+          "weight": 0.8,
+          "description": "Sorumlu tutulamaz"
+        },
+        {
+          "id": "SR-03",
+          "pattern": "sorumluluğu\\w*[^.;]{0,80}ile\\s+sınırlı(dır)?",
+          "weight": 0.9,
+          "description": "Sorumluluk belirli tutarla sınırlı"
+        },
+        {
+          "id": "SR-04",
+          "pattern": "dolaylı\\s+(zarar|kayıp|ziyan)\\w*",
+          "weight": 0.6,
+          "description": "Dolaylı zararlardan sorumsuzluk"
+        },
+        {
+          "id": "SR-05",
+          "pattern": "mücbir\\s+sebep",
+          "weight": 0.4,
+          "description": "Mücbir sebep (geniş tanım riski)"
+        },
+        {
+          "id": "SR-06",
+          "pattern": "(kullanıcı|abone|kiracı|işçi|müşteri|alıcı)\\w*\\s+(kendi\\s+)?sorumluluğundadır|kendi\\s+sorumluluğunda",
+          "weight": 0.7,
+          "description": "Kullanıcının kendi sorumluluğunda"
+        },
+        {
+          "id": "SR-07",
+          "pattern": "hiçbir\\s+(talep|hak\\s+talebi|itiraz|dava)\\w*\\s+(de\\s+|da\\s+)?bulunmayacağını",
+          "weight": 0.9,
+          "description": "Hiçbir talepte bulunmayacağını kabul"
+        },
+        {
+          "id": "SR-08",
+          "pattern": "feragat\\s+(eder|etmiştir|ettiğini|etmektedir)",
+          "weight": 0.8,
+          "description": "Haklarından feragat"
+        },
+        {
+          "id": "SR-09",
+          "pattern": "(zarar|kayıp|ziyan)\\w*\\s+[^.;]{0,40}(tazmin\\s+edilmez|karşılanmaz|talep\\s+edilemez)",
+          "weight": 0.8,
+          "description": "Zarar tazmin edilmez"
+        },
+        {
+          "id": "SR-10",
+          "pattern": "sorumluluk\\w*\\s+(kabul\\s+etmez|üstlenmez|taşımaz)",
+          "weight": 0.8,
+          "description": "Sorumluluk kabul etmez"
+        },
+        {
+          "id": "SR-11",
+          "pattern": "garanti\\s+(etmez|edilmez|vermez|vermemektedir)",
+          "weight": 0.6,
+          "description": "Hizmet garantisi verilmemesi"
+        },
+        {
+          "id": "SR-12",
+          "pattern": "(ödenen|aylık|son\\s+bir\\s+aylık)\\s+[^.;]{0,30}bedel\\w*\\s+(ile|kadarıyla|tutarı\\s+ile)\\s+sınırlı",
+          "weight": 0.7,
+          "description": "Sorumluluğun bedelle sınırlanması"
+        },
+        {
+          "id": "SR-13",
+          "pattern": "mesul\\s+(tutulamaz|tutulmayacak\\w*|değildir|olmayacak\\w*|olmaz)",
+          "weight": 0.8,
+          "description": "Mesul tutulamaz / mesul değildir"
+        }
+      ],
+      "negative_rules": [
+        {
+          "id": "SR-N01",
+          "pattern": "(kast|ağır\\s+(ihmal|kusur))\\w*[^.;]{0,40}(hariç|dışında|saklıdır|halleri\\s+saklı|sorumludur)",
+          "description": "Kast/ağır ihmal halinde sorumluluk saklı"
+        },
+        {
+          "id": "SR-N02",
+          "pattern": "(yasal|kanuni|kanundan\\s+doğan)\\s+(hakları|sorumlulu)\\w*\\s+(saklıdır|saklı\\s+kalmak)|tüketici\\w*\\s+(yasal\\s+)?hakları\\s+saklıdır",
+          "description": "Yasal haklar saklı"
+        },
+        {
+          "id": "SR-N03",
+          "pattern": "kusurları\\s+oranında|kusurlarıyla\\s+orantılı|kusuru\\s+oranında",
+          "description": "Kusura orantılı sorumluluk"
+        }
+      ],
+      "amplifiers": [
+        {
+          "id": "SR-A01",
+          "pattern": "hiçbir\\s+(şekilde|surette|koşulda|durumda)|her\\s+ne\\s+sebeple\\s+olursa\\s+olsun",
+          "bonus": 0.3,
+          "description": "Mutlak sorumsuzluk ifadesi"
+        },
+        {
+          "id": "SR-A02",
+          "pattern": "bunlarla\\s+sınırlı\\s+olmamak|sınırlı\\s+olmaksızın|her\\s+türlü",
+          "bonus": 0.2,
+          "description": "Geniş, açık uçlu tanım"
+        },
+        {
+          "id": "SR-A03",
+          "pattern": "(kast|ağır\\s+ihmal)\\w*\\s+(dahil|halinde\\s+dahi|olsa\\s+dahi)",
+          "bonus": 0.3,
+          "description": "Ağır kusurda dahi sorumsuzluk (TBK m.115)"
+        }
+      ]
+    },
+    "gizlilik_rekabet_yasagi": {
+      "label": "Gizlilik / Rekabet Yasağı",
+      "weight": 15,
+      "description": "Sözleşme sonrası uzun süreli veya geniş kapsamlı rekabet yasağı, süresiz gizlilik yükümlülüğü ve kişisel verilerin üçüncü kişilerle paylaşılması/yurt dışına aktarılması içeren maddeler.",
+      "rules": [
+        {
+          "id": "GR-01",
+          "pattern": "rekabet\\s+(yasağı|etmeme)",
+          "weight": 1.0,
+          "description": "Rekabet yasağı"
+        },
+        {
+          "id": "GR-02",
+          "pattern": "rekabet\\s+(etmeyeceğini|etmeyecek\\w*|eden\\s+bir)",
+          "weight": 0.9,
+          "description": "Rekabet etmeyeceğini taahhüt"
+        },
+        {
+          "id": "GR-03",
+          "pattern": "(yıl|sene|ay)\\s+(süreyle|süresince|boyunca)[^.;]{0,120}(bulunmayacak|çalışmayacak|kurmayacak|girmeyecek|yapmayacak|ortak\\s+olmayacak)",
+          "weight": 1.0,
+          "description": "X yıl süreyle faaliyette bulunmama"
+        },
+        {
+          "id": "GR-04",
+          "pattern": "benzer\\s+(bir\\s+)?(iş|işte|alanda|sektörde|faaliyet)\\w*[^.;]{0,60}(çalışmayacak|çalışamaz|bulunmayacak|faaliyet\\s+göstermeyecek)",
+          "weight": 0.9,
+          "description": "Benzer bir işte çalışmayacak"
+        },
+        {
+          "id": "GR-05",
+          "pattern": "gizlilik\\s+(yükümlülüğü|taahhüdü|borcu)\\w*[^.;]{0,80}(süresiz|süre\\s+sınırı\\s+olmaksızın|sınırsız|süresiz\\s+olarak)",
+          "weight": 1.0,
+          "description": "Süresiz gizlilik yükümlülüğü"
+        },
+        {
+          "id": "GR-06",
+          "pattern": "(sözleşme|kontrat)\\w*\\s+(sona\\s+erdikten|bitiminden|feshinden|sona\\s+ermesinden)\\s+sonra\\s+(da|dahi)\\s+[^.;]{0,30}(devam|geçerli|yürürlükte)",
+          "weight": 0.6,
+          "description": "Sözleşme sonrası devam eden yükümlülük"
+        },
+        {
+          "id": "GR-07",
+          "pattern": "kişisel\\s+veri\\w*[^.;]{0,100}(üçüncü\\s+(kişi|şahıs|taraf)|iş\\s+ortak|grup\\s+şirket|tedarikçi)\\w*[^.;]{0,60}(paylaş|aktar)",
+          "weight": 0.9,
+          "description": "Kişisel verilerin üçüncü kişilerle paylaşılması"
+        },
+        {
+          "id": "GR-08",
+          "pattern": "yurt\\s*dışı\\w*\\s+[^.;]{0,70}(aktar|transfer)",
+          "weight": 0.9,
+          "description": "Yurt dışına aktarım"
+        },
+        {
+          "id": "GR-09",
+          "pattern": "gizli\\s+(bilgi|tutma)\\w*|sır\\s+saklama",
+          "weight": 0.4,
+          "description": "Gizlilik yükümlülüğü (genel)"
+        },
+        {
+          "id": "GR-10",
+          "pattern": "(müşteri|çalışan|personel)\\w*\\s+[^.;]{0,40}(ayartma\\w*|ayartmayacak\\w*|iş\\s+teklif\\w*\\s+etmeyecek)",
+          "weight": 0.7,
+          "description": "Müşteri/çalışan ayartmama"
+        },
+        {
+          "id": "GR-11",
+          "pattern": "pazarlama\\s+(amaçlı|amacıyla|faaliyetlerinde)[^.;]{0,60}(kullan|paylaş|işlen)",
+          "weight": 0.5,
+          "description": "Verilerin pazarlama amacıyla kullanılması"
+        },
+        {
+          "id": "GR-12",
+          "pattern": "açık\\s+rıza\\w*\\s+(alınmaksızın|aranmaksızın|gerekmeksizin)",
+          "weight": 0.8,
+          "description": "Açık rıza olmadan işleme"
+        },
+        {
+          "id": "GR-13",
+          "pattern": "rakip\\s+(bir\\s+)?(firma|şirket|işletme|kurum|kuruluş)\\w*[^.;]{0,40}?çalış(amaz|mayacak\\w*|mayacağını|mamayı)",
+          "weight": 1.0,
+          "description": "Rakip firmada çalışma yasağı"
+        }
+      ],
+      "negative_rules": [
+        {
+          "id": "GR-N01",
+          "pattern": "(kvkk|6698\\s+sayılı)[^.;]{0,80}(uygun|uyarınca|çerçevesinde|kapsamında)|açık\\s+rıza\\w*\\s+(ile|alınarak|alınmak\\s+suretiyle)",
+          "description": "KVKK'ya uygun / açık rızaya dayalı"
+        },
+        {
+          "id": "GR-N02",
+          "pattern": "kamuya\\s+açık|yasal\\s+zorunluluk|kanunen\\s+zorunlu|yetkili\\s+(makam|merci)",
+          "description": "Gizlilikte yasal istisnalar"
+        },
+        {
+          "id": "GR-N03",
+          "pattern": "rekabet\\s+yasağı\\s+(bulunmamaktadır|öngörülmemiştir|uygulanmaz|getirilmemiştir)",
+          "description": "Rekabet yasağı olmadığı"
+        }
+      ],
+      "amplifiers": [
+        {
+          "id": "GR-A01",
+          "pattern": "süresiz|süre\\s+sınırı\\s+olmaksızın|sınırsız\\s+süre",
+          "bonus": 0.3,
+          "description": "Süresiz"
+        },
+        {
+          "id": "GR-A02",
+          "pattern": "türkiye\\s+genelinde|dünya\\s+genelinde|tüm\\s+dünyada|herhangi\\s+bir\\s+(yerde|ülkede|şehirde)",
+          "bonus": 0.2,
+          "description": "Coğrafi sınırsızlık"
+        },
+        {
+          "id": "GR-A03",
+          "pattern": "(herhangi\\s+bir\\s+)?(karşılık|ücret|tazminat)\\s+(ödenmeksizin|ödemeksizin|talep\\s+etmeksizin)",
+          "bonus": 0.2,
+          "description": "Karşılıksız rekabet yasağı"
+        }
+      ]
+    }
+  }
+}
