@@ -46,14 +46,14 @@ import numpy as np
 import config
 from src.agents.explainer import load_explanations
 from src.agents.orchestrator import Orchestrator
-from src.evaluation import freeze, stats
+from src.evaluation import c_freeze, freeze, stats
 from src.evaluation.checkpoint import Checkpoint
 from src.evaluation.alignment import locate_clauses, overlap_ratio
 from src.evaluation.llm_judge import JudgeRun, LLMJudge
 from src.evaluation.metrics import compute_metrics
 from src.evaluation.testset import TestDoc, TestSetError, load_test_set, support_by_category
 from src.models import Clause, Finding, ScanResult
-from src.tools.llm_client import LLMClient, NullLLMClient, get_llm_client
+from src.tools.llm_client import LLMClient, NullLLMClient, OllamaClient, get_llm_client
 from src.tools.rag import KnowledgeBase
 from src.utils import norm, utf8_stdout
 from src.workflow.scanner import RiskLexicon
@@ -713,6 +713,10 @@ def render_markdown(report: dict[str, Any], level: int = 1) -> str:
         lines.append(f"- **C ölçülmedi.** {c['reason']}")
     else:
         llm = res.get("llm", {})
+        lines.append(f"- Bu sonuç yalnızca `{c['model']}` modeline aittir; başka LLM'lere genellenemez.")
+        if c.get("settings_differences"):
+            lines.append("- ⚠️ **C ayarları dondurulan kayıttan FARKLI:** " + ", ".join(c["settings_differences"])
+                         + ". Test ölçümü bu hâliyle bağımsız sayılamaz.")
         lines.append(f"- LLM, **tüm** maddelere uygulandı ({llm.get('clauses', '?')} madde; {c.get('calls', 0)} çağrı, "
                      f"{c.get('seconds', 0):.0f} sn); yanıt alınamayan madde: {c.get('failed', 0)} "
                      f"(zaman aşımı {c.get('timeouts', 0)}, bozuk cevap {c.get('invalid', 0)})"
@@ -918,6 +922,8 @@ def run_evaluation(
     if not wants_c:
         llm_info["reason"] = "C bu çalıştırmada istenmedi (--modes)."
     judge = None
+    if wants_c and llm_info["measured"] and eval_set == "test":
+        llm_info["settings_differences"] = c_freeze.differences(llm if isinstance(llm, OllamaClient) else None)
     if wants_c and llm_info["measured"]:
         judge = LLMJudge(llm, checkpoint=Checkpoint(llm_checkpoint) if llm_checkpoint else None)
         if llm_checkpoint:

@@ -84,3 +84,15 @@ def test_freeze_check_survives_cp1254_output():
                           env=env, capture_output=True)
     assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
     assert "✔" in proc.stdout.decode("utf-8")
+
+
+def test_c_settings_match_frozen_record(monkeypatch, tmp_path):
+    """Test kümesi ölçülene kadar C'nin modeli, istemleri, sıcaklığı ve eşiği değişmemeli."""
+    from src.evaluation import c_freeze
+
+    monkeypatch.setattr(config, "OLLAMA_MODEL", "qwen3:4b")   # makinedeki .env'den bağımsız
+    monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
+    assert c_freeze.differences() == []
+    monkeypatch.setattr(config, "LLM_TEMPERATURE", 0.1)
+    assert c_freeze.differences() == ["temperature"]
+    assert c_freeze.differences(path=tmp_path / "yok.json") == ["C ayar kaydı yok"]

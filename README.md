@@ -675,6 +675,8 @@ Kapsam **dışı** (neden): `src/agents` (açıklama ve ikinci görüş; skoru d
 - `tests/test_freeze.py` dondurulmuş hash'leri güncel dosyalarla karşılaştırır; bilerek değişiklik yapıldıysa test düşer.
 - Denetim / yeniden dondurma: `python -m src.evaluation.freeze check` · `python -m src.evaluation.freeze write --reason "…"` (yeniden dondurmak, o ana kadarki test sonuçlarını “yanmış” sayar).
 
+**C'nin ayarları** (model ve digest, istemler, sıcaklık, tohum, eşikler) ayrıca `data/labels/c_ayarlari.json` içinde dondurulmuştur ve bağımsız test ölçülene kadar değişmez. `python -m src.evaluation.c_freeze check` farkı gösterir; `tests/test_llm_measurement.py` ve test kümesi raporu da denetler. C'ye ait sayılar tek ve küçük bir modele (`qwen3:4b`) aittir; bütün LLM'lere genellenemez.
+
 ### 9.7 Sonuçlar
 
 > Bu bölümdeki sayıların hiçbiri elle yazılmamıştır; `--update-readme` ile `evaluate` çıktısından üretilir. **Dev sonuçları, sözlüğün geliştirildiği küçük ve sentetik bir kümede ölçüldüğü için iyimserdir ve genellenemez.**
