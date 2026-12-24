@@ -314,17 +314,34 @@ def test_app_requires_consent_checkbox_for_external_llm(monkeypatch):
 # ==========================================================================
 # 6) .gitignore
 # ==========================================================================
+def _in_git_repo() -> bool:
+    """Proje bir git deposunda mı? (ZIP olarak indirilip ayıklanmış klasörde .git yoktur.)"""
+    try:
+        r = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=config.BASE_DIR,
+                           capture_output=True, text=True)
+    except FileNotFoundError:  # git kurulu değil
+        return False
+    return r.returncode == 0 and r.stdout.strip() == "true"
+
+
+needs_git_repo = pytest.mark.skipif(
+    not _in_git_repo(), reason="git deposu yok (ZIP'ten ayıklanmış klasör ya da git kurulu değil): "
+                               ".gitignore denetimi `git check-ignore` gerektirir")
+
+
 def _ignored(path: str) -> bool:
     r = subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=config.BASE_DIR)
     return r.returncode == 0
 
 
+@needs_git_repo
 @pytest.mark.parametrize("path", [".env", ".env.local", ".env.production", ".streamlit/secrets.toml",
                                   ".coverage", "app.log", "logs/run.log"])
 def test_gitignore_covers_secrets_and_local_files(path):
     assert _ignored(path)
 
 
+@needs_git_repo
 def test_gitignore_keeps_env_example():
     assert not _ignored(".env.example")
 
