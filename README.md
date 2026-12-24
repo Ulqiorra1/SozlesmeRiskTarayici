@@ -457,7 +457,7 @@ contract_types: [kira]
 uydurma içtihat/karar numarası kullanılmamalıdır.
 ```
 
-`contract_types` isteğe bağlıdır (kira / iş / abonelik); belirtilirse aynı türdeki sözleşmelerde nota küçük bir bonus (+0,1), farklı türlerde ceza (−0,1) uygulanır. RAG indeksi her açılışta bellekte yeniden kurulur (diske pickle/joblib yazılmaz), bu yüzden bilgi tabanındaki değişiklikler hemen görülür.
+`contract_types` isteğe bağlıdır (kira / iş / abonelik); belirtilirse aynı türdeki sözleşmelerde nota küçük bir bonus (+0,1), farklı türlerde ceza (−0,1) uygulanır. `applies_when` (isteğe bağlı) bir düzenli ifadedir: doluysa not yalnızca bulgunun madde metni (küçük harfe çevrilmiş) bu ifadeyle eşleşirse getirilir (ör. TBK m. 344 notu yalnızca “artır / artış / TÜFE / yüzde / oran” geçen maddelerde gelir; yalnızca “kendiliğinden yenilenir” diyen maddede gelmez). Bozuk ifade açılışta hata verir. RAG indeksi her açılışta bellekte yeniden kurulur (diske pickle/joblib yazılmaz), bu yüzden bilgi tabanındaki değişiklikler hemen görülür.
 
 ### Geri bildirimlerin kullanımı
 

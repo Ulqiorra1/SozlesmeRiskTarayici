@@ -52,7 +52,8 @@ class ResearcherAgent(BaseAgent):
         self.k = k
 
     def research(self, finding: Finding, contract_type: str = "bilinmiyor") -> list[LegalNote]:
-        notes = self.kb.retrieve(build_query(finding, contract_type), finding.category, self.k, contract_type)
+        notes = self.kb.retrieve(build_query(finding, contract_type), finding.category, self.k, contract_type,
+                                 context_text=finding.clause.text)
         if not notes:
             fallback = default_note(finding.category, self.explanations)
             notes = [fallback] if fallback else []

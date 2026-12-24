@@ -41,6 +41,13 @@ class KnowledgeNote:
     text: str
     path: str = ""
     contract_types: list[str] = field(default_factory=list)
+    # İsteğe bağlı koşul (başlıkta `applies_when: <regex>`): not YALNIZCA bulgunun madde metni (küçük harfe
+    # çevrilmiş) bu düzenli ifadeyle eşleşirse getirilir. Boşsa koşul yoktur.
+    applies_when: str = ""
+
+    def applies_to(self, text: str) -> bool:
+        """Not, verilen metin için getirilebilir mi? Koşulsuz notlar her metin için uygundur."""
+        return not self.applies_when or re.search(self.applies_when, tr_lower(text)) is not None
 
     @property
     def index_text(self) -> str:
@@ -75,6 +82,7 @@ def parse_note(path: Path) -> KnowledgeNote:
         text=m.group("body").strip(),
         path=str(path),
         contract_types=contract_types,
+        applies_when=meta.get("applies_when", ""),
     )
 
 
@@ -87,6 +95,11 @@ class KnowledgeBase:
         if not files:
             raise FileNotFoundError(f"Bilgi tabanında not bulunamadı: {self.directory}")
         self.notes = [parse_note(p) for p in files]
+        for n in self.notes:  # bozuk koşul açılışta, anlaşılır bir hatayla yakalanır
+            try:
+                re.compile(n.applies_when)
+            except re.error as exc:
+                raise ValueError(f"{n.doc_id}: geçersiz applies_when düzenli ifadesi: {exc}") from exc
         self._build()
 
     def _build(self) -> None:
@@ -113,6 +126,7 @@ class KnowledgeBase:
         category: str | None = None,
         k: int = config.RAG_TOP_K,
         contract_type: str | None = None,
+        context_text: str | None = None,
     ) -> list[LegalNote]:
         """En ilgili `k` notu döndürür.
 
@@ -120,13 +134,15 @@ class KnowledgeBase:
         Sözleşme türü verilirse, türü etiketli notlar türle uyuşuyorsa +0,1,
         uyuşmuyorsa -0,1 düzeltme alır (ör. kira maddesine İş Kanunu notu gelmesin).
         Hibrit kosinüs benzerliği 0,05'in altında kalan notlar döndürülmez.
+        `applies_when` koşulu olan notlar yalnızca `context_text` (verilmezse sorgu) koşulu sağlıyorsa getirilir.
         """
         if not query.strip():
             return []
         sims = self.similarities(query)
         scored: list[tuple[float, float, KnowledgeNote]] = []
+        condition_text = context_text if context_text is not None else query
         for sim, note in zip(sims, self.notes):
-            if sim < config.RAG_MIN_SIMILARITY:
+            if sim < config.RAG_MIN_SIMILARITY or not note.applies_to(condition_text):
                 continue
             bonus = config.RAG_CATEGORY_BONUS if category and category in note.categories else 0.0
             if contract_type and contract_type != "bilinmiyor" and note.contract_types:
