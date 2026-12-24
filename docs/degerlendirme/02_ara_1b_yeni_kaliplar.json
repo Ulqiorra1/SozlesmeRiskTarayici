@@ -1,0 +1,1753 @@
+{
+  "old_lexicon": {
+    "path": "docs/degerlendirme/risk_lexicon_v1.1_baslangic.json",
+    "sha256": "0e70d80b9ce566693d974608659f6d47cd3a0081ca2e85d5a85d6689879fdb1e",
+    "version": "1.1",
+    "tau": 0.0
+  },
+  "new_lexicon": {
+    "path": "/home/user/SozlesmeRiskTarayici/data/risk_lexicon.json",
+    "sha256": "5abbe84f49f8d85290eb074b719376b7bc58c9bc798eb899f4b1d83eed53dc86",
+    "version": "1.2",
+    "tau": 0.0
+  },
+  "rows": [
+    {
+      "set": "Eski 6 sözleşme",
+      "mode": "regex",
+      "lexicon": "önce",
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138,
+      "ci": {
+        "micro_p": {
+          "value": 0.7916666666666666,
+          "low": 0.6585365853658537,
+          "high": 0.914345238095238
+        },
+        "micro_r": {
+          "value": 0.926829268292683,
+          "low": 0.8408863636363637,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.8539325842696629,
+          "low": 0.7608619105939988,
+          "high": 0.9268403547671842
+        },
+        "macro_f1": {
+          "value": 0.8460613810741687,
+          "low": 0.7227819394775918,
+          "high": 0.9206090212469523
+        }
+      }
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "mode": "regex",
+      "lexicon": "sonra",
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138,
+      "ci": {
+        "micro_p": {
+          "value": 0.7916666666666666,
+          "low": 0.6585365853658537,
+          "high": 0.914345238095238
+        },
+        "micro_r": {
+          "value": 0.926829268292683,
+          "low": 0.8408863636363637,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.8539325842696629,
+          "low": 0.7608619105939988,
+          "high": 0.9268403547671842
+        },
+        "macro_f1": {
+          "value": 0.8460613810741687,
+          "low": 0.7227819394775918,
+          "high": 0.9206090212469523
+        }
+      }
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "mode": "regex_rag",
+      "lexicon": "önce",
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138,
+      "ci": {
+        "micro_p": {
+          "value": 0.7916666666666666,
+          "low": 0.6585365853658537,
+          "high": 0.914345238095238
+        },
+        "micro_r": {
+          "value": 0.926829268292683,
+          "low": 0.8408863636363637,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.8539325842696629,
+          "low": 0.7608619105939988,
+          "high": 0.9268403547671842
+        },
+        "macro_f1": {
+          "value": 0.8460613810741687,
+          "low": 0.7227819394775918,
+          "high": 0.9206090212469523
+        }
+      }
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "mode": "regex_rag",
+      "lexicon": "sonra",
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138,
+      "ci": {
+        "micro_p": {
+          "value": 0.7916666666666666,
+          "low": 0.6585365853658537,
+          "high": 0.914345238095238
+        },
+        "micro_r": {
+          "value": 0.926829268292683,
+          "low": 0.8408863636363637,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.8539325842696629,
+          "low": 0.7608619105939988,
+          "high": 0.9268403547671842
+        },
+        "macro_f1": {
+          "value": 0.8460613810741687,
+          "low": 0.7227819394775918,
+          "high": 0.9206090212469523
+        }
+      }
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "mode": "regex",
+      "lexicon": "önce",
+      "tp": 11,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.7333,
+      "recall": 0.5238,
+      "f1": 0.6111,
+      "macro_f1": 0.4894,
+      "n_units": 41,
+      "ci": {
+        "micro_p": {
+          "value": 0.7333333333333333,
+          "low": 0.5,
+          "high": 0.9411764705882353
+        },
+        "micro_r": {
+          "value": 0.5238095238095238,
+          "low": 0.3,
+          "high": 0.75
+        },
+        "micro_f1": {
+          "value": 0.611111111111111,
+          "low": 0.39999999999999997,
+          "high": 0.7827404479578391
+        },
+        "macro_f1": {
+          "value": 0.4893772893772893,
+          "low": 0.32139285714285715,
+          "high": 0.5972916666666666
+        }
+      }
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "mode": "regex",
+      "lexicon": "sonra",
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "macro_f1": 0.9116,
+      "n_units": 41,
+      "ci": {
+        "micro_p": {
+          "value": 0.84,
+          "low": 0.6841507177033493,
+          "high": 0.9642857142857143
+        },
+        "micro_r": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.9130434782608696,
+          "low": 0.8124577702702704,
+          "high": 0.9818181818181818
+        },
+        "macro_f1": {
+          "value": 0.9115995115995116,
+          "low": 0.8,
+          "high": 0.9894736842105264
+        }
+      }
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "mode": "regex_rag",
+      "lexicon": "önce",
+      "tp": 11,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.7333,
+      "recall": 0.5238,
+      "f1": 0.6111,
+      "macro_f1": 0.4894,
+      "n_units": 41,
+      "ci": {
+        "micro_p": {
+          "value": 0.7333333333333333,
+          "low": 0.5,
+          "high": 0.9411764705882353
+        },
+        "micro_r": {
+          "value": 0.5238095238095238,
+          "low": 0.3,
+          "high": 0.75
+        },
+        "micro_f1": {
+          "value": 0.611111111111111,
+          "low": 0.39999999999999997,
+          "high": 0.7827404479578391
+        },
+        "macro_f1": {
+          "value": 0.4893772893772893,
+          "low": 0.32139285714285715,
+          "high": 0.5972916666666666
+        }
+      }
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "mode": "regex_rag",
+      "lexicon": "sonra",
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "macro_f1": 0.9116,
+      "n_units": 41,
+      "ci": {
+        "micro_p": {
+          "value": 0.84,
+          "low": 0.6841507177033493,
+          "high": 0.9642857142857143
+        },
+        "micro_r": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.9130434782608696,
+          "low": 0.8124577702702704,
+          "high": 0.9818181818181818
+        },
+        "macro_f1": {
+          "value": 0.9115995115995116,
+          "low": 0.8,
+          "high": 0.9894736842105264
+        }
+      }
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "mode": "regex",
+      "lexicon": "önce",
+      "tp": 49,
+      "fp": 14,
+      "fn": 13,
+      "precision": 0.7778,
+      "recall": 0.7903,
+      "f1": 0.784,
+      "macro_f1": 0.7577,
+      "n_units": 179,
+      "ci": {
+        "micro_p": {
+          "value": 0.7777777777777778,
+          "low": 0.6665492957746479,
+          "high": 0.876938775510204
+        },
+        "micro_r": {
+          "value": 0.7903225806451613,
+          "low": 0.6824633699633701,
+          "high": 0.8870967741935484
+        },
+        "micro_f1": {
+          "value": 0.7839999999999999,
+          "low": 0.6984126984126985,
+          "high": 0.8527131782945736
+        },
+        "macro_f1": {
+          "value": 0.7577363699102828,
+          "low": 0.6420533128862885,
+          "high": 0.8335537356129923
+        }
+      }
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "mode": "regex",
+      "lexicon": "sonra",
+      "tp": 59,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.8082,
+      "recall": 0.9516,
+      "f1": 0.8741,
+      "macro_f1": 0.8697,
+      "n_units": 179,
+      "ci": {
+        "micro_p": {
+          "value": 0.8082191780821918,
+          "low": 0.7083079268292684,
+          "high": 0.8955607989464442
+        },
+        "micro_r": {
+          "value": 0.9516129032258065,
+          "low": 0.9,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.874074074074074,
+          "low": 0.8099075167256985,
+          "high": 0.9271523178807948
+        },
+        "macro_f1": {
+          "value": 0.8697205695397916,
+          "low": 0.7923878839800879,
+          "high": 0.9241062175402626
+        }
+      }
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "mode": "regex_rag",
+      "lexicon": "önce",
+      "tp": 49,
+      "fp": 14,
+      "fn": 13,
+      "precision": 0.7778,
+      "recall": 0.7903,
+      "f1": 0.784,
+      "macro_f1": 0.7577,
+      "n_units": 179,
+      "ci": {
+        "micro_p": {
+          "value": 0.7777777777777778,
+          "low": 0.6665492957746479,
+          "high": 0.876938775510204
+        },
+        "micro_r": {
+          "value": 0.7903225806451613,
+          "low": 0.6824633699633701,
+          "high": 0.8870967741935484
+        },
+        "micro_f1": {
+          "value": 0.7839999999999999,
+          "low": 0.6984126984126985,
+          "high": 0.8527131782945736
+        },
+        "macro_f1": {
+          "value": 0.7577363699102828,
+          "low": 0.6420533128862885,
+          "high": 0.8335537356129923
+        }
+      }
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "mode": "regex_rag",
+      "lexicon": "sonra",
+      "tp": 59,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.8082,
+      "recall": 0.9516,
+      "f1": 0.8741,
+      "macro_f1": 0.8697,
+      "n_units": 179,
+      "ci": {
+        "micro_p": {
+          "value": 0.8082191780821918,
+          "low": 0.7083079268292684,
+          "high": 0.8955607989464442
+        },
+        "micro_r": {
+          "value": 0.9516129032258065,
+          "low": 0.9,
+          "high": 1.0
+        },
+        "micro_f1": {
+          "value": 0.874074074074074,
+          "low": 0.8099075167256985,
+          "high": 0.9271523178807948
+        },
+        "macro_f1": {
+          "value": 0.8697205695397916,
+          "low": 0.7923878839800879,
+          "high": 0.9241062175402626
+        }
+      }
+    }
+  ],
+  "sweep": [
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 15.0,
+      "tp": 38,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.7308,
+      "recall": 0.9268,
+      "f1": 0.8172,
+      "macro_f1": 0.8123,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 20.0,
+      "tp": 38,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.7308,
+      "recall": 0.9268,
+      "f1": 0.8172,
+      "macro_f1": 0.8123,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 25.0,
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 30.0,
+      "tp": 38,
+      "fp": 7,
+      "fn": 3,
+      "precision": 0.8444,
+      "recall": 0.9268,
+      "f1": 0.8837,
+      "macro_f1": 0.8726,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 35.0,
+      "tp": 35,
+      "fp": 7,
+      "fn": 6,
+      "precision": 0.8333,
+      "recall": 0.8537,
+      "f1": 0.8434,
+      "macro_f1": 0.8183,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 40.0,
+      "tp": 33,
+      "fp": 5,
+      "fn": 8,
+      "precision": 0.8684,
+      "recall": 0.8049,
+      "f1": 0.8354,
+      "macro_f1": 0.8124,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 45.0,
+      "tp": 32,
+      "fp": 3,
+      "fn": 9,
+      "precision": 0.9143,
+      "recall": 0.7805,
+      "f1": 0.8421,
+      "macro_f1": 0.8234,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "önce",
+      "threshold": 50.0,
+      "tp": 27,
+      "fp": 3,
+      "fn": 14,
+      "precision": 0.9,
+      "recall": 0.6585,
+      "f1": 0.7606,
+      "macro_f1": 0.754,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 15.0,
+      "tp": 38,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.7308,
+      "recall": 0.9268,
+      "f1": 0.8172,
+      "macro_f1": 0.8123,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 20.0,
+      "tp": 38,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.7308,
+      "recall": 0.9268,
+      "f1": 0.8172,
+      "macro_f1": 0.8123,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 25.0,
+      "tp": 38,
+      "fp": 10,
+      "fn": 3,
+      "precision": 0.7917,
+      "recall": 0.9268,
+      "f1": 0.8539,
+      "macro_f1": 0.8461,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 30.0,
+      "tp": 38,
+      "fp": 7,
+      "fn": 3,
+      "precision": 0.8444,
+      "recall": 0.9268,
+      "f1": 0.8837,
+      "macro_f1": 0.8726,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 35.0,
+      "tp": 35,
+      "fp": 7,
+      "fn": 6,
+      "precision": 0.8333,
+      "recall": 0.8537,
+      "f1": 0.8434,
+      "macro_f1": 0.8183,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 40.0,
+      "tp": 33,
+      "fp": 5,
+      "fn": 8,
+      "precision": 0.8684,
+      "recall": 0.8049,
+      "f1": 0.8354,
+      "macro_f1": 0.8124,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 45.0,
+      "tp": 32,
+      "fp": 3,
+      "fn": 9,
+      "precision": 0.9143,
+      "recall": 0.7805,
+      "f1": 0.8421,
+      "macro_f1": 0.8234,
+      "n_units": 138
+    },
+    {
+      "set": "Eski 6 sözleşme",
+      "lexicon": "sonra",
+      "threshold": 50.0,
+      "tp": 27,
+      "fp": 3,
+      "fn": 14,
+      "precision": 0.9,
+      "recall": 0.6585,
+      "f1": 0.7606,
+      "macro_f1": 0.754,
+      "n_units": 138
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 15.0,
+      "tp": 11,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.7333,
+      "recall": 0.5238,
+      "f1": 0.6111,
+      "macro_f1": 0.4894,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 20.0,
+      "tp": 11,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.7333,
+      "recall": 0.5238,
+      "f1": 0.6111,
+      "macro_f1": 0.4894,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 25.0,
+      "tp": 11,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.7333,
+      "recall": 0.5238,
+      "f1": 0.6111,
+      "macro_f1": 0.4894,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 30.0,
+      "tp": 10,
+      "fp": 3,
+      "fn": 11,
+      "precision": 0.7692,
+      "recall": 0.4762,
+      "f1": 0.5882,
+      "macro_f1": 0.4779,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 35.0,
+      "tp": 10,
+      "fp": 2,
+      "fn": 11,
+      "precision": 0.8333,
+      "recall": 0.4762,
+      "f1": 0.6061,
+      "macro_f1": 0.4779,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 40.0,
+      "tp": 10,
+      "fp": 2,
+      "fn": 11,
+      "precision": 0.8333,
+      "recall": 0.4762,
+      "f1": 0.6061,
+      "macro_f1": 0.4779,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 45.0,
+      "tp": 10,
+      "fp": 1,
+      "fn": 11,
+      "precision": 0.9091,
+      "recall": 0.4762,
+      "f1": 0.625,
+      "macro_f1": 0.4779,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "önce",
+      "threshold": 50.0,
+      "tp": 7,
+      "fp": 0,
+      "fn": 14,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "macro_f1": 0.3618,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 15.0,
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "macro_f1": 0.9116,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 20.0,
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "macro_f1": 0.9116,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 25.0,
+      "tp": 21,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.84,
+      "recall": 1.0,
+      "f1": 0.913,
+      "macro_f1": 0.9116,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 30.0,
+      "tp": 20,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.8696,
+      "recall": 0.9524,
+      "f1": 0.9091,
+      "macro_f1": 0.9002,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 35.0,
+      "tp": 20,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.9091,
+      "recall": 0.9524,
+      "f1": 0.9302,
+      "macro_f1": 0.9224,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 40.0,
+      "tp": 20,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.9091,
+      "recall": 0.9524,
+      "f1": 0.9302,
+      "macro_f1": 0.9224,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 45.0,
+      "tp": 20,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9524,
+      "recall": 0.9524,
+      "f1": 0.9524,
+      "macro_f1": 0.9446,
+      "n_units": 41
+    },
+    {
+      "set": "Ek sentetik (3 dosya)",
+      "lexicon": "sonra",
+      "threshold": 50.0,
+      "tp": 13,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "recall": 0.619,
+      "f1": 0.7647,
+      "macro_f1": 0.7047,
+      "n_units": 41
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 15.0,
+      "tp": 49,
+      "fp": 18,
+      "fn": 13,
+      "precision": 0.7313,
+      "recall": 0.7903,
+      "f1": 0.7597,
+      "macro_f1": 0.7343,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 20.0,
+      "tp": 49,
+      "fp": 18,
+      "fn": 13,
+      "precision": 0.7313,
+      "recall": 0.7903,
+      "f1": 0.7597,
+      "macro_f1": 0.7343,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 25.0,
+      "tp": 49,
+      "fp": 14,
+      "fn": 13,
+      "precision": 0.7778,
+      "recall": 0.7903,
+      "f1": 0.784,
+      "macro_f1": 0.7577,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 30.0,
+      "tp": 48,
+      "fp": 10,
+      "fn": 14,
+      "precision": 0.8276,
+      "recall": 0.7742,
+      "f1": 0.8,
+      "macro_f1": 0.7717,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 35.0,
+      "tp": 45,
+      "fp": 9,
+      "fn": 17,
+      "precision": 0.8333,
+      "recall": 0.7258,
+      "f1": 0.7759,
+      "macro_f1": 0.7383,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 40.0,
+      "tp": 43,
+      "fp": 7,
+      "fn": 19,
+      "precision": 0.86,
+      "recall": 0.6935,
+      "f1": 0.7679,
+      "macro_f1": 0.7346,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 45.0,
+      "tp": 42,
+      "fp": 4,
+      "fn": 20,
+      "precision": 0.913,
+      "recall": 0.6774,
+      "f1": 0.7778,
+      "macro_f1": 0.7456,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "önce",
+      "threshold": 50.0,
+      "tp": 34,
+      "fp": 3,
+      "fn": 28,
+      "precision": 0.9189,
+      "recall": 0.5484,
+      "f1": 0.6869,
+      "macro_f1": 0.6614,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 15.0,
+      "tp": 59,
+      "fp": 18,
+      "fn": 3,
+      "precision": 0.7662,
+      "recall": 0.9516,
+      "f1": 0.8489,
+      "macro_f1": 0.8452,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 20.0,
+      "tp": 59,
+      "fp": 18,
+      "fn": 3,
+      "precision": 0.7662,
+      "recall": 0.9516,
+      "f1": 0.8489,
+      "macro_f1": 0.8452,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 25.0,
+      "tp": 59,
+      "fp": 14,
+      "fn": 3,
+      "precision": 0.8082,
+      "recall": 0.9516,
+      "f1": 0.8741,
+      "macro_f1": 0.8697,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 30.0,
+      "tp": 58,
+      "fp": 10,
+      "fn": 4,
+      "precision": 0.8529,
+      "recall": 0.9355,
+      "f1": 0.8923,
+      "macro_f1": 0.8837,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 35.0,
+      "tp": 55,
+      "fp": 9,
+      "fn": 7,
+      "precision": 0.8594,
+      "recall": 0.8871,
+      "f1": 0.873,
+      "macro_f1": 0.8609,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 40.0,
+      "tp": 53,
+      "fp": 7,
+      "fn": 9,
+      "precision": 0.8833,
+      "recall": 0.8548,
+      "f1": 0.8689,
+      "macro_f1": 0.8592,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 45.0,
+      "tp": 52,
+      "fp": 4,
+      "fn": 10,
+      "precision": 0.9286,
+      "recall": 0.8387,
+      "f1": 0.8814,
+      "macro_f1": 0.8735,
+      "n_units": 179
+    },
+    {
+      "set": "Genişlemiş dev (9 dosya)",
+      "lexicon": "sonra",
+      "threshold": 50.0,
+      "tp": 40,
+      "fp": 3,
+      "fn": 22,
+      "precision": 0.9302,
+      "recall": 0.6452,
+      "f1": 0.7619,
+      "macro_f1": 0.757,
+      "n_units": 179
+    }
+  ],
+  "mcnemar": {
+    "Eski 6 sözleşme": {
+      "only_a_correct": 0,
+      "only_b_correct": 0,
+      "discordant": 0,
+      "p_value": 1.0
+    },
+    "Ek sentetik (3 dosya)": {
+      "only_a_correct": 0,
+      "only_b_correct": 10,
+      "discordant": 10,
+      "p_value": 0.001953125
+    },
+    "Genişlemiş dev (9 dosya)": {
+      "only_a_correct": 0,
+      "only_b_correct": 10,
+      "discordant": 10,
+      "p_value": 0.001953125
+    }
+  },
+  "sentences": [
+    {
+      "id": "K1",
+      "tur": "Z",
+      "sentence": "Kiracı, kiralananı özenle kullanır ve bina yönetim planına uyar.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "K2",
+      "tur": "K",
+      "sentence": "Kiracı, kira bedelini ödemeden tahliye ederse üç aylık kira bedeli tutarında cezai şartı ayrıca öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 70.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 70.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "K3",
+      "tur": "K",
+      "sentence": "Karşılıklı olarak kabul edilmiştir ki kiracı erken çıkarsa kalan sürenin kira bedelinin tamamını ve ek olarak üç aylık kirayı ceza olarak öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 100.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 100.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "K4",
+      "tur": "K",
+      "sentence": "Her iki taraf da sözleşmeyi feshedebilir; ancak kiracı fesih halinde cayma bedeli olarak altı aylık kira bedelini öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 65.0,
+        "tek_tarafli_fesih": 12.5
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 65.0,
+        "tek_tarafli_fesih": 12.5
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "K5",
+      "tur": "Z",
+      "sentence": "Kiracı, sözleşmeyi herhangi bir tazminat ödemeksizin üç ay önceden bildirimde bulunarak feshedebilir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "K6",
+      "tur": "Z",
+      "sentence": "Yenilenen dönemlerde kira bedeli, bir önceki yıla ait TÜFE on iki aylık ortalamasını geçmeyecek şekilde belirlenir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "K7",
+      "tur": "Y",
+      "sentence": "Kiraya verenin kiralananın ayıplarından doğan sorumluluğu hiçbir halde bir aylık kira bedelini aşamaz.",
+      "gold": "sorumluluk_reddi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "sorumluluk_reddi": 45.0
+      },
+      "new_pred": [
+        "sorumluluk_reddi"
+      ]
+    },
+    {
+      "id": "K8",
+      "tur": "Y",
+      "sentence": "Kiracı, kiraya verene ait her türlü bilgiyi sözleşme sona erdikten sonra da süresiz olarak gizli tutmakla yükümlüdür.",
+      "gold": "gizlilik_rekabet_yasagi",
+      "old": {
+        "gizlilik_rekabet_yasagi": 50.0
+      },
+      "old_pred": [
+        "gizlilik_rekabet_yasagi"
+      ],
+      "new": {
+        "gizlilik_rekabet_yasagi": 75.0
+      },
+      "new_pred": [
+        "gizlilik_rekabet_yasagi"
+      ]
+    },
+    {
+      "id": "K9",
+      "tur": "Z",
+      "sentence": "Taraflar tahliyede karşılıklı mutabık kalmışsa tahliye tutanağı düzenlenir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "K10",
+      "tur": "Z",
+      "sentence": "Sözleşme süre sonunda ancak tarafların yeni bir yazılı anlaşmasıyla yenilenir.",
+      "gold": "yok",
+      "old": {
+        "otomatik_yenileme": 30.0
+      },
+      "old_pred": [
+        "otomatik_yenileme"
+      ],
+      "new": {
+        "otomatik_yenileme": 30.0
+      },
+      "new_pred": [
+        "otomatik_yenileme"
+      ]
+    },
+    {
+      "id": "K11",
+      "tur": "Z",
+      "sentence": "Ödemede gecikme halinde kanuni faiz uygulanır.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "K12",
+      "tur": "Y",
+      "sentence": "Kiracı itiraz etmedikçe sözleşme birer yıllık dönemlerle kendiliğinden uzar; yenilenen dönemde kira bedeli kiraya verenin belirlediği tutara yükseltilir.",
+      "gold": "otomatik_yenileme",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "otomatik_yenileme": 80.0
+      },
+      "new_pred": [
+        "otomatik_yenileme"
+      ]
+    },
+    {
+      "id": "I1",
+      "tur": "H",
+      "sentence": "Çalışan, öğrendiği her türlü ticari bilgiyi süresiz olarak üçüncü kişilerle paylaşmayacaktır.",
+      "gold": "gizlilik_rekabet_yasagi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "gizlilik_rekabet_yasagi": 75.0
+      },
+      "new_pred": [
+        "gizlilik_rekabet_yasagi"
+      ]
+    },
+    {
+      "id": "I2",
+      "tur": "Y",
+      "sentence": "Çalışan, işten ayrıldıktan sonra beş yıl boyunca Türkiye'de aynı sektörde çalışamaz; bunun için bir bedel ödenmez.",
+      "gold": "gizlilik_rekabet_yasagi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "gizlilik_rekabet_yasagi": 80.0
+      },
+      "new_pred": [
+        "gizlilik_rekabet_yasagi"
+      ]
+    },
+    {
+      "id": "I3",
+      "tur": "C",
+      "sentence": "İşveren, herhangi bir sebep göstermeden ve önceden bildirimde bulunmadan iş sözleşmesini feshedebilir.",
+      "gold": "tek_tarafli_fesih",
+      "old": {
+        "tek_tarafli_fesih": 25.0
+      },
+      "old_pred": [
+        "tek_tarafli_fesih"
+      ],
+      "new": {
+        "tek_tarafli_fesih": 25.0
+      },
+      "new_pred": [
+        "tek_tarafli_fesih"
+      ]
+    },
+    {
+      "id": "I4",
+      "tur": "K",
+      "sentence": "Taraflardan her biri sözleşmeyi feshedebilir; ancak işveren dilediği zaman bildirimsiz feshedebilirken çalışan ancak işverenin yazılı onayıyla ayrılabilir.",
+      "gold": "tek_tarafli_fesih",
+      "old": {
+        "tek_tarafli_fesih": 47.5
+      },
+      "old_pred": [
+        "tek_tarafli_fesih"
+      ],
+      "new": {
+        "tek_tarafli_fesih": 47.5
+      },
+      "new_pred": [
+        "tek_tarafli_fesih"
+      ]
+    },
+    {
+      "id": "I5",
+      "tur": "H",
+      "sentence": "Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.",
+      "gold": "yok",
+      "old": {
+        "tek_tarafli_fesih": 25.0
+      },
+      "old_pred": [
+        "tek_tarafli_fesih"
+      ],
+      "new": {
+        "tek_tarafli_fesih": 25.0
+      },
+      "new_pred": [
+        "tek_tarafli_fesih"
+      ]
+    },
+    {
+      "id": "I6",
+      "tur": "Z",
+      "sentence": "Taraflardan her biri, otuz gün önceden yazılı bildirimde bulunarak sözleşmeyi feshedebilir.",
+      "gold": "yok",
+      "old": {
+        "tek_tarafli_fesih": 12.5
+      },
+      "old_pred": [],
+      "new": {
+        "tek_tarafli_fesih": 12.5
+      },
+      "new_pred": []
+    },
+    {
+      "id": "I7",
+      "tur": "Y",
+      "sentence": "İşverenin iş kazası dahil hiçbir zarardan sorumlu olmadığını çalışan peşinen kabul eder.",
+      "gold": "sorumluluk_reddi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "sorumluluk_reddi": 45.0
+      },
+      "new_pred": [
+        "sorumluluk_reddi"
+      ]
+    },
+    {
+      "id": "I9",
+      "tur": "Z",
+      "sentence": "Çalışan, sözleşme süresince işverenin ticari sırlarını üçüncü kişilere açıklamaz.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "I10",
+      "tur": "Z",
+      "sentence": "Çalışan haftalık kırk beş saat çalışır; ücret her ayın son iş gününde ödenir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "I11",
+      "tur": "C",
+      "sentence": "Çalışan, iş sözleşmesini süresinden önce sona erdirirse işverene üç aylık brüt ücreti cezai şart olarak öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 70.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 70.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "I12",
+      "tur": "Z",
+      "sentence": "Kişisel veriler yalnızca sözleşmenin ifası amacıyla ve ilgili mevzuata uygun olarak işlenir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "A1",
+      "tur": "H",
+      "sentence": "Üyelik, kullanıcı iptal etmediği sürece kendiliğinden devam eder.",
+      "gold": "otomatik_yenileme",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "otomatik_yenileme": 80.0
+      },
+      "new_pred": [
+        "otomatik_yenileme"
+      ]
+    },
+    {
+      "id": "A2",
+      "tur": "Y",
+      "sentence": "Abonelik, abone vazgeçmedikçe her dönem sonunda aynı süreyle kendiliğinden uzar.",
+      "gold": "otomatik_yenileme",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "otomatik_yenileme": 80.0
+      },
+      "new_pred": [
+        "otomatik_yenileme"
+      ]
+    },
+    {
+      "id": "A3",
+      "tur": "Y",
+      "sentence": "Hizmet, abone iptal talebinde bulunmadıkça yenileme tarihinde güncel liste fiyatıyla yeniden başlar.",
+      "gold": "otomatik_yenileme",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "otomatik_yenileme": 45.0
+      },
+      "new_pred": [
+        "otomatik_yenileme"
+      ]
+    },
+    {
+      "id": "A4",
+      "tur": "H",
+      "sentence": "Satıcının toplam sorumluluğu hiçbir durumda alıcının ödediği bedeli aşamaz.",
+      "gold": "sorumluluk_reddi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "sorumluluk_reddi": 75.0
+      },
+      "new_pred": [
+        "sorumluluk_reddi"
+      ]
+    },
+    {
+      "id": "A5",
+      "tur": "Y",
+      "sentence": "Şirketin bu sözleşmeden doğan tüm sorumluluğu, her koşulda abonenin son üç ayda ödediği ücretle sınırlıdır.",
+      "gold": "sorumluluk_reddi",
+      "old": {},
+      "old_pred": [],
+      "new": {
+        "sorumluluk_reddi": 45.0
+      },
+      "new_pred": [
+        "sorumluluk_reddi"
+      ]
+    },
+    {
+      "id": "A6",
+      "tur": "H",
+      "sentence": "Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.",
+      "gold": "yok",
+      "old": {
+        "cezai_sart": 45.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 45.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "A7",
+      "tur": "Z",
+      "sentence": "Abone, taahhüt süresi sona erdikten sonra herhangi bir bedel ödemeksizin aboneliğini iptal edebilir.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "A8",
+      "tur": "Z",
+      "sentence": "Cayma hakkının kullanılması halinde abonelik ücreti alınmaz.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "A9",
+      "tur": "C",
+      "sentence": "Abone taahhüt süresi dolmadan ayrılırsa kalan ayların ücretinin tamamını tek seferde öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 45.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 45.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "A10",
+      "tur": "K",
+      "sentence": "İlk ay bedel alınmaz; ancak taahhüt süresi dolmadan ayrılan abone, indirim tutarının tamamını cezai şart olarak öder.",
+      "gold": "cezai_sart",
+      "old": {
+        "cezai_sart": 50.0
+      },
+      "old_pred": [
+        "cezai_sart"
+      ],
+      "new": {
+        "cezai_sart": 50.0
+      },
+      "new_pred": [
+        "cezai_sart"
+      ]
+    },
+    {
+      "id": "A11",
+      "tur": "Y",
+      "sentence": "Abonenin kişisel verileri, ayrıca onay alınmaksızın şirketin iş ortaklarıyla ve yurt dışındaki üçüncü kişilerle paylaşılabilir.",
+      "gold": "gizlilik_rekabet_yasagi",
+      "old": {
+        "gizlilik_rekabet_yasagi": 45.0
+      },
+      "old_pred": [
+        "gizlilik_rekabet_yasagi"
+      ],
+      "new": {
+        "gizlilik_rekabet_yasagi": 45.0
+      },
+      "new_pred": [
+        "gizlilik_rekabet_yasagi"
+      ]
+    },
+    {
+      "id": "A12",
+      "tur": "C",
+      "sentence": "Şirket, aboneye bildirimde bulunmaksızın hizmeti dilediği zaman durdurabilir veya sözleşmeyi sona erdirebilir.",
+      "gold": "tek_tarafli_fesih",
+      "old": {
+        "tek_tarafli_fesih": 90.0
+      },
+      "old_pred": [
+        "tek_tarafli_fesih"
+      ],
+      "new": {
+        "tek_tarafli_fesih": 90.0
+      },
+      "new_pred": [
+        "tek_tarafli_fesih"
+      ]
+    },
+    {
+      "id": "A13",
+      "tur": "Z",
+      "sentence": "Taraflar, öngörülemeyen ve kaçınılamayan olaylar nedeniyle yükümlülüklerini yerine getirememekten sorumlu tutulamaz.",
+      "gold": "yok",
+      "old": {
+        "sorumluluk_reddi": 40.0
+      },
+      "old_pred": [
+        "sorumluluk_reddi"
+      ],
+      "new": {
+        "sorumluluk_reddi": 40.0
+      },
+      "new_pred": [
+        "sorumluluk_reddi"
+      ]
+    },
+    {
+      "id": "A14",
+      "tur": "Z",
+      "sentence": "Abone, hizmet bedelini her ayın beşine kadar öder.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    },
+    {
+      "id": "A15",
+      "tur": "Z",
+      "sentence": "Her iki taraf da kasıt ve ağır kusur dışındaki zararlardan sözleşme bedeliyle sınırlı sorumludur.",
+      "gold": "yok",
+      "old": {},
+      "old_pred": [],
+      "new": {},
+      "new_pred": []
+    }
+  ],
+  "remaining_errors": [
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "tur": "KAÇIRILAN",
+      "cat": "cezai_sart",
+      "score": 0.0,
+      "text": "5.2 Bunun yanında abone, kendisine sağlanan modem ve kurulum indirimlerini de iade etmekle yükümlüdür."
+    },
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "tur": "KAÇIRILAN",
+      "cat": "otomatik_yenileme",
+      "score": 0.0,
+      "text": "7.2 Abone, aboneliğini ancak taahhüt süresinin sonunda ve en az 60 (altmış) gün önceden yazılı olarak bildirmek kaydıyla sona erdirebilir."
+    },
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "tur": "YANLIŞ ALARM",
+      "cat": "sorumluluk_reddi",
+      "score": 35.0,
+      "text": "9. ABONENİN YÜKÜMLÜLÜKLERİ Abone, hizmeti kullanırken yaptığı tüm işlemlerden kendisi sorumludur ve modemin korunması abonenin kendi sorumlu"
+    },
+    {
+      "file": "abonelik_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "cezai_sart",
+      "score": 25.0,
+      "text": "5. MADDE – CAYMA HAKKI Üye, sözleşmenin kurulduğu tarihten itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şar"
+    },
+    {
+      "file": "abonelik_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "tek_tarafli_fesih",
+      "score": 40.0,
+      "text": "7.2 Şirket, üyenin kullanım koşullarını ağır şekilde ihlal etmesi halinde, 15 gün önceden yazılı bildirimde bulunarak ve ihlalin giderilmesi"
+    },
+    {
+      "file": "ek_dev_abonelik_sentetik.txt",
+      "tur": "YANLIŞ ALARM",
+      "cat": "cezai_sart",
+      "score": 45.0,
+      "text": "MADDE 6 – HÜKÜM Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir."
+    },
+    {
+      "file": "ek_dev_abonelik_sentetik.txt",
+      "tur": "YANLIŞ ALARM",
+      "cat": "sorumluluk_reddi",
+      "score": 40.0,
+      "text": "MADDE 13 – HÜKÜM Taraflar, öngörülemeyen ve kaçınılamayan olaylar nedeniyle yükümlülüklerini yerine getirememekten sorumlu tutulamaz."
+    },
+    {
+      "file": "ek_dev_is_sentetik.txt",
+      "tur": "YANLIŞ ALARM",
+      "cat": "tek_tarafli_fesih",
+      "score": 25.0,
+      "text": "MADDE 5 – HÜKÜM Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir."
+    },
+    {
+      "file": "ek_dev_kira_sentetik.txt",
+      "tur": "YANLIŞ ALARM",
+      "cat": "otomatik_yenileme",
+      "score": 30.0,
+      "text": "MADDE 10 – HÜKÜM Sözleşme süre sonunda ancak tarafların yeni bir yazılı anlaşmasıyla yenilenir."
+    },
+    {
+      "file": "is_sozlesmesi_1.docx",
+      "tur": "YANLIŞ ALARM",
+      "cat": "tek_tarafli_fesih",
+      "score": 65.0,
+      "text": "b) Deneme süresi içinde taraflar sözleşmeyi bildirim süresine gerek olmaksızın ve tazminatsız feshedebilir."
+    },
+    {
+      "file": "is_sozlesmesi_1.docx",
+      "tur": "KAÇIRILAN",
+      "cat": "sorumluluk_reddi",
+      "score": 0.0,
+      "text": "b) Fazla çalışma ücretleri aylık ücrete dahil olup işçi ayrıca fazla mesai ücreti talep etmeyeceğini kabul eder."
+    },
+    {
+      "file": "is_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "tek_tarafli_fesih",
+      "score": 37.5,
+      "text": "7.3 Taraflar, İş Kanunu m. 24 ve m. 25'te sayılan haklı nedenlerin varlığı halinde sözleşmeyi bildirim süresini beklemeksizin derhal feshede"
+    },
+    {
+      "file": "is_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "gizlilik_rekabet_yasagi",
+      "score": 100.0,
+      "text": "MADDE 9 – REKABET YASAĞI İşçi, sözleşmenin sona ermesinden itibaren 1 (bir) yıl süreyle yalnızca İzmir ilinde ve yalnızca işverenin faaliyet"
+    },
+    {
+      "file": "kira_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "otomatik_yenileme",
+      "score": 90.0,
+      "text": "3.2 Kiracı, süre bitiminden en az 15 (on beş) gün önce bildirimde bulunmadıkça sözleşme, Türk Borçlar Kanunu m. 347 uyarınca aynı koşullarla"
+    },
+    {
+      "file": "kira_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "cezai_sart",
+      "score": 25.0,
+      "text": "7. ÖDEME GECİKMESİ Kira bedelinin ödenmemesi halinde Kiraya Veren, Türk Borçlar Kanunu m. 315 uyarınca Kiracıya yazılı olarak 30 gün süre ve"
+    },
+    {
+      "file": "kira_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "tek_tarafli_fesih",
+      "score": 25.0,
+      "text": "7. ÖDEME GECİKMESİ Kira bedelinin ödenmemesi halinde Kiraya Veren, Türk Borçlar Kanunu m. 315 uyarınca Kiracıya yazılı olarak 30 gün süre ve"
+    },
+    {
+      "file": "kira_sozlesmesi_2.pdf",
+      "tur": "YANLIŞ ALARM",
+      "cat": "sorumluluk_reddi",
+      "score": 40.0,
+      "text": "15. TAHLİYE VE TESLİM Sözleşme sona erdiğinde Kiracı kiralananı teslim aldığı şekilde iade eder; olağan kullanımdan doğan yıpranmalardan sor"
+    }
+  ],
+  "n_boot": 1000,
+  "seed": 42
+}

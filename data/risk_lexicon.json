@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "description": "Sözleşme Risk Tarayıcı risk sözlüğü. Desenler tr_lower() ile küçültülmüş metne IGNORECASE|UNICODE bayraklarıyla uygulanır.",
   "categories": {
     "tek_tarafli_fesih": {
@@ -356,6 +356,12 @@
           "pattern": "iptal\\s+edilmediği\\s+(takdirde|sürece|müddetçe)[^.;]{0,80}(uza|yenilen|devam|uzatıl)",
           "weight": 0.9,
           "description": "İptal edilmediği takdirde uzar"
+        },
+        {
+          "id": "OY-13",
+          "pattern": "(iptal\\s+et|vazgeç|itiraz\\s+et|iptal\\s+talebinde\\s+bulun|bildirimde\\s+bulun)(m[ae]d[iı]k[çc][ae]|m[ae]d[iı][ğg][iı]\\s+(sürece|takdirde|müddetçe))[^.;]{0,120}(kendiliğinden|uza|yenilen|devam|yeniden\\s+başla)",
+          "weight": 0.9,
+          "description": "Kullanıcı iptal etmediği / vazgeçmediği / itiraz etmediği sürece sözleşmenin uzaması, devam etmesi veya yeniden başlaması (iptal yükü kullanıcıda)"
         }
       ],
       "negative_rules": [
@@ -414,6 +420,12 @@
           "pattern": "(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadıkça|bildirmedikçe|iptal\\s+etmedikçe|(bildirim\\w*|itiraz\\w*)\\s+(de|da)?\\s*bulunmadığı\\s+(takdirde|sürece)",
           "weight": 0.6,
           "description": "Yenilemeyi durdurma yükü kullanıcıda (bildirmedikçe yenilenir)"
+        },
+        {
+          "id": "OY-K04",
+          "pattern": "(iptal\\s+et|vazgeç|itiraz\\s+et|iptal\\s+talebinde\\s+bulun|bildirimde\\s+bulun)(m[ae]d[iı]k[çc][ae]|m[ae]d[iı][ğg][iı]\\s+(sürece|takdirde|müddetçe))",
+          "weight": 0.6,
+          "description": "Kullanıcıyı kısıtlayan koşul: iptal / vazgeçme / itiraz edilmedikçe devam"
         }
       ],
       "user_restriction_mode": "keep"
@@ -500,6 +512,24 @@
           "pattern": "mesul\\s+(tutulamaz|tutulmayacak\\w*|değildir|olmayacak\\w*|olmaz)",
           "weight": 0.8,
           "description": "Mesul tutulamaz / mesul değildir"
+        },
+        {
+          "id": "SR-14",
+          "pattern": "sorumluluğ\\w*[^.;]{0,100}(aşamaz|aşılamaz|aşmaz|geçemez|aşmayacak\\w*|geçmeyecek\\w*)",
+          "weight": 0.9,
+          "description": "Sorumluluğun bir tutarı aşamayacağı (üst sınır): 'toplam sorumluluk ... aşamaz'"
+        },
+        {
+          "id": "SR-15",
+          "pattern": "sorumluluğ\\w*[^.;]{0,100}\\w*(le|la)\\s+sınırlı",
+          "weight": 0.9,
+          "description": "Sorumluluğun bir tutarla sınırlanması (ek almış biçim: 'ücretle sınırlıdır')"
+        },
+        {
+          "id": "SR-16",
+          "pattern": "sorumlu\\s+olmadığ\\w*[^.;]{0,40}(kabul|beyan|taahhüt)",
+          "weight": 0.9,
+          "description": "Karşı tarafın sorumsuzluğunun peşinen kabul/beyan ettirilmesi"
         }
       ],
       "negative_rules": [
@@ -559,7 +589,7 @@
         },
         {
           "id": "GR-03",
-          "pattern": "(yıl|sene|ay)\\s+(süreyle|süresince|boyunca)[^.;]{0,120}(bulunmayacak|çalışmayacak|kurmayacak|girmeyecek|yapmayacak|ortak\\s+olmayacak)",
+          "pattern": "(yıl|sene|ay)\\s+(süreyle|süresince|boyunca)[^.;]{0,120}(bulunmayacak|çalışmayacak|kurmayacak|girmeyecek|yapmayacak|ortak\\s+olmayacak|çalışamaz|bulunamaz|faaliyet\\s+gösteremez|ortak\\s+olamaz)",
           "weight": 1.0,
           "description": "X yıl süreyle faaliyette bulunmama"
         },
@@ -622,6 +652,12 @@
           "pattern": "rakip\\s+(bir\\s+)?(firma|şirket|işletme|kurum|kuruluş)\\w*[^.;]{0,40}?çalış(amaz|mayacak\\w*|mayacağını|mamayı)",
           "weight": 1.0,
           "description": "Rakip firmada çalışma yasağı"
+        },
+        {
+          "id": "GR-14",
+          "pattern": "süresiz\\w*\\s+(olarak\\s+)?[^.;]{0,80}(paylaşmayacak|paylaşmayacağ|açıklamayacak|açıklamayacağ|ifşa\\s+etmeyecek|ifşa\\s+etmeyeceğ|gizli\\s+tut|paylaşamaz|açıklayamaz)|(paylaşmayacak|paylaşmayacağ|açıklamayacak|açıklamayacağ|ifşa\\s+etmeyecek|ifşa\\s+etmeyeceğ|gizli\\s+tut|paylaşamaz|açıklayamaz)\\w*[^.;]{0,40}süresiz",
+          "weight": 0.9,
+          "description": "Süresiz gizlilik: bilgiyi süresiz olarak paylaşmama / açıklamama / gizli tutma yükümlülüğü"
         }
       ],
       "negative_rules": [
