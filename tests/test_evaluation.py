@@ -578,4 +578,5 @@ def test_repo_readme_results_come_from_markers():
         b, e = evaluate.readme_markers(name)
         assert b in text and e in text
     assert "küçük örneklem, sentetik dev kümesi" in text.lower()
+    assert "yapay zekâ önerdi" in text and "bağımsız etiketleme değildir" in text
     assert "Ollama" in text and "ölçülmedi" in text

@@ -173,8 +173,9 @@ def render(rep: dict[str, Any], title: str) -> str:
         gain_lex, gain_thr = new_fixed["f1"] - old_fixed["f1"], old_best["f1"] - old_fixed["f1"]
         L.append(f"- **{set_name}:** sabit eşikte sözlük değişimi F1'i {gain_lex:+.3f} oynattı ({old_fixed['f1']:.3f} → {new_fixed['f1']:.3f}); "
                  f"eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 {old_best['f1']:.3f} (eşik {old_best['threshold']:g}, {gain_thr:+.3f}). "
-                 + ("Fark sözlükten geliyor, eşikten değil." if gain_lex > gain_thr + 1e-9 else
-                    "Eşik oynatmak sözlük değişimi kadar (ya da daha çok) kazandırıyor; sözlüğün katkısı eşikten ayırt edilemiyor." if gain_lex >= 0
+                 + ("Sözlük değişimi bu kümede sonucu değiştirmedi." if abs(gain_lex) < 1e-9 else
+                    "Fark sözlükten geliyor, eşikten değil." if gain_lex > gain_thr + 1e-9 else
+                    "Eşik oynatmak sözlük değişimi kadar (ya da daha çok) kazandırıyor; sözlüğün katkısı eşikten ayırt edilemiyor." if gain_lex > 0
                     else "Sözlük değişimi sabit eşikte F1'i düşürdü."))
     L += ["", "## A, sabit eşik: eski → yeni sözlük McNemar (eşleştirilmiş, tam iki yanlı)", "",
           "| Küme | Yalnızca eski doğru | Yalnızca yeni doğru | p |", "|---|---|---|---|"]
@@ -201,6 +202,28 @@ def render(rep: dict[str, Any], title: str) -> str:
     return "\n".join(L) + "\n"
 
 
+MARKERS = ("<!-- EVAL-ONCESONRA:BEGIN (otomatik üretilir: python -m src.evaluation.onceki_sonra --old docs/degerlendirme/risk_lexicon_v1.1_baslangic.json --old-tau 0.0 --out docs/degerlendirme/03_onceki_sonra_son --update-readme) -->",
+           "<!-- EVAL-ONCESONRA:END -->")
+
+
+def readme_block(rep: dict[str, Any], title: str, link: str) -> str:
+    """README için kısaltılmış blok: önce/sonra tablosu + eşik analizi (başlıklar bir kademe aşağı çekilir)."""
+    text = render(rep, title)
+    body = text[text.index("## Önce / sonra"): text.index("## A, sabit eşik: eski → yeni sözlük McNemar")]
+    head = text[: text.index("## Önce / sonra")].split("\n", 2)[2]          # başlık satırından sonraki uyarılar
+    body = body.replace("\n## ", "\n#### ").replace("## Önce", "#### Önce", 1)
+    return f"{head.strip()}\n\n{body.strip()}\n\nCümle bazlı durum (hocanın 5 örneği dahil) ve hâlâ yanlış çıkanların tam listesi: [`{link}`]({link})."
+
+
+def update_readme(rep: dict[str, Any], title: str, link: str, readme: Path = config.BASE_DIR / "README.md") -> bool:
+    text = readme.read_text(encoding="utf-8")
+    i, j = text.find(MARKERS[0].split(" (")[0]), text.find(MARKERS[1])
+    if i < 0 or j < i:
+        return False
+    readme.write_text(text[:i] + MARKERS[0] + "\n\n" + readme_block(rep, title, link) + "\n" + text[j:], encoding="utf-8")
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="İki risk sözlüğünü aynı dev birimlerinde karşılaştırır.")
     ap.add_argument("--old", type=Path, required=True)
@@ -210,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="Çıktı yolu öneki (.md ve .json yazılır)")
     ap.add_argument("--title", default="Sözlük karşılaştırması: önce / sonra")
     ap.add_argument("--bootstrap", type=int, default=config.EVAL_BOOTSTRAP_SAMPLES)
+    ap.add_argument("--update-readme", action="store_true", help="README'deki EVAL-ONCESONRA bloğunu üret")
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)
     new_tau = args.new_tau if args.new_tau is not None else evaluate.load_thresholds().rag_min_raw_similarity
@@ -217,6 +241,9 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".md").write_text(render(rep, args.title), encoding="utf-8")
     args.out.with_suffix(".json").write_text(json.dumps(rep, ensure_ascii=False, indent=2, default=evaluate._json_default), encoding="utf-8")
+    if args.update_readme:
+        link = (args.out.with_suffix(".md")).as_posix()
+        print("README güncellendi" if update_readme(rep, args.title, link) else "README'de EVAL-ONCESONRA işareti yok")
     print(render(rep, args.title))
     return 0
 

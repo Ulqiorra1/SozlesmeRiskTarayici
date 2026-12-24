@@ -428,6 +428,7 @@ def evaluate_docs(
     out["unmatched_gold"] = int(sum(d.unmatched_gold for d in docs))
     out["unplaced_clauses"] = int(sum(d.unplaced_clauses for d in docs))
     out["n_docs"] = len(docs)
+    out["n_ek_dev_docs"] = sum(1 for d in docs if d.name.startswith("ek_dev_"))
     if "regex_rag" in matrices:
         out["rag"] = rag_diagnostics(docs, th.rag_min_raw_similarity)
     if "regex_rag_llm" in matrices and judges:
@@ -749,6 +750,10 @@ def render_markdown(report: dict[str, Any], level: int = 1) -> str:
             f"- **Küçük örneklem, sentetik dev kümesi:** {res.get('n_docs', 0)} kurgusal sözleşme, {res.get('n_gold_units', 0)} etiketli birim; "
             f"kategori başına pozitif sayısı {support_txt} (yukarıdaki *Destek* sütunu). Güven aralıkları geniştir; "
             "aralıklar örtüşen yapılar arasındaki farklar anlamlı sayılamaz.",
+            *(["- **Ek sentetik dev örnekleri** (`ek_dev_*_sentetik.txt`, " + str(res["n_ek_dev_docs"]) + " dosya): cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; "
+               "**bağımsız etiketleme değildir.** Etiketler sözlük değişmeden önce donduruldu ve sonuca bakılarak değiştirilmedi. "
+               "Sözlük bu örneklere (hoca değerlendirmesindeki hatalara) bakılarak geliştirildiği için bu satırlar iyimserdir ve genellenemez."]
+              if res.get("n_ek_dev_docs") else []),
             "- Dev etiketleri, sistemin kendi bölücüsünün ürettiği maddelerle hizalanarak üretilmiştir (etiket birimi = sistem birimi). "
             "Bu, hizalama hatasını yapay olarak sıfıra yaklaştırır; bağımsız test kümesi bu yüzden ayrıdır.",
             "- Sözlük kuralları ve eşikler bu kümeye bakılarak geliştirilmiştir; bu sayılar genellenebilir performans değil, "
