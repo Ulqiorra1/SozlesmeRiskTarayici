@@ -2,7 +2,8 @@
 
 Tarih: 2026-12-25 · model `qwen3:4b` (digest `359d7dd4bcda…`) · Ollama 0.40.25 · sıcaklık 0, tohum 42.
 Ham çıktının tamamı: [`06_c_deneme_ham.txt`](06_c_deneme_ham.txt). Maddeler `kira_sozlesmesi_1.docx` içindendir.
-Promptlar bu denemeye bakılarak **değiştirilmedi**.
+Promptlar bu denemeye bakılarak **değiştirilmedi**. Gözlemler tek ve küçük bir modele (`qwen3:4b`) aittir; bütün
+LLM'lere genellenemez.
 
 | Madde | Düşünme | Sınıflandırma | Süre: sınıflandırma + açıklama |
 |---|---|---|---|

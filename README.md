@@ -685,7 +685,7 @@ Kapsam **dışı** (neden): `src/agents` (açıklama ve ikinci görüş; skoru d
 
 #### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
 
-Tarih: 2026-12-25T00:56:02 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-25T01:21:26 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = 30.0. Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
@@ -746,6 +746,7 @@ B, A'nın 68 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerli
 ##### C yapısı: LLM
 
 - **Ollama (veya başka bir LLM) gereklidir.** Yapılandırılmış model: `ollama:qwen3:4b`; çalışan model: `ollama:qwen3:4b`. Önbellek: kapalı; yanıtlar ölçüm kontrol noktasından okunur/yazılır; sıcaklık 0.0, tohum 42.
+- Bu sonuç yalnızca `ollama:qwen3:4b` modeline aittir; başka LLM'lere genellenemez.
 - LLM, **tüm** maddelere uygulandı (179 madde; 179 çağrı, 1134 sn); yanıt alınamayan madde: 0 (zaman aşımı 0, bozuk cevap 0).
 - LLM'in sildiği tahmin: 1 (doğru olan 0, yanlış alarm 1); eklediği: 48 (doğru 1, yanlış alarm 47); kuralın hiç eşleşmediği maddelerde eklenen: 45.
 
@@ -882,7 +883,7 @@ pytest -v
 - **Dev kümesi küçük ve sentetik:** 6 kurgusal sözleşme (138 madde) + 3 ek sentetik dosya (41 madde; cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci onayladı, bağımsız etiketleme değildir); etiket birimi sistemin bölücüsüdür. Sözlük ve eşikler bu kümeye bakılarak geliştirildiği için dev sonuçları iyimserdir. Bağımsız test kümesi (`data/labels/test_set/`) doldurulana kadar **genellenebilir bir başarı ölçüsü yoktur**; gerçek telefon fotoğrafı OCR başarısı da fotoğraf eklenene kadar ölçülmemiştir.
 - **Yapı C değerlendirmesi LLM'e bağlıdır:** Ollama olmayan makinede C ölçülemez; ölçüldüğünde de sonuç modele, sıcaklığa ve istemin biçimine bağlıdır (model adı sonuç dosyasına yazılır).
 - **Bootstrap aralıkları iyimser olabilir:** birimler aynı sözleşmelerden geldiği için birbirinden bağımsız değildir.
-- **C, dev kümesinde risk tespitini kötüleştirdi:** `qwen3:4b` ile mikro-F1 A/B'de 0,908, C'de 0,678; LLM'in eklediği 48 tahminden 47'si yanlış alarmdı (`docs/degerlendirme/07_c_dev_olcum.md`). Bu, LLM'in bağımsız kategori kararını ölçer; uygulamadaki C modunda LLM yalnızca açıklama ve ikinci görüş verir, risk skorunu ve bulguları değiştirmez.
+- **C, dev kümesinde risk tespitini kötüleştirdi:** `qwen3:4b` ile mikro-F1 A/B'de 0,908, C'de 0,678; LLM'in eklediği 48 tahminden 47'si yanlış alarmdı (`docs/degerlendirme/07_c_dev_olcum.md`). Bu, LLM'in bağımsız kategori kararını ölçer; uygulamadaki C modunda LLM yalnızca açıklama ve ikinci görüş verir, risk skorunu ve bulguları değiştirmez. Sonuç tek ve küçük bir modele (`qwen3:4b`) aittir; başka LLM'ler ölçülmedi, bütün LLM'lere genellenemez.
 - **LLM açıklaması hukuken yanlış olabilir ve Denetçi bunu yakalamayabilir:** 3 maddelik denemede bir öneri kullanıcı aleyhineydi, bir açıklama da nottaki süreyi yanlış tarafa uyguladı; Denetçi ikisini de işaretlemedi (`docs/degerlendirme/06_c_deneme.md`).
 - **LLM halüsinasyon riski:** LLM uydurma kaynak veya sayı üretebilir; Denetçi ajan, bilgi tabanında olmayan atıfları ve madde metninde geçmeyen sayıları işaretleyerek bu riski **kısmen** azaltır.
 - **Denetçi'nin “LLM daha riskli buldu” dalı şu an çalışmaz:** LLM yalnızca kural puanı ≥ 25 olan maddelere sorulduğundan, “kural puanı düşük ama LLM riskli buldu” uyarısı (`LLM_MORE_RISKY`) ancak C modunda tüm maddeler LLM'e gönderildiğinde tetiklenir. Kod bu planlanan değişiklik için korunuyor; kural setinin kaçırdığı riskleri bugün yalnızca kullanıcının “kaçırılan risk” bildirimi yakalar.

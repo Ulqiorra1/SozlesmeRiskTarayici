@@ -8,6 +8,8 @@
 - **Sınıflandırma:** 179 madde; zaman aşımı 0, bozuk cevap 0, sunucu hatası 0; yeniden istenip düzelen 0; toplam 18.9 dk, medyan 6.1 sn. Cevapsız maddede C = B.
 - **Açıklama:** 68 bulgu; zaman aşımı 0, bozuk cevap 0, sunucu hatası 0; yeniden istenip düzelen 0; toplam 14.9 dk, medyan 13.0 sn. Denetçi 56 açıklamada uyarı verdi.
 
+**Kapsam:** C'ye ait bütün sayılar tek ve küçük bir modele (`qwen3:4b`, Q4_K_M) ve bu istemlere aittir. Başka LLM'ler ölçülmedi; sonuç bütün LLM'lere genellenemez.
+
 > C'nin silme eşiği bu dev kümesinde seçildi ve aynı kümede ölçüldü; küme sentetiktir. Sayılar **iyimserdir**, genellenemez. Ek sentetik satırlar bağımsız etiketlenmemiştir.
 
 ## Eski 6 sözleşme: 6 belge, 138 birim
