@@ -145,6 +145,8 @@ def render(rep: dict[str, Any]) -> str:
         f"- **Açıklama:** {e['findings']} bulgu; zaman aşımı {e['timeout']}, bozuk cevap {e['invalid']}, sunucu hatası "
         f"{e['error']}; yeniden istenip düzelen {e['retried_ok']}; toplam {e['seconds'] / 60:.1f} dk, medyan "
         f"{e['median_seconds']:.1f} sn. Denetçi {e['critic_flagged']} açıklamada uyarı verdi.", "",
+        f"**Kapsam:** C'ye ait bütün sayılar tek ve küçük bir modele (`{m['model']}`, {m['quantization']}) ve bu "
+        "istemlere aittir. Başka LLM'ler ölçülmedi; sonuç bütün LLM'lere genellenemez.", "",
         "> C'nin silme eşiği bu dev kümesinde seçildi ve aynı kümede ölçüldü; küme sentetiktir. Sayılar "
         "**iyimserdir**, genellenemez. Ek sentetik satırlar bağımsız etiketlenmemiştir.", ""]
     for name, s in rep["sets"].items():
