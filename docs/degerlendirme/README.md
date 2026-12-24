@@ -8,3 +8,16 @@ Hoca değerlendirmesi sonrası düzeltmelerin **önce/sonra** kıyası için don
 | `risk_lexicon_v1.1_baslangic.json` | O sonucu üreten risk sözlüğü (v1.1). "Önce" ölçümleri bu dosyayla tekrarlanır |
 
 Bu kayıtlar sentetik dev kümesine aittir; genellenebilir başarı ölçüsü değildir.
+
+## Ek sentetik dev örnekleri (hoca değerlendirmesi sonrası)
+
+| Dosya | Ne |
+|---|---|
+| `data/labels/ek_dev_kaynak.csv` | 38 cümlenin etiketlerinin **tek kaynağı** (id, cümle, kategori, tür, gerekçe) |
+| `data/contracts/ek_dev_{kira,is,abonelik}_sentetik.txt` | Bu cümlelerden `scripts/ek_dev_uret.py` ile üretilen 3 sentetik sözleşme |
+| `data/labels/gold_labels.csv` | Eski 138 satır bayt bayt aynı; sonuna 41 satır eklendi |
+| `01_once_genisletilmis_dev.md/.json` | **Önce** ölçümü: eski sözlük (v1.1), genişlemiş dev (179 birim). Sözlük bu commit'te değişmedi |
+
+Tür kodları: **H** hocanın belgesindeki cümle · **Y** benzer yeni örnek · **Z** zor negatif · **K** karşı kanıt sınaması (riskli ama “karşılıklı / ödemeden / bedel alınmaz” gibi sözcük içerir) · **C** kontrol.
+
+> **Sentetiktir ve bağımsız değildir.** Cümleleri ve ilk etiketleri yapay zekâ önerdi; öğrenci gözden geçirip onayladı. Bağımsız etiketleme değildir. Etiketler sözlük değişmeden önce donduruldu; sonuca bakılarak değiştirilmedi. Sözlük bu örneklere bakılarak geliştirileceği için sonuçlar iyimser olur ve genellenemez.

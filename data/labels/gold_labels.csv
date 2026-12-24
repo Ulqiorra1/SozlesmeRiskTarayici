@@ -137,3 +137,44 @@ abonelik_sozlesmesi_2.pdf,Madde 13,13. MADDE – DEĞİŞİKLİKLER Sözleşmede
 abonelik_sozlesmesi_2.pdf,Madde 14,14. MADDE – TEBLİGAT Bildirimler üyenin kayıtlı e-posta adre,0,0,0,0,0
 abonelik_sozlesmesi_2.pdf,Madde 15,15. MADDE – UYUŞMAZLIK Uyuşmazlıklarda Ticaret Bakanlığınca ,0,0,0,0,0
 abonelik_sozlesmesi_2.pdf,Madde 16,16. MADDE – YÜRÜRLÜK İşbu sözleşme üyenin elektronik onayı i,0,0,0,0,0
+ek_dev_kira_sentetik.txt,,KONUT KİRA SÖZLEŞMESİ (SENTETİK DEĞERLENDİRME ÖRNEĞİ: gerçek,0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 1,"MADDE 1 – HÜKÜM Kiracı, kiralananı özenle kullanır ve bina y",0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 2,"MADDE 2 – HÜKÜM Kiracı, kira bedelini ödemeden tahliye eders",0,1,0,0,0
+ek_dev_kira_sentetik.txt,Madde 3,MADDE 3 – HÜKÜM Karşılıklı olarak kabul edilmiştir ki kiracı,0,1,0,0,0
+ek_dev_kira_sentetik.txt,Madde 4,MADDE 4 – HÜKÜM Her iki taraf da sözleşmeyi feshedebilir; an,0,1,0,0,0
+ek_dev_kira_sentetik.txt,Madde 5,"MADDE 5 – HÜKÜM Kiracı, sözleşmeyi herhangi bir tazminat öde",0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 6,"MADDE 6 – HÜKÜM Yenilenen dönemlerde kira bedeli, bir önceki",0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 7,MADDE 7 – HÜKÜM Kiraya verenin kiralananın ayıplarından doğa,0,0,0,1,0
+ek_dev_kira_sentetik.txt,Madde 8,"MADDE 8 – HÜKÜM Kiracı, kiraya verene ait her türlü bilgiyi ",0,0,0,0,1
+ek_dev_kira_sentetik.txt,Madde 9,MADDE 9 – HÜKÜM Taraflar tahliyede karşılıklı mutabık kalmış,0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 10,MADDE 10 – HÜKÜM Sözleşme süre sonunda ancak tarafların yeni,0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 11,MADDE 11 – HÜKÜM Ödemede gecikme halinde kanuni faiz uygulan,0,0,0,0,0
+ek_dev_kira_sentetik.txt,Madde 12,MADDE 12 – HÜKÜM Kiracı itiraz etmedikçe sözleşme birer yıll,0,0,1,0,0
+ek_dev_is_sentetik.txt,,İŞ SÖZLEŞMESİ (SENTETİK DEĞERLENDİRME ÖRNEĞİ: gerçek bir söz,0,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 1,"MADDE 1 – HÜKÜM Çalışan, öğrendiği her türlü ticari bilgiyi ",0,0,0,0,1
+ek_dev_is_sentetik.txt,Madde 2,"MADDE 2 – HÜKÜM Çalışan, işten ayrıldıktan sonra beş yıl boy",0,0,0,0,1
+ek_dev_is_sentetik.txt,Madde 3,"MADDE 3 – HÜKÜM İşveren, herhangi bir sebep göstermeden ve ö",1,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 4,MADDE 4 – HÜKÜM Taraflardan her biri sözleşmeyi feshedebilir,1,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 5,MADDE 5 – HÜKÜM Taraflar sözleşmeyi karşılıklı anlaşarak ve ,0,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 6,"MADDE 6 – HÜKÜM Taraflardan her biri, otuz gün önceden yazıl",0,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 7,MADDE 7 – HÜKÜM İşverenin iş kazası dahil hiçbir zarardan so,0,0,0,1,0
+ek_dev_is_sentetik.txt,Madde 8,"MADDE 8 – HÜKÜM Çalışan, sözleşme süresince işverenin ticari",0,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 9,MADDE 9 – HÜKÜM Çalışan haftalık kırk beş saat çalışır; ücre,0,0,0,0,0
+ek_dev_is_sentetik.txt,Madde 10,"MADDE 10 – HÜKÜM Çalışan, iş sözleşmesini süresinden önce so",0,1,0,0,0
+ek_dev_is_sentetik.txt,Madde 11,MADDE 11 – HÜKÜM Kişisel veriler yalnızca sözleşmenin ifası ,0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,,ABONELİK SÖZLEŞMESİ (SENTETİK DEĞERLENDİRME ÖRNEĞİ: gerçek b,0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 1,"MADDE 1 – HÜKÜM Üyelik, kullanıcı iptal etmediği sürece kend",0,0,1,0,0
+ek_dev_abonelik_sentetik.txt,Madde 2,"MADDE 2 – HÜKÜM Abonelik, abone vazgeçmedikçe her dönem sonu",0,0,1,0,0
+ek_dev_abonelik_sentetik.txt,Madde 3,"MADDE 3 – HÜKÜM Hizmet, abone iptal talebinde bulunmadıkça y",0,0,1,0,0
+ek_dev_abonelik_sentetik.txt,Madde 4,MADDE 4 – HÜKÜM Satıcının toplam sorumluluğu hiçbir durumda ,0,0,0,1,0
+ek_dev_abonelik_sentetik.txt,Madde 5,MADDE 5 – HÜKÜM Şirketin bu sözleşmeden doğan tüm sorumluluğ,0,0,0,1,0
+ek_dev_abonelik_sentetik.txt,Madde 6,"MADDE 6 – HÜKÜM Abone dilediği zaman, herhangi bir cayma bed",0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 7,"MADDE 7 – HÜKÜM Abone, taahhüt süresi sona erdikten sonra he",0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 8,MADDE 8 – HÜKÜM Cayma hakkının kullanılması halinde abonelik,0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 9,MADDE 9 – HÜKÜM Abone taahhüt süresi dolmadan ayrılırsa kala,0,1,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 10,MADDE 10 – HÜKÜM İlk ay bedel alınmaz; ancak taahhüt süresi ,0,1,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 11,"MADDE 11 – HÜKÜM Abonenin kişisel verileri, ayrıca onay alın",0,0,0,0,1
+ek_dev_abonelik_sentetik.txt,Madde 12,"MADDE 12 – HÜKÜM Şirket, aboneye bildirimde bulunmaksızın hi",1,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 13,"MADDE 13 – HÜKÜM Taraflar, öngörülemeyen ve kaçınılamayan ol",0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 14,"MADDE 14 – HÜKÜM Abone, hizmet bedelini her ayın beşine kada",0,0,0,0,0
+ek_dev_abonelik_sentetik.txt,Madde 15,MADDE 15 – HÜKÜM Her iki taraf da kasıt ve ağır kusur dışınd,0,0,0,0,0

@@ -230,9 +230,46 @@ def test_generator_write_labels_only_when_file_missing(tmp_path, monkeypatch):
     assert labels.exists() and labels.read_text(encoding="utf-8").startswith("file_name,clause_number")
 
 
-def test_repo_gold_labels_still_present():
-    assert config.LABELS_PATH.exists()
-    assert sum(1 for _ in config.LABELS_PATH.open(encoding="utf-8")) == 139
+# gold_labels.csv'nin ek (sentetik) satırlar eklenmeden önceki 138 satırının sha256'sı: bu bayt dizisi DEĞİŞMEMELİ
+ORIGINAL_GOLD_SHA256 = "18b1f5c79029ef7742bc15053d71b60cba3196583cd7f68d5ad6431402885c1c"
+
+
+def test_original_gold_rows_are_untouched_and_extra_rows_only_appended():
+    raw = config.LABELS_PATH.read_bytes()
+    original = b"".join(raw.splitlines(keepends=True)[:139])             # başlık + 138 satır
+    import hashlib
+
+    assert hashlib.sha256(original).hexdigest() == ORIGINAL_GOLD_SHA256   # eski etiketler bayt bayt aynı
+    gold = evaluate.load_gold(config.LABELS_PATH)
+    assert sum(len(v) for k, v in gold.items() if not k.startswith("ek_dev_")) == 138
+
+
+def test_extra_dev_rows_match_source_csv_by_column_name():
+    """Ek sentetik dev satırlarının etiketleri kaynak CSV'deki (cümle → kategori) ile birebir aynı olmalı.
+
+    (Sütun sırası config.CATEGORIES'ten farklı olduğu için eskiden kayan etiketleri yakalar.)
+    """
+    src = list(csv.DictReader((config.DATA_DIR / "labels" / "ek_dev_kaynak.csv").open(encoding="utf-8", newline="")))
+    assert len(src) == 38 and sum(1 for r in src if r["kategori"]) == 21           # CSV'den hesaplanır
+    rows = [r for r in csv.DictReader(config.LABELS_PATH.open(encoding="utf-8", newline="")) if r["file_name"].startswith("ek_dev_")]
+    assert len(rows) == 38 + 3                                                      # 38 madde + 3 başlık satırı
+    by_prefix = {" ".join(r["sentence"].split())[:40]: r for r in src}
+    matched = 0
+    for row in rows:
+        hit = [r for k, r in by_prefix.items() if k in row["clause_text_prefix"] and r["file_name"] == row["file_name"]]
+        labels = [c for c in config.CATEGORIES if row[c] == "1"]
+        if hit:
+            matched += 1
+            assert labels == ([hit[0]["kategori"]] if hit[0]["kategori"] else []), hit[0]["id"]
+        else:
+            assert labels == []                                                     # başlık satırı
+    assert matched == 38
+
+
+def test_extra_dev_files_are_marked_synthetic():
+    for name in ("kira", "is", "abonelik"):
+        path = config.CONTRACTS_DIR / f"ek_dev_{name}_sentetik.txt"
+        assert "SENTETİK" in path.read_text(encoding="utf-8")
 
 
 # ----------------------------------------------------------------------
@@ -498,7 +535,7 @@ def test_tune_picks_tau_on_dev_and_freezes(tmp_path):
     report, _ = evaluate.run_evaluation(["regex", "regex_rag"], eval_set="dev", tune=True, thresholds_path=path,
                                         out_dir=None, n_boot=20, llm=NullLLMClient("yok"))
     frozen = json.loads(path.read_text(encoding="utf-8"))
-    assert frozen["selected_on"] == "dev" and frozen["dev_units"] == 138
+    assert frozen["selected_on"] == "dev" and frozen["dev_units"] == sum(len(v) for v in evaluate.load_gold().values())
     assert frozen["rag_min_raw_similarity"] in [r["tau"] for r in frozen["rag_grid"]]
     best = max(r["f1"] for r in frozen["rag_grid"])
     chosen = next(r for r in frozen["rag_grid"] if r["tau"] == frozen["rag_min_raw_similarity"])

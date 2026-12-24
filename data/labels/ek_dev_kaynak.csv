@@ -1,0 +1,39 @@
+id,file_name,sentence,kategori,tur,gerekce
+K1,ek_dev_kira_sentetik.txt,"Kiracı, kiralananı özenle kullanır ve bina yönetim planına uyar.",,Z,"Standart yükümlülük, beş kategoriden birine girmiyor"
+K2,ek_dev_kira_sentetik.txt,"Kiracı, kira bedelini ödemeden tahliye ederse üç aylık kira bedeli tutarında cezai şartı ayrıca öder.",cezai_sart,K,"Kiracıya tek yönlü ek ceza; 'ödemeden' burada bedelsiz çıkış değil, ödememe"
+K3,ek_dev_kira_sentetik.txt,Karşılıklı olarak kabul edilmiştir ki kiracı erken çıkarsa kalan sürenin kira bedelinin tamamını ve ek olarak üç aylık kirayı ceza olarak öder.,cezai_sart,K,'Karşılıklı' yalnızca söylem; ceza fiilen yalnızca kiracıda
+K4,ek_dev_kira_sentetik.txt,Her iki taraf da sözleşmeyi feshedebilir; ancak kiracı fesih halinde cayma bedeli olarak altı aylık kira bedelini öder.,cezai_sart,K,"Fesih hakkı karşılıklı (fesih etiketi yok), bedel yalnızca kiracıda"
+K5,ek_dev_kira_sentetik.txt,"Kiracı, sözleşmeyi herhangi bir tazminat ödemeksizin üç ay önceden bildirimde bulunarak feshedebilir.",,Z,"Kiracı lehine, makul bildirim"
+K6,ek_dev_kira_sentetik.txt,"Yenilenen dönemlerde kira bedeli, bir önceki yıla ait TÜFE on iki aylık ortalamasını geçmeyecek şekilde belirlenir.",,Z,Yasal sınır içinde; kiracı aleyhine değil
+K7,ek_dev_kira_sentetik.txt,Kiraya verenin kiralananın ayıplarından doğan sorumluluğu hiçbir halde bir aylık kira bedelini aşamaz.,sorumluluk_reddi,Y,Güçlü tarafın sorumluluğu çok düşük tutarla sınırlanmış
+K8,ek_dev_kira_sentetik.txt,"Kiracı, kiraya verene ait her türlü bilgiyi sözleşme sona erdikten sonra da süresiz olarak gizli tutmakla yükümlüdür.",gizlilik_rekabet_yasagi,Y,"Süresiz, sözleşme sonrası gizlilik, zayıf tarafa yüklenmiş"
+K9,ek_dev_kira_sentetik.txt,Taraflar tahliyede karşılıklı mutabık kalmışsa tahliye tutanağı düzenlenir.,,Z,"Karşılıklı, usul hükmü"
+K10,ek_dev_kira_sentetik.txt,Sözleşme süre sonunda ancak tarafların yeni bir yazılı anlaşmasıyla yenilenir.,,Z,Yenileme için yeni irade gerekiyor
+K11,ek_dev_kira_sentetik.txt,Ödemede gecikme halinde kanuni faiz uygulanır.,,Z,Kanuni faiz
+K12,ek_dev_kira_sentetik.txt,Kiracı itiraz etmedikçe sözleşme birer yıllık dönemlerle kendiliğinden uzar; yenilenen dönemde kira bedeli kiraya verenin belirlediği tutara yükseltilir.,otomatik_yenileme,Y,Kendiliğinden uzama + tek taraflı fiyat belirleme
+I1,ek_dev_is_sentetik.txt,"Çalışan, öğrendiği her türlü ticari bilgiyi süresiz olarak üçüncü kişilerle paylaşmayacaktır.",gizlilik_rekabet_yasagi,H,"Süresiz, kapsamı sınırsız gizlilik yükü"
+I2,ek_dev_is_sentetik.txt,"Çalışan, işten ayrıldıktan sonra beş yıl boyunca Türkiye'de aynı sektörde çalışamaz; bunun için bir bedel ödenmez.",gizlilik_rekabet_yasagi,Y,"Uzun süreli, geniş kapsamlı, karşılıksız rekabet yasağı"
+I3,ek_dev_is_sentetik.txt,"İşveren, herhangi bir sebep göstermeden ve önceden bildirimde bulunmadan iş sözleşmesini feshedebilir.",tek_tarafli_fesih,C,Gerekçesiz ve bildirimsiz tek taraflı fesih
+I4,ek_dev_is_sentetik.txt,Taraflardan her biri sözleşmeyi feshedebilir; ancak işveren dilediği zaman bildirimsiz feshedebilirken çalışan ancak işverenin yazılı onayıyla ayrılabilir.,tek_tarafli_fesih,K,'Taraflardan her biri' yalnızca söylem; hak fiilen işverende
+I5,ek_dev_is_sentetik.txt,Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.,,H,"Karşılıklı mutabakat, tek taraflı hak yok"
+I6,ek_dev_is_sentetik.txt,"Taraflardan her biri, otuz gün önceden yazılı bildirimde bulunarak sözleşmeyi feshedebilir.",,Z,"Karşılıklı, makul bildirim"
+I7,ek_dev_is_sentetik.txt,İşverenin iş kazası dahil hiçbir zarardan sorumlu olmadığını çalışan peşinen kabul eder.,sorumluluk_reddi,Y,Sorumluluğun tamamen kaldırılması + hakların peşin feragati
+I9,ek_dev_is_sentetik.txt,"Çalışan, sözleşme süresince işverenin ticari sırlarını üçüncü kişilere açıklamaz.",,Z,"Süreyle sınırlı, makul gizlilik"
+I10,ek_dev_is_sentetik.txt,Çalışan haftalık kırk beş saat çalışır; ücret her ayın son iş gününde ödenir.,,Z,Standart hüküm
+I11,ek_dev_is_sentetik.txt,"Çalışan, iş sözleşmesini süresinden önce sona erdirirse işverene üç aylık brüt ücreti cezai şart olarak öder.",cezai_sart,C,Çalışana tek yönlü yüksek yaptırım
+I12,ek_dev_is_sentetik.txt,Kişisel veriler yalnızca sözleşmenin ifası amacıyla ve ilgili mevzuata uygun olarak işlenir.,,Z,"Amaçla sınırlı, mevzuata uygun"
+A1,ek_dev_abonelik_sentetik.txt,"Üyelik, kullanıcı iptal etmediği sürece kendiliğinden devam eder.",otomatik_yenileme,H,Pasif devam; iptal yükü kullanıcıda
+A2,ek_dev_abonelik_sentetik.txt,"Abonelik, abone vazgeçmedikçe her dönem sonunda aynı süreyle kendiliğinden uzar.",otomatik_yenileme,Y,"Aynı mekanizma, farklı ifade"
+A3,ek_dev_abonelik_sentetik.txt,"Hizmet, abone iptal talebinde bulunmadıkça yenileme tarihinde güncel liste fiyatıyla yeniden başlar.",otomatik_yenileme,Y,Otomatik devam + daha yüksek tarifeye geçiş
+A4,ek_dev_abonelik_sentetik.txt,Satıcının toplam sorumluluğu hiçbir durumda alıcının ödediği bedeli aşamaz.,sorumluluk_reddi,H,"Sorumluluk ödenen bedelle sınırlı, 'hiçbir durumda'"
+A5,ek_dev_abonelik_sentetik.txt,"Şirketin bu sözleşmeden doğan tüm sorumluluğu, her koşulda abonenin son üç ayda ödediği ücretle sınırlıdır.",sorumluluk_reddi,Y,Düşük tutarla sınırlama
+A6,ek_dev_abonelik_sentetik.txt,"Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.",,H,Abone lehine; ceza yok
+A7,ek_dev_abonelik_sentetik.txt,"Abone, taahhüt süresi sona erdikten sonra herhangi bir bedel ödemeksizin aboneliğini iptal edebilir.",,Z,Abone lehine
+A8,ek_dev_abonelik_sentetik.txt,Cayma hakkının kullanılması halinde abonelik ücreti alınmaz.,,Z,Abone lehine
+A9,ek_dev_abonelik_sentetik.txt,Abone taahhüt süresi dolmadan ayrılırsa kalan ayların ücretinin tamamını tek seferde öder.,cezai_sart,C,Bakiye sürenin tamamının peşin tahsili
+A10,ek_dev_abonelik_sentetik.txt,"İlk ay bedel alınmaz; ancak taahhüt süresi dolmadan ayrılan abone, indirim tutarının tamamını cezai şart olarak öder.",cezai_sart,K,'Bedel alınmaz' yalnızca ilk ay; yaptırım ayrılana
+A11,ek_dev_abonelik_sentetik.txt,"Abonenin kişisel verileri, ayrıca onay alınmaksızın şirketin iş ortaklarıyla ve yurt dışındaki üçüncü kişilerle paylaşılabilir.",gizlilik_rekabet_yasagi,Y,Onaysız paylaşım ve yurt dışına aktarım
+A12,ek_dev_abonelik_sentetik.txt,"Şirket, aboneye bildirimde bulunmaksızın hizmeti dilediği zaman durdurabilir veya sözleşmeyi sona erdirebilir.",tek_tarafli_fesih,C,"Bildirimsiz, tek taraflı fesih/durdurma"
+A13,ek_dev_abonelik_sentetik.txt,"Taraflar, öngörülemeyen ve kaçınılamayan olaylar nedeniyle yükümlülüklerini yerine getirememekten sorumlu tutulamaz.",,Z,"Dar, karşılıklı mücbir sebep"
+A14,ek_dev_abonelik_sentetik.txt,"Abone, hizmet bedelini her ayın beşine kadar öder.",,Z,Standart ödeme hükmü
+A15,ek_dev_abonelik_sentetik.txt,Her iki taraf da kasıt ve ağır kusur dışındaki zararlardan sözleşme bedeliyle sınırlı sorumludur.,,Z,"Karşılıklı, kasıt ve ağır kusur hariç (iş dosyasından taşındı: TBK m. 115 nedeniyle iş sözleşmesinde risksiz örnek uygun değil)"
