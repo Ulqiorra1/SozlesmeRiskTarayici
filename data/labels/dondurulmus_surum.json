@@ -1,0 +1,58 @@
+{
+  "lexicon_version": "1.4",
+  "lexicon_sha256": "b9bf7081d675e633847382489d0a08c0158e52312fc407645c272e356d5f2ba0",
+  "scorer_sha256": "a97c9fb27a2523e5a5d11438dd64df9351aafe409860dfc2db559886243e1b50",
+  "scoring_constants_sha256": "4b1990a5fd6cab6fab708d2433b5b66191d3722dad1dd77ae13bd6c2cb5c4fed",
+  "frozen_at": "2026-12-24T20:13:20",
+  "reason": "Hoca değerlendirmesi sonrası düzeltmeler tamamlandı: sözlük v1.4 + skor B (kategori ve toplam skor yalnızca eşik ve üstü bulgulardan). Bağımsız test kümesi ölçülene kadar sözlük, skorlayıcı ve skor sabitleri DEĞİŞMEYECEK.",
+  "scoring_constants": {
+    "RISK_LEVELS": [
+      [
+        0,
+        24,
+        "düşük",
+        "Belirgin risk yok"
+      ],
+      [
+        25,
+        49,
+        "orta",
+        "Maddeleri gözden geçir"
+      ],
+      [
+        50,
+        74,
+        "yüksek",
+        "Müzakere et"
+      ],
+      [
+        75,
+        100,
+        "kritik",
+        "Uzmana danış"
+      ]
+    ],
+    "CRITICAL_CLAUSE_MIN_LEVEL": "yüksek",
+    "RULE_SATURATION": 2.0,
+    "AMPLIFIER_CAP": 0.5,
+    "NEGATIVE_FACTOR": 0.5,
+    "OTHER_CLAUSE_CONTRIB": 0.15,
+    "EXTRACTED_BONUS_CAP": 0.3,
+    "PENALTY_HIGH_AMOUNT": 100000.0,
+    "PENALTY_MID_AMOUNT": 25000.0,
+    "PENALTY_RENT_MULTIPLE": 3.0,
+    "NOTICE_VERY_SHORT_DAYS": 7,
+    "NOTICE_SHORT_DAYS": 15,
+    "NONCOMPETE_MAX_DAYS": 730,
+    "RATE_HIGH_PERCENT": 50.0,
+    "TOTAL_MAX_CLAUSE_FACTOR": 0.8,
+    "FX_RATES_TRY": {
+      "USD": 40.0,
+      "EUR": 45.0,
+      "GBP": 52.0
+    },
+    "CLAUSE_RISK_THRESHOLD": 25.0,
+    "LLM_CALL_THRESHOLD": 25.0
+  },
+  "scope": "risk_lexicon.json + src/workflow/scorer.py + config.py skor sabitleri. Tarayıcı kodu (scanner.py) kapsam dışıdır."
+}

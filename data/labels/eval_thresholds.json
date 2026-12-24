@@ -2,10 +2,10 @@
   "rag_min_raw_similarity": 0.0,
   "llm_veto_max_score": null,
   "selected_on": "dev",
-  "selected_at": "2026-12-24T20:00:37",
+  "selected_at": "2026-12-24T20:13:23",
   "criterion": "dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale)",
   "dev_units": 179,
-  "lexicon_sha256": "7cb5c1effa7d3147e4dcef7f839e463f995e2c2f8fd18233b6b3abe51eb65c63",
+  "lexicon_sha256": "b9bf7081d675e633847382489d0a08c0158e52312fc407645c272e356d5f2ba0",
   "rag_grid": [
     {
       "tau": 0.0,

@@ -32,7 +32,6 @@ from __future__ import annotations
 import argparse
 import csv
 import difflib
-import hashlib
 import json
 import logging
 import statistics
@@ -47,7 +46,7 @@ import numpy as np
 import config
 from src.agents.explainer import load_explanations
 from src.agents.orchestrator import Orchestrator
-from src.evaluation import stats
+from src.evaluation import freeze, stats
 from src.evaluation.alignment import locate_clauses, overlap_ratio
 from src.evaluation.llm_judge import JudgeRun, LLMJudge
 from src.evaluation.metrics import compute_metrics
@@ -77,7 +76,8 @@ def mode_label(mode: str) -> str:
 # Dondurulmuş eşikler
 # ==========================================================================
 def lexicon_sha256(path: Path = config.LEXICON_PATH) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """Sözlüğün sha256'sı (satır sonlarından bağımsız; bkz. freeze.file_sha256)."""
+    return freeze.file_sha256(Path(path))
 
 
 @dataclass
@@ -634,6 +634,7 @@ def render_markdown(report: dict[str, Any], level: int = 1) -> str:
         f"birimler üzerinden yerine koyarak (tohum {bs['seed']}); "
         "yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.",
         f"- **Sözlük:** sürüm {meta['lexicon_version']} (sha256 {meta['lexicon_sha256'][:12]}…)",
+        "- **Dondurulan sürüm:** " + (freeze.render_line(meta["freeze"]) if meta.get("freeze") else "bilgi yok (eski rapor)"),
     ]
     if meta.get("lexicon_changed_since_tuning"):
         lines.append("- ⚠️ **Sözlük, eşiklerin dev'de seçildiği andan sonra değişmiş.** Test kümesi sonuçları bu "
@@ -984,6 +985,7 @@ def run_evaluation(
             "thresholds": th.to_json(),
             "lexicon_version": lexicon.version,
             "lexicon_sha256": lex_hash,
+            "freeze": freeze.status(),
             "lexicon_changed_since_tuning": bool(th.meta.get("lexicon_sha256") and th.meta["lexicon_sha256"] != lex_hash),
             "bootstrap": {"n": n_boot, "seed": seed, "level": config.EVAL_CI_LEVEL},
             "perspective": config.DEFAULT_PERSPECTIVE,

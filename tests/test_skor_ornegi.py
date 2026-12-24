@@ -21,7 +21,7 @@ def ex(lex):
 def test_adding_risk_free_clauses_does_not_change_total(ex):
     rows = ex["filler"]
     assert [r["n_filler"] for r in rows] == [0, 3, 6, 12, 24, 48]
-    assert len({r["total"] for r in rows}) == 1 and len({r["risky"] for r in rows}) == 1 == len({3})  # hep 3 riskli
+    assert len({r["total"] for r in rows}) == 1 and {r["risky"] for r in rows} == {3}     # toplam sabit, hep 3 riskli
     assert rows[-1]["n_clauses"] == rows[0]["n_clauses"] + 48
 
 

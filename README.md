@@ -608,7 +608,7 @@ python cli.py evaluate --set test --update-readme         # bağımsız test (e�
 
 #### Dev'de seçilen eşikler
 
-Seçim tarihi: 2026-12-24T20:00:37 · dev birim sayısı: 179 · ölçüt: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
+Seçim tarihi: 2026-12-24T20:13:23 · dev birim sayısı: 179 · ölçüt: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 
 | Eşik | Değer |
 |---|---|
@@ -637,6 +637,14 @@ C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemed
 
 <!-- EVAL-THRESHOLDS:END -->
 
+### 9.6b Sözlük ve skorlayıcının dondurulması
+
+Bağımsız test kümesi ölçülene kadar **risk sözlüğü, skorlayıcı ve skor sabitleri değişmez.** `data/labels/dondurulmus_surum.json` şunları kaydeder: sözlük sürümü ve sha256, `src/workflow/scorer.py` sha256, skor sabitlerinin (`config.py`: eşik, doygunluk, çarpan, bonus, seviye, kur) sha256'sı, dondurma zamanı ve gerekçesi. Hash'ler satır sonundan bağımsızdır (Windows'ta CRLF'e dönen klonlar sahte fark üretmez). Tarayıcı kodu (`scanner.py`) kapsam dışıdır.
+
+- Her değerlendirme raporunun başında “Dondurulan sürüm” satırı sürümü ve hash'leri yazar; fark varsa **⚠️ uyarı** verir ve test ölçümü bağımsız sayılamaz.
+- `tests/test_freeze.py` dondurulmuş hash'leri güncel dosyalarla karşılaştırır; bilerek değişiklik yapıldıysa test düşer.
+- Denetim / yeniden dondurma: `python -m src.evaluation.freeze check` · `python -m src.evaluation.freeze write --reason "…"` (yeniden dondurmak, o ana kadarki test sonuçlarını “yanmış” sayar).
+
 ### 9.7 Sonuçlar
 
 > Bu bölümdeki sayıların hiçbiri elle yazılmamıştır; `--update-readme` ile `evaluate` çıktısından üretilir. **Dev sonuçları, sözlüğün geliştirildiği küçük ve sentetik bir kümede ölçüldüğü için iyimserdir ve genellenemez.**
@@ -645,12 +653,13 @@ C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemed
 
 #### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
 
-Tarih: 2026-12-24T20:00:37 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-24T20:13:23 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
-- **Sözlük:** sürüm 1.4 (sha256 7cb5c1effa7d…)
+- **Sözlük:** sürüm 1.4 (sha256 b9bf7081d675…)
+- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
 
 ##### Genel sonuçlar (mikro; makro = desteği > 0 kategorilerin ortalaması)
 
@@ -725,7 +734,8 @@ Hocanın belgesindeki kaçan ve yanlış alarm veren ifadeler, benzer yeni örne
 <!-- EVAL-ONCESONRA:BEGIN (otomatik üretilir: python -m src.evaluation.onceki_sonra --old docs/degerlendirme/risk_lexicon_v1.1_baslangic.json --old-tau 0.0 --out docs/degerlendirme/03_onceki_sonra_son --update-readme) -->
 
 - **Önce:** sözlük v1.1 (sha256 0e70d80b9ce5…), B için τ = 0.0
-- **Sonra:** sözlük v1.4 (sha256 7cb5c1effa7d…), B için τ = 0.0
+- **Sonra:** sözlük v1.4 (sha256 b9bf7081d675…), B için τ = 0.0
+- **Dondurulan sürüm (şu an):** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
 - Bootstrap: 1000 örneklem, %95, tohum 42. Madde puanı eşiği: 25 (değiştirilmedi).
 - ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; **bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları iyimsektir ve **genellenemez**. Küçük örneklem: kategori başına 3–11 pozitif; aralıklar geniştir.
 
@@ -772,12 +782,13 @@ Cümle bazlı durum (hocanın 5 örneği dahil) ve hâlâ yanlış çıkanların
 
 #### Değerlendirme sonuçları — TEST (bağımsız) kümesi
 
-Tarih: 2026-12-15T00:10:44 · Belge: 0 · Etiketli birim: 0 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-24T20:13:24 · Belge: 0 · Etiketli birim: 0 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
-- **Sözlük:** sürüm 1.1 (sha256 0e70d80b9ce5…)
+- **Sözlük:** sürüm 1.4 (sha256 b9bf7081d675…)
+- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
 
 Bu kümede etiketli sözleşme yok; **hiçbir yapı ölçülmedi**.
 

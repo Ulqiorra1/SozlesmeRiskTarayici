@@ -29,7 +29,7 @@ import numpy as np
 import config
 from src.agents.explainer import load_explanations
 from src.agents.orchestrator import Orchestrator
-from src.evaluation import evaluate, stats
+from src.evaluation import evaluate, freeze, stats
 from src.evaluation.metrics import compute_metrics
 from src.tools.rag import KnowledgeBase
 from src.utils import norm
@@ -147,6 +147,7 @@ def render(rep: dict[str, Any], title: str) -> str:
     L = [f"# {title}", "",
          f"- **Önce:** sözlük v{o['version']} (sha256 {o['sha256'][:12]}…), B için τ = {o['tau']}",
          f"- **Sonra:** sözlük v{n['version']} (sha256 {n['sha256'][:12]}…), B için τ = {n['tau']}",
+         "- **Dondurulan sürüm (şu an):** " + freeze.render_line(freeze.status()),
          f"- Bootstrap: {rep['n_boot']} örneklem, %95, tohum {rep['seed']}. Madde puanı eşiği: {config.CLAUSE_RISK_THRESHOLD:g} (değiştirilmedi).",
          "- ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; "
          "**bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları "
@@ -199,6 +200,14 @@ def render(rep: dict[str, Any], title: str) -> str:
     L += ["", f"## Yeni sözlükle hâlâ yanlış çıkanlar (A, eşik 25, tüm genişlemiş dev; {len(errs)} madde-kategori)", "",
           "| Dosya | Tür | Kategori | Puan | Madde |", "|---|---|---|---|---|"]
     L += [f"| {e['file']} | {e['tur']} | {e['cat']} | {e['score']:.0f} | {e['text']} |" for e in errs]
+    L += ["", "## Bilinen sınırlılıklar", "",
+          "- **Belirtme ekli ceza terimi, lehte kullanımda yanlış alarm verebilir:** “cezai şartı / cayma bedelini / erken fesih bedelini **ödemeden**” "
+          "(kullanıcı lehine) hâlâ cezai şart olarak işaretlenir (25–50 puan), çünkü aynı biçim “cezai şartı ödemeden ayrılırsa …” gibi gerçek bir ödeme "
+          "yükümlülüğünü de anlatır. Çıplak biçimler (“cezai şart ödemeksizin”, “herhangi bir cayma bedeli ödemeden”) doğru ele alınır.",
+          "- Ek 3 dosya sentetiktir; cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci onayladı; bağımsız etiketleme değildir. "
+          "Sözlük bu örneklere bakılarak geliştirildiği için “sonra” satırları iyimserdir ve genellenemez.",
+          "- Yukarıdaki yanlışlar eski 6 sözleşmedeki gerçekçi örneklerdir; bunlar bu çalışmada giderilmedi.",
+          "- C (LLM) ve RAG hit@k ölçülmedi."]
     return "\n".join(L) + "\n"
 
 

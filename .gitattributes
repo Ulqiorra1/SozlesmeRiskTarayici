@@ -3,3 +3,7 @@
 *.cmd     text eol=crlf
 *.sh      text eol=lf
 *.command text eol=lf
+
+# Dondurulmuş sürümün hash'i yalnızca LF ile tutarlı kalsın
+data/risk_lexicon.json text eol=lf
+src/workflow/scorer.py text eol=lf
