@@ -2,7 +2,7 @@
 
 - **Önce:** sözlük v1.1 (sha256 0e70d80b9ce5…), B için τ = 0.0
 - **Sonra:** sözlük v1.4 (sha256 b9bf7081d675…), B için τ = 0.0
-- **Dondurulan sürüm (şu an):** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
+- **Dondurulan sürüm (şu an):** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)
 - Bootstrap: 1000 örneklem, %95, tohum 42. Madde puanı eşiği: 25 (değiştirilmedi).
 - ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; **bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları iyimsektir ve **genellenemez**. Küçük örneklem: kategori başına 3–11 pozitif; aralıklar geniştir.
 

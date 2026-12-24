@@ -3,8 +3,21 @@
   "lexicon_sha256": "b9bf7081d675e633847382489d0a08c0158e52312fc407645c272e356d5f2ba0",
   "scorer_sha256": "a97c9fb27a2523e5a5d11438dd64df9351aafe409860dfc2db559886243e1b50",
   "scoring_constants_sha256": "4b1990a5fd6cab6fab708d2433b5b66191d3722dad1dd77ae13bd6c2cb5c4fed",
-  "frozen_at": "2026-12-24T20:13:20",
-  "reason": "Hoca değerlendirmesi sonrası düzeltmeler tamamlandı: sözlük v1.4 + skor B (kategori ve toplam skor yalnızca eşik ve üstü bulgulardan). Bağımsız test kümesi ölçülene kadar sözlük, skorlayıcı ve skor sabitleri DEĞİŞMEYECEK.",
+  "detection_files": {
+    "src/workflow/reader.py": "ff451578ebc1509a7abd6ab7192ffd8ca147ff367c0009e3d1e825a5feb7896e",
+    "src/workflow/ocr.py": "06050d7b539526ac12713a2e91aa046a189b17f889716649cba45d8909350a0f",
+    "src/workflow/cleaner.py": "616f251fae780162e34635515aa7cae6f81ba7f19d0f5c4747b8e25776cb431a",
+    "src/workflow/segmenter.py": "f2fdf604509b17ecac45a3903efe7d59216b8713b9ae953d3662d09d337d6221",
+    "src/workflow/scanner.py": "29312a816399591b367942a89d09d3f2e7cf81e13276c4da07686439e9fce339",
+    "src/workflow/perspective.py": "eba4a4d9f42b2eb5c172aba4649705b831e4a24844f7270c37a0f3161e2f1a08",
+    "src/workflow/extractor.py": "6eb4e5c66e08c3e69eb04754248280944b62b91790ca7fa1b97a9f043ded4218",
+    "src/workflow/pipeline.py": "84d0002d95a76f031286127211d897779e61aef67a02ebcbb643ebf059243f2d",
+    "src/models.py": "413b7f6f31e99f73dbf8f78b2c72fb81ce82f4509c4d7870313f5d53b94b3807"
+  },
+  "detection_constants_sha256": "feb9db320f0957cef9df01ccb9cdb467543e7c76ad881189659ceb081d3f5b64",
+  "detection_chain_sha256": "5b0b9750f71667d70d8a1c3196b973c2dbe63e2a857bca0f3c289385cf390918",
+  "frozen_at": "2026-12-24T20:47:15",
+  "reason": "Dondurma kapsamı genişletildi: sözlük ve skorlayıcıya ek olarak bulgu çıkmasını etkileyen tespit zinciri (reader, ocr, cleaner, segmenter, scanner, perspective, extractor, pipeline, models) ve onların config sabitleri dosya dosya gerekçesiyle dondu. Sözlük v1.4 ve skor B (eşik ve üstü bulgular) değişmedi; bu dosyaların davranışı değiştirilmedi. Bağımsız test kümesi ölçülene kadar hiçbiri değişmeyecek.",
   "scoring_constants": {
     "RISK_LEVELS": [
       [
@@ -54,5 +67,58 @@
     "CLAUSE_RISK_THRESHOLD": 25.0,
     "LLM_CALL_THRESHOLD": 25.0
   },
-  "scope": "risk_lexicon.json + src/workflow/scorer.py + config.py skor sabitleri. Tarayıcı kodu (scanner.py) kapsam dışıdır."
+  "detection_files_rationale": {
+    "src/workflow/reader.py": "PDF/DOCX/TXT/görüntüden metin okur; taranmış sayfa kararı (OCR'a düşme eşiği) metni belirler",
+    "src/workflow/ocr.py": "Taranmış PDF ve telefon fotoğraflarının metnini üretir (ön işleme, Tesseract); fotoğraf ölçümünün tespitini belirler",
+    "src/workflow/cleaner.py": "Metin temizleme (sayfa no, üst/alt bilgi, satır kopmaları, OCR düzeltmeleri) ve Türkçe küçük/büyük harf (tr_lower): kurallar bu metin üzerinde çalışır",
+    "src/workflow/segmenter.py": "Maddelere/cümlelere bölme: tespit birimini (madde) ve aynı-cümle kuralını belirler",
+    "src/workflow/scanner.py": "Regex taraması, olumsuz fiil ayıklama, karşı kanıt, `suppresses_positives`, taraf kısıtlaması: bulguyu üreten çekirdek",
+    "src/workflow/perspective.py": "Cümle öznesi / kullanıcı tarafı: fesih ve yenileme bulgularının sayılıp sayılmayacağını belirler",
+    "src/workflow/extractor.py": "Tutar/süre/tarih/oran çıkarımı: skordaki değer bonusunu (ext) besler",
+    "src/workflow/pipeline.py": "Adımların sırası ve birleşimi (oku → temizle → böl → tara → çıkar → skorla), sözleşme türü",
+    "src/models.py": "Bulgu/eşleşme modelleri; `positive_matches`, `has_negative`, `counts_toward_score` skor hesabına girer"
+  },
+  "detection_constants": {
+    "CATEGORIES": [
+      "tek_tarafli_fesih",
+      "cezai_sart",
+      "sorumluluk_reddi",
+      "otomatik_yenileme",
+      "gizlilik_rekabet_yasagi"
+    ],
+    "LEVEL_ORDER": {
+      "düşük": 0,
+      "orta": 1,
+      "yüksek": 2,
+      "kritik": 3
+    },
+    "DEFAULT_PERSPECTIVE": "zayif",
+    "PERSPECTIVES": {
+      "zayif": "Kiracı / çalışan / abone (zayıf taraf)",
+      "guclu": "Kiraya veren / işveren / şirket (güçlü taraf)"
+    },
+    "MAX_PARAGRAPH_CHARS": 1200,
+    "MIN_CLAUSE_CHARS": 15,
+    "SUPPORTED_EXTENSIONS": [
+      ".pdf",
+      ".docx",
+      ".txt",
+      ".jpg",
+      ".jpeg",
+      ".png"
+    ],
+    "IMAGE_EXTENSIONS": [
+      ".jpg",
+      ".jpeg",
+      ".png"
+    ],
+    "OCR_LANG": "tur+eng",
+    "OCR_REQUIRED_LANG": "tur",
+    "OCR_TESSERACT_CONFIG": "--oem 3 --psm 6",
+    "OCR_DPI": 300,
+    "OCR_MIN_PAGE_CHARS": 30,
+    "OCR_MAX_PAGES": 30,
+    "OCR_MAX_IMAGE_PIXELS": 50000000
+  },
+  "scope": "risk_lexicon.json + scorer.py + skor sabitleri + TESPİT ZİNCİRİ (reader, ocr, cleaner, segmenter, scanner, perspective, extractor, pipeline, models) + onların config sabitleri. Kapsam dışı: src/agents (açıklama; skoru değiştiremez), src/tools (RAG/LLM), src/report, src/human, src/evaluation (ölçüm aracı), src/utils.py, app.py, cli.py, src/compare.py — bunlar bulgu üretmez/skoru etkilemez. Harici kütüphane sürümleri (pdfplumber, python-docx, Tesseract vb.) dondurulmaz."
 }

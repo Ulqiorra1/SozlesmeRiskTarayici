@@ -637,11 +637,27 @@ C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemed
 
 <!-- EVAL-THRESHOLDS:END -->
 
-### 9.6b Sözlük ve skorlayıcının dondurulması
+### 9.6b Sözlük, skorlayıcı ve tespit zincirinin dondurulması
 
-Bağımsız test kümesi ölçülene kadar **risk sözlüğü, skorlayıcı ve skor sabitleri değişmez.** `data/labels/dondurulmus_surum.json` şunları kaydeder: sözlük sürümü ve sha256, `src/workflow/scorer.py` sha256, skor sabitlerinin (`config.py`: eşik, doygunluk, çarpan, bonus, seviye, kur) sha256'sı, dondurma zamanı ve gerekçesi. Hash'ler satır sonundan bağımsızdır (Windows'ta CRLF'e dönen klonlar sahte fark üretmez). Tarayıcı kodu (`scanner.py`) kapsam dışıdır.
+Bağımsız test kümesi ölçülene kadar **bir sözleşmeden bulgu çıkmasını ve skorunu belirleyen her şey değişmez.** `data/labels/dondurulmus_surum.json` şunları kaydeder: sözlük sürümü ve sha256, `scorer.py` sha256, skor sabitleri sha256'sı, **tespit zinciri** (aşağıdaki dosyalar, tek tek sha256 ve gerekçesiyle) ve onların kullandığı `config.py` sabitlerinin sha256'sı, dondurma zamanı ve gerekçesi. Hash'ler satır sonundan bağımsızdır (Windows'ta CRLF'e dönen klonlar sahte fark üretmez).
 
-- Her değerlendirme raporunun başında “Dondurulan sürüm” satırı sürümü ve hash'leri yazar; fark varsa **⚠️ uyarı** verir ve test ölçümü bağımsız sayılamaz.
+| Dondurulan dosya | Neden |
+|---|---|
+| `data/risk_lexicon.json`, `src/workflow/scorer.py`, skor sabitleri | Kurallar, ağırlıklar, eşik ve skor formülü |
+| `src/workflow/scanner.py` | Regex taraması, olumsuz fiil ayıklama, karşı kanıt, `suppresses_positives`, taraf kısıtlaması: bulguyu üreten çekirdek |
+| `src/workflow/segmenter.py` | Maddelere/cümlelere bölme: tespit birimi ve “aynı cümle” kuralı |
+| `src/workflow/cleaner.py` | Metin temizleme ve Türkçe harf dönüşümü (`tr_lower`): kurallar temizlenmiş metinde çalışır |
+| `src/workflow/reader.py`, `src/workflow/ocr.py` | PDF/DOCX/TXT okuma ve OCR (taranmış sayfa kararı, fotoğraf ön işleme): kurallara giren metni üretir; fotoğraf ölçümü ocr.py'ye bağlıdır |
+| `src/workflow/perspective.py` | Cümle öznesi / kullanıcı tarafı: fesih ve yenileme bulgularının sayılıp sayılmayacağı |
+| `src/workflow/extractor.py` | Tutar/süre/oran çıkarımı: skordaki değer bonusunu besler |
+| `src/workflow/pipeline.py` | Adımların sırası, sözleşme türü |
+| `src/models.py` | `positive_matches`, `has_negative`, `counts_toward_score` skor hesabına girer |
+| `config.py` sabitleri | `CATEGORIES`, `LEVEL_ORDER`, `DEFAULT_PERSPECTIVE`, `PERSPECTIVES`, `MAX_PARAGRAPH_CHARS`, `MIN_CLAUSE_CHARS`, `SUPPORTED_EXTENSIONS`, `IMAGE_EXTENSIONS`, `OCR_*` (dil, DPI, sayfa/piksel sınırı, Tesseract ayarı) |
+
+Kapsam **dışı** (neden): `src/agents` (açıklama ve ikinci görüş; skoru değiştiremez, orkestratör denetler), `src/tools` (RAG/LLM), `src/report`, `src/human`, `src/evaluation` (ölçüm aracı; tespit değil), `src/utils.py`, `app.py`, `cli.py`, `src/compare.py` (workflow zincirinde yok). Harici kütüphane sürümleri (pdfplumber, python-docx, Tesseract vb.) dondurulmaz; farklı sürüm farklı metin çıkarabilir.
+
+- Zincirin **tam** olduğu bir testle doğrulanır: `import src.workflow.pipeline` ile yüklenen her `src` modülü dondurulmuş olmalıdır; yeni bir tespit dosyası eklenirse test düşer.
+- Her değerlendirme raporunun başında “Dondurulan sürüm” satırı sürümü ve hash'leri yazar; fark varsa **⚠️ uyarı** verir (hangi dosya değiştiği adıyla yazılır) ve test ölçümü bağımsız sayılmaz.
 - `tests/test_freeze.py` dondurulmuş hash'leri güncel dosyalarla karşılaştırır; bilerek değişiklik yapıldıysa test düşer.
 - Denetim / yeniden dondurma: `python -m src.evaluation.freeze check` · `python -m src.evaluation.freeze write --reason "…"` (yeniden dondurmak, o ana kadarki test sonuçlarını “yanmış” sayar).
 
@@ -653,13 +669,13 @@ Bağımsız test kümesi ölçülene kadar **risk sözlüğü, skorlayıcı ve s
 
 #### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
 
-Tarih: 2026-12-24T20:13:23 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-24T20:47:24 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
 - **Sözlük:** sürüm 1.4 (sha256 b9bf7081d675…)
-- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
+- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)
 
 ##### Genel sonuçlar (mikro; makro = desteği > 0 kategorilerin ortalaması)
 
@@ -735,7 +751,7 @@ Hocanın belgesindeki kaçan ve yanlış alarm veren ifadeler, benzer yeni örne
 
 - **Önce:** sözlük v1.1 (sha256 0e70d80b9ce5…), B için τ = 0.0
 - **Sonra:** sözlük v1.4 (sha256 b9bf7081d675…), B için τ = 0.0
-- **Dondurulan sürüm (şu an):** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
+- **Dondurulan sürüm (şu an):** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)
 - Bootstrap: 1000 örneklem, %95, tohum 42. Madde puanı eşiği: 25 (değiştirilmedi).
 - ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; **bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları iyimsektir ve **genellenemez**. Küçük örneklem: kategori başına 3–11 pozitif; aralıklar geniştir.
 
@@ -782,13 +798,13 @@ Cümle bazlı durum (hocanın 5 örneği dahil) ve hâlâ yanlış çıkanların
 
 #### Değerlendirme sonuçları — TEST (bağımsız) kümesi
 
-Tarih: 2026-12-24T20:13:24 · Belge: 0 · Etiketli birim: 0 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-24T20:47:25 · Belge: 0 · Etiketli birim: 0 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
 - **Sözlük:** sürüm 1.4 (sha256 b9bf7081d675…)
-- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:13:20)
+- **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)
 
 Bu kümede etiketli sözleşme yok; **hiçbir yapı ölçülmedi**.
 
