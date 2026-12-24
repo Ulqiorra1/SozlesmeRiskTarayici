@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "description": "Sözleşme Risk Tarayıcı risk sözlüğü. Desenler tr_lower() ile küçültülmüş metne IGNORECASE|UNICODE bayraklarıyla uygulanır.",
   "categories": {
     "tek_tarafli_fesih": {
@@ -107,6 +107,11 @@
           "id": "TTF-N03",
           "pattern": "(kiracı|işçi|abone|kullanıcı|müşteri)\\w*\\s+(de\\s+)?aynı\\s+(şartlar|koşullar|haklar)\\w*|karşılıklı\\s+olarak\\s+fesh|cayma\\s+hakkına\\s+sahip",
           "description": "Karşı tarafa da eşit fesih hakkı / tüketicinin cayma hakkı"
+        },
+        {
+          "id": "TTF-N04",
+          "pattern": "karşılıklı\\s+(olarak\\s+)?(anlaş\\w*|mutabakat\\w*|rıza\\w*)(?![^.;]{0,25}(olmaksızın|olmadan|aranmaksızın|aranmadan|gerekmeksizin))|tarafların\\s+(karşılıklı\\s+)?(anlaşması|mutabakatı|rızası)\\w*(?![^.;]{0,25}(olmaksızın|olmadan|aranmaksızın|aranmadan))",
+          "description": "İki taraflılık işareti: karşılıklı anlaşma / mutabakat ile sona erme ('karşılıklı anlaşma olmaksızın' hariç)"
         }
       ],
       "amplifiers": [
@@ -257,6 +262,11 @@
           "id": "CS-N03",
           "pattern": "(tbk|borçlar\\s+kanunu)\\w*\\s*(m\\.|madde|md\\.)?\\s*182|(hâkim|hakim)\\w*\\s+[^.;]{0,30}indiril",
           "description": "Fahiş cezanın indirilebileceğinin kabulü"
+        },
+        {
+          "id": "CS-N04",
+          "pattern": "(cezai\\s+şart|ceza|cayma\\s+bedel|fesih\\s+bedel|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedel|ücret|tazminat)|tazminat)\\w*\\s+(herhangi\\s+bir\\s+)?(ödemeden|ödemeksizin|ödenmeksizin)|(herhangi\\s+bir|ek\\s+bir|ayrıca\\s+bir)\\s+(ücret|bedel|ceza|tazminat|cayma\\s+bedel)\\w*\\s+(alınmaz|talep\\s+edilmez|tahsil\\s+edilmez|ödenmez|istenmez)|(cezai\\s+şart|ceza|cayma\\s+bedel|fesih\\s+bedel|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedel|ücret|tazminat)|tazminat)\\w*[^.;]{0,30}(alınmaz|tahsil\\s+edilmez|istenmez)",
+          "description": "Kullanıcı lehine: ceza / cayma bedeli / tazminat 'ödemeden', 'ödemeksizin' ya da 'alınmaz' (ceza adına bağlı; 'kira bedelini ödemeden' gibi ödememe halini kapsamaz)"
         }
       ],
       "amplifiers": [
@@ -379,6 +389,11 @@
           "id": "OY-N03",
           "pattern": "tüfe|tüketici\\s+fiyat\\s+endeksi|on\\s+iki\\s+aylık\\s+ortalama",
           "description": "Artışın TÜFE ile sınırlanması"
+        },
+        {
+          "id": "OY-N04",
+          "pattern": "tarafların\\s+(yeni\\s+bir\\s+)?(yazılı\\s+)?(anlaşması|mutabakatı|onayı|rızası)\\w*(?![^.;]{0,25}(olmaksızın|olmadan|aranmaksızın|aranmadan|aranmaz|gerekmez))",
+          "description": "İki taraflılık işareti: yenileme tarafların yeni anlaşmasına bağlı"
         }
       ],
       "amplifiers": [
@@ -547,6 +562,11 @@
           "id": "SR-N03",
           "pattern": "kusurları\\s+oranında|kusurlarıyla\\s+orantılı|kusuru\\s+oranında",
           "description": "Kusura orantılı sorumluluk"
+        },
+        {
+          "id": "SR-N04",
+          "pattern": "(her\\s+iki\\s+taraf|taraflardan\\s+her\\s+biri|tarafların\\s+her\\s+biri|taraflar)\\b,?\\s+(?:(?!şirket|işveren|satıcı|sağlayıcı|operatör|kiraya|mal\\s+sahibi|ev\\s+sahibi)[^\\s.;]+\\s+){0,12}?(sorumlu\\s+tutulamaz|mesul\\s+tutulamaz|sorumlu\\s+olmaz|sorumlu\\s+değildir)",
+          "description": "Karşılıklı sorumsuzluk: özne 'taraflar' (güçlü taraf adı geçmiyorsa); öngörülemeyen olaylar gibi dar mücbir sebep"
         }
       ],
       "amplifiers": [

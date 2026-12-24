@@ -82,3 +82,69 @@ def test_user_benefit_cancellation_is_not_auto_renewal(lexicon):
 def test_lexicon_version_bumped_and_weights_intact(lexicon):
     assert lexicon.version != "1.1"
     assert sum(c.weight for c in lexicon.categories.values()) == 100
+
+
+# ----------------------------------------------------------------------
+# 1c: karşı kanıt ("ödemeden", "ödemeksizin", "bedel alınmaz", "karşılıklı", "taraflardan her biri")
+# ----------------------------------------------------------------------
+@pytest.mark.parametrize("sentence, category", [
+    ("Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.", "cezai_sart"),   # hoca
+    ("Cayma halinde herhangi bir ücret alınmaz.", "cezai_sart"),
+    ("Taahhüt sonrası ayrılan aboneden cayma bedeli alınmaz.", "cezai_sart"),
+    ("Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.", "tek_tarafli_fesih"),   # hoca
+    ("Taraflar, karşılıklı mutabakatla sözleşmeye son verebilir.", "tek_tarafli_fesih"),
+    ("Sözleşme süre sonunda ancak tarafların yeni bir yazılı anlaşmasıyla yenilenir.", "otomatik_yenileme"),
+    ("Taraflar, öngörülemeyen ve kaçınılamayan olaylar nedeniyle yükümlülüklerini yerine getirememekten sorumlu tutulamaz.", "sorumluluk_reddi"),
+])
+def test_two_sidedness_and_user_benefit_markers_lower_the_score(lexicon, sentence, category):
+    assert category not in flagged(lexicon, sentence)
+
+
+# BİLİNEN SINIRLILIK: ceza terimi tam ağırlıkta (1,0) eşleşirse karşı kanıt puanı yalnızca yarıya indirir
+# (100 × 0,5 taban → 25) ve 25 eşiğinde madde yine "riskli" kalır. Çözüm skorlayıcıda/eşikte (sözlük dışı);
+# bu yüzden xfail(strict): düzelirse test uyarı verir. Test silinmedi, gevşetilmedi.
+@pytest.mark.xfail(strict=True, reason="karşı kanıt puanı yarıya indirir (50→25) ama eşik 25: sınırda kalıyor")
+@pytest.mark.parametrize("sentence", [
+    "Kiracı, herhangi bir cezai şart ödemeksizin sözleşmeyi sona erdirebilir.",
+    "Abone, erken fesih bedeli ödemeden hizmeti iptal edebilir.",
+])
+def test_known_limitation_full_weight_penalty_term_stays_borderline(lexicon, sentence):
+    assert "cezai_sart" not in flagged(lexicon, sentence)
+
+
+@pytest.mark.parametrize("sentence, category", [
+    # K türü (dev): söz konusu sözcük var ama madde gerçekten riskli
+    ("Kiracı, kira bedelini ödemeden tahliye ederse üç aylık kira bedeli tutarında cezai şartı ayrıca öder.", "cezai_sart"),
+    ("Karşılıklı olarak kabul edilmiştir ki kiracı erken çıkarsa kalan sürenin kira bedelinin tamamını ve ek olarak üç aylık kirayı ceza olarak öder.", "cezai_sart"),
+    ("Her iki taraf da sözleşmeyi feshedebilir; ancak kiracı fesih halinde cayma bedeli olarak altı aylık kira bedelini öder.", "cezai_sart"),
+    ("İlk ay bedel alınmaz; ancak taahhüt süresi dolmadan ayrılan abone, indirim tutarının tamamını cezai şart olarak öder.", "cezai_sart"),
+    ("Taraflardan her biri sözleşmeyi feshedebilir; ancak işveren dilediği zaman bildirimsiz feshedebilirken çalışan ancak işverenin yazılı onayıyla ayrılabilir.", "tek_tarafli_fesih"),
+    # dev'de OLMAYAN yeni varyantlar: karşı kanıt sözcüğü gerçek riski gizlememeli
+    ("Abone, ücreti ödemeden ayrılırsa kalan ayların ücretinin tamamını ve ayrıca cayma bedelini öder.", "cezai_sart"),
+    ("Kiracı depozitoyu ödemeden anahtarı teslim ederse sözleşme bedelinin yarısı tutarında ceza ödemeyi kabul eder.", "cezai_sart"),
+    ("Aboneye ilk üç ay bedel alınmaz; taahhüt dolmadan ayrılırsa kalan ayların bedeli cezai şart olarak tahsil edilir.", "cezai_sart"),
+    ("İşveren, karşılıklı anlaşma aranmaksızın dilediği zaman iş sözleşmesini feshedebilir.", "tek_tarafli_fesih"),
+    ("Taraflardan her biri feshedebilir; ancak şirket hiçbir sebep göstermeden ve bildirimsiz feshedebilir.", "tek_tarafli_fesih"),
+    ("Taraflar anlaşmıştır ki şirket hiçbir koşulda sorumlu tutulamaz.", "sorumluluk_reddi"),
+    ("Taraflar bu sözleşmeyi imzalar; şirket hiçbir şekilde sorumluluk kabul etmez.", "sorumluluk_reddi"),
+    ("Sözleşme, tarafların yeni bir anlaşması aranmaksızın kendiliğinden yenilenir.", "otomatik_yenileme"),
+])
+def test_counter_evidence_does_not_hide_real_risk(lexicon, sentence, category):
+    assert category in flagged(lexicon, sentence)
+
+
+def test_counter_evidence_only_halves_never_removes_matches(lexicon):
+    """Karşı kanıt puanı düşürür ama eşleşmeyi silmez (açıklamada görünür kalır)."""
+    result = run_workflow(None, lexicon, text="MADDE 1 – HÜKÜM\nAbone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.")
+    cs = next(f for f in result.findings if f.category == "cezai_sart")
+    assert cs.has_negative and cs.clause_score < RISKY
+    assert any(m.rule_id == "CS-N04" for m in cs.matches)
+
+
+def test_hocas_five_examples_final_state(lexicon):
+    """Hocanın 5 cümlesi: 3 kaçan artık bulunur, 2 yanlış alarm artık eşiğin altında."""
+    assert "otomatik_yenileme" in flagged(lexicon, "Üyelik, kullanıcı iptal etmediği sürece kendiliğinden devam eder.")
+    assert "sorumluluk_reddi" in flagged(lexicon, "Satıcının toplam sorumluluğu hiçbir durumda alıcının ödediği bedeli aşamaz.")
+    assert "gizlilik_rekabet_yasagi" in flagged(lexicon, "Çalışan, öğrendiği her türlü ticari bilgiyi süresiz olarak üçüncü kişilerle paylaşmayacaktır.")
+    assert flagged(lexicon, "Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.") == set()
+    assert flagged(lexicon, "Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.") == set()
