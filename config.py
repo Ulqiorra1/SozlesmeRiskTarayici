@@ -161,7 +161,7 @@ RAG_WORD_WEIGHT = 0.5
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b-instruct")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:4b")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
@@ -192,7 +192,7 @@ MODES = ["regex", "regex_rag", "regex_rag_llm"]
 MODE_LABELS = {
     "regex": "Yalnızca regex",
     "regex_rag": "Regex + RAG",
-    "regex_rag_llm": "Regex + RAG + LLM (önerilen)",
+    "regex_rag_llm": "Regex + RAG + LLM",
 }
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")

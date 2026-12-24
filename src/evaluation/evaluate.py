@@ -70,7 +70,7 @@ SHORT = {"regex": "A", "regex_rag": "B", "regex_rag_llm": "C"}
 
 
 def mode_label(mode: str) -> str:
-    return config.MODE_LABELS[mode].replace(" (önerilen)", "")
+    return config.MODE_LABELS[mode]
 
 
 # ==========================================================================

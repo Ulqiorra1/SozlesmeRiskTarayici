@@ -107,7 +107,7 @@ Giriş kanalları: PDF • Word (DOCX) • taranmış PDF / fotoğraf (OCR) • 
 |---|---|
 | `regex` | Yalnızca workflow + hazır açıklama metinleri |
 | `regex_rag` | + Araştırmacı ajan (hukuki dayanak) |
-| `regex_rag_llm` (önerilen) | + Araştırmacı + Açıklayıcı (LLM) + Denetçi |
+| `regex_rag_llm` | + Araştırmacı + Açıklayıcı (LLM) + Denetçi |
 
 **Risk seviyeleri** (`config.RISK_LEVELS`, tek yerden değiştirilebilir):
 
@@ -190,7 +190,7 @@ cp .env.example .env
 | Değişken | Açıklama |
 |---|---|
 | `LLM_PROVIDER` | `ollama` (yerel, önerilen), `openai` (OpenAI-uyumlu API) veya `none` |
-| `OLLAMA_HOST`, `OLLAMA_MODEL` | Varsayılan `http://localhost:11434`, `qwen2.5:7b-instruct` |
+| `OLLAMA_HOST`, `OLLAMA_MODEL` | Varsayılan `http://localhost:11434`, `qwen3:4b` |
 | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI, Groq, LM Studio vb. uyumlu uç noktalar |
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `TESSERACT_CMD` | Tesseract OCR programının tam yolu. Boşsa önce PATH'te, sonra `C:\Program Files\Tesseract-OCR\tesseract.exe` yolunda aranır (bkz. [OCR kurulumu](#4-ocr-kurulumu-taranmış-pdf-ve-fotoğraflar)). |
@@ -205,7 +205,7 @@ cp .env.example .env
 2. Modeli indirin:
 
 ```bash
-ollama pull qwen2.5:7b-instruct
+ollama pull qwen3:4b
 ```
 
 3. Sunucuyu başlatın (masaüstü uygulaması zaten başlatıyorsa gerekmez):
@@ -214,7 +214,7 @@ ollama pull qwen2.5:7b-instruct
 ollama serve
 ```
 
-Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0`, `seed=42`, düşünme modu kapalı (`think=false`; desteklemeyen modelde sorun çıkarmaz) ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.sqlite3` içinde (SQLite, atomik yazım) önbelleğe alınır; anahtar sağlayıcı + model + temperature + seed + istemlerdir. **Yalnızca şemayı geçen yanıtlar** yazılır; şema hatasında 1 kez yeniden istenir. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır. Toplam LLM süresi bir taramada en fazla **180 sn**'dir; **3 ardışık hatadan sonra devre kesici** açılır ve kalan maddeler hazır metinle açıklanır (arayüzde uyarı gösterilir). Her yapay zekâ açıklamasının yanında “Yapay zekâ açıklaması yanlış olabilir, hukuki tavsiye değildir.” uyarısı yazar.
+Alternatif modeller: `qwen2.5:7b-instruct`, `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0`, `seed=42`, düşünme modu kapalı (`think=false`; desteklemeyen modelde sorun çıkarmaz) ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.sqlite3` içinde (SQLite, atomik yazım) önbelleğe alınır; anahtar sağlayıcı + model + temperature + seed + istemlerdir. **Yalnızca şemayı geçen yanıtlar** yazılır; şema hatasında 1 kez yeniden istenir. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır. Toplam LLM süresi bir taramada en fazla **180 sn**'dir; **3 ardışık hatadan sonra devre kesici** açılır ve kalan maddeler hazır metinle açıklanır (arayüzde uyarı gösterilir). Her yapay zekâ açıklamasının yanında “Yapay zekâ açıklaması yanlış olabilir, hukuki tavsiye değildir.” uyarısı yazar.
 
 **Prompt injection koruması:** Madde başlığı ve metni, her çağrıda rastgele üretilen bir etiketin (`<madde_a83f19c0d2e4>`) içine ve temizlenmiş olarak konur; büyük/küçük harf fark etmeksizin tüm “madde” etiketleri ve `<`/`>` işaretleri etkisizleştirilir. LLM çıktısı ise Markdown/HTML olarak yorumlanmaz (arayüzde `st.text`, raporda `html.escape`).
 
@@ -949,7 +949,7 @@ sudo apt install tesseract-ocr tesseract-ocr-tur
 (İsteğe bağlı, LLM için) ayrı bir terminalde:
 
 ```bash
-ollama pull qwen2.5:7b-instruct
+ollama pull qwen3:4b
 ```
 
 ```bash
@@ -961,8 +961,8 @@ ollama serve
 | Sorun | Neden / Çözüm |
 |---|---|
 | Kenar çubuğunda “🔴 Bağlı değil — Ollama'ya bağlanılamadı” | Ollama çalışmıyor. `ollama serve` ile başlatın, `OLLAMA_HOST` değerini kontrol edin, sonra arayüzde **🔄 Bağlantıyı yeniden dene**'ye basın. Sistem bu arada hazır metinlerle çalışmaya devam eder. |
-| “Ollama çalışıyor ama '…' modeli yüklü değil” | `ollama pull qwen2.5:7b-instruct` (veya `.env` içindeki `OLLAMA_MODEL`) çalıştırın. |
-| LLM yanıtları çok yavaş / zaman aşımı | 7B model CPU'da yavaş olabilir; daha küçük bir model seçin veya `config.LLM_TIMEOUT_SECONDS` değerini artırın. Yanıtlar önbelleğe alındığı için ikinci tarama hızlıdır. |
+| “Ollama çalışıyor ama '…' modeli yüklü değil” | `ollama pull qwen3:4b` (veya `.env` içindeki `OLLAMA_MODEL`) çalıştırın. |
+| LLM yanıtları çok yavaş / zaman aşımı | Model CPU'da yavaş olabilir; daha küçük bir model seçin veya `config.LLM_TIMEOUT_SECONDS` değerini artırın. Yanıtlar önbelleğe alındığı için ikinci tarama hızlıdır. |
 | `ModuleNotFoundError: No module named 'src'` veya `'config'` | Komutları **proje kök klasöründen** çalıştırın (`python cli.py …`, `streamlit run app.py`, `python -m src.evaluation.evaluate`). Sanal ortamın etkin olduğundan emin olun. |
 | `ModuleNotFoundError: No module named 'sklearn'` vb. | `pip install -r requirements.txt` komutunu sanal ortam etkinken tekrar çalıştırın. |
 | Üretilen PDF'te Türkçe karakterler bozuk (■ veya ?) | DejaVuSans bulunamamış. `pip install matplotlib` ile font kopyasını edinin ya da sisteme DejaVu fontlarını kurun, sonra örnek veriyi yeniden üretin. |
