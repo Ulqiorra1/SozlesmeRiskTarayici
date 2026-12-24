@@ -17,8 +17,9 @@ from dataclasses import dataclass, field
 from typing import Any, Sequence
 
 import config
+from src.evaluation.checkpoint import Checkpoint
 from src.models import Clause
-from src.tools.llm_client import LLMClient, LLMError
+from src.tools.llm_client import LLMClient, LLMConnectionError, LLMError, LLMInvalidResponse, LLMTimeout
 from src.tools.prompts import RETRY_SUFFIX, build_classifier_prompt
 from src.workflow.cleaner import tr_lower
 
@@ -53,12 +54,17 @@ class JudgeRun:
     calls: int = 0
     seconds: float = 0.0
     aborted: bool = False                                        # devre kesici açıldı
+    errors: dict[int, str] = field(default_factory=dict)         # madde id → "timeout" | "invalid" | "error"
 
 
 class LLMJudge:
     """Maddeleri tek tek LLM'e sorar."""
 
-    def __init__(self, llm: LLMClient, max_consecutive_failures: int = config.LLM_MAX_CONSECUTIVE_FAILURES) -> None:
+    def __init__(self, llm: LLMClient, max_consecutive_failures: int | None = None,
+                 checkpoint: Checkpoint | None = None) -> None:
+        """Ölçümde devre kesici KAPALIDIR (`max_consecutive_failures=None`): her madde sorulur. Çağrı başına
+        zaman aşımı (`llm.timeout`) geçerlidir. `checkpoint` verilirse yanıtlar diske yazılır ve yeniden kullanılır."""
+        self.checkpoint = checkpoint
         # Kopya: çağıranın (örn. arayüzün) paylaşılan istemcisinin önbelleği kapanmasın
         self.llm = copy.copy(llm)
         self.llm.cache = None  # değerlendirme modunda önbellek KAPALI
@@ -73,6 +79,8 @@ class LLMJudge:
 
     def classify(self, clause: Clause, contract_type: str) -> set[str]:
         system, user = build_classifier_prompt(self.categories, clause.label, clause.text, contract_type)
+        if self.checkpoint is not None:
+            return self.checkpoint.ask(self.llm, "classify", system, user, parse_categories, RETRY_SUFFIX)
         value, _ = self.llm.generate_validated(
             system, user, lambda data, raw: parse_categories(data, raw), RETRY_SUFFIX
         )
@@ -82,6 +90,7 @@ class LLMJudge:
         run = JudgeRun()
         consecutive = 0
         t0 = time.perf_counter()
+        recorded = self.checkpoint.seconds if self.checkpoint else 0.0
         for i, clause in enumerate(clauses):
             if run.aborted:
                 run.failed.append(clause.id)
@@ -90,12 +99,17 @@ class LLMJudge:
             try:
                 run.verdicts[clause.id] = self.classify(clause, contract_type)
                 consecutive = 0
+            except LLMConnectionError:
+                raise  # sunucu yoksa ölçüm durur; maddeler sessizce "cevapsız" sayılmaz
             except LLMError as exc:
+                run.errors[clause.id] = ("timeout" if isinstance(exc, LLMTimeout)
+                                         else "invalid" if isinstance(exc, LLMInvalidResponse) else "error")
                 run.failed.append(clause.id)
                 consecutive += 1
                 logger.warning("LLM yargısı alınamadı (madde %s): %s", clause.id, exc)
-                if consecutive >= self.max_consecutive_failures:
+                if self.max_consecutive_failures is not None and consecutive >= self.max_consecutive_failures:
                     run.aborted = True
                     logger.error("Ardışık %d LLM hatası; kalan maddeler için LLM çağrılmayacak.", consecutive)
-        run.seconds = time.perf_counter() - t0
+        # Kontrol noktasında süre, okuma süresi değil kayıtlı çağrı süresidir
+        run.seconds = self.checkpoint.seconds - recorded if self.checkpoint else time.perf_counter() - t0
         return run

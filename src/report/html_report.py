@@ -136,6 +136,7 @@ def render_finding_card(finding: Finding) -> str:
     if finding.llm_opinion:
         op = finding.llm_opinion
         llm = (
+            f'<div class="warn">{_e(config.LLM_OUTPUT_WARNING)}</div>'
             f"{badge_html(op.level)} Riskli mi: <b>{'Evet' if op.is_risky else 'Hayır'}</b> "
             f"<small>({_e(op.provider)})</small><div>{_e(op.explanation)}</div>"
             + (f"<div><b>Öneri:</b> {_e(op.suggestion)}</div>" if op.suggestion else "")

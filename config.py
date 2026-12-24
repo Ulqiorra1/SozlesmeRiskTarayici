@@ -172,7 +172,7 @@ EXTERNAL_API_WARNING = (
     "Seçili yapay zekâ sağlayıcısı harici bir API: sözleşme maddeleri bu bilgisayardan çıkıp "
     "üçüncü taraf bir sunucuya gönderilecek."
 )
-LLM_TEMPERATURE = 0.1
+LLM_TEMPERATURE = 0.0
 # Bir taramadaki tüm LLM çağrılarının toplam süre sınırı (sn); aşılırsa kalan maddeler hazır metinle açıklanır
 LLM_TOTAL_BUDGET_SECONDS = 180
 # Bu kadar ardışık LLM hatasından sonra devre kesici açılır (kalan maddeler hazır metinle açıklanır)
@@ -217,6 +217,8 @@ OCR_MAX_IMAGE_PIXELS = 50_000_000
 
 # Tek ve kısa hukuki uyarı (arayüzde, raporda ve CLI'da yalnızca bu sabit kullanılır)
 DISCLAIMER = "Hukuki tavsiye içermez."
+# LLM çıktısının gösterildiği her yerde açıklamanın yanında yazılır
+LLM_OUTPUT_WARNING = "Yapay zekâ açıklaması yanlış olabilir, hukuki tavsiye değildir."
 
 if __name__ == "__main__":
     assert DEFAULT_PERSPECTIVE in PERSPECTIVES

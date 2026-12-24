@@ -1,6 +1,6 @@
 {
   "rag_min_raw_similarity": 0.0,
-  "llm_veto_max_score": null,
+  "llm_veto_max_score": 30.0,
   "selected_on": "dev",
   "selected_at": "2026-12-24T20:13:23",
   "criterion": "dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale)",
@@ -190,6 +190,64 @@
       "n_pred": 1
     }
   ],
-  "llm_grid": null,
-  "llm_model": null
+  "llm_grid": [
+    {
+      "veto_max_score": 0.0,
+      "precision": 0.5172413793103449,
+      "recall": 0.967741935483871,
+      "f1": 0.6741573033707866,
+      "n_pred": 116
+    },
+    {
+      "veto_max_score": 30.0,
+      "precision": 0.5217391304347826,
+      "recall": 0.967741935483871,
+      "f1": 0.6779661016949152,
+      "n_pred": 115
+    },
+    {
+      "veto_max_score": 40.0,
+      "precision": 0.5217391304347826,
+      "recall": 0.967741935483871,
+      "f1": 0.6779661016949152,
+      "n_pred": 115
+    },
+    {
+      "veto_max_score": 50.0,
+      "precision": 0.5217391304347826,
+      "recall": 0.967741935483871,
+      "f1": 0.6779661016949152,
+      "n_pred": 115
+    },
+    {
+      "veto_max_score": 60.0,
+      "precision": 0.5217391304347826,
+      "recall": 0.967741935483871,
+      "f1": 0.6779661016949152,
+      "n_pred": 115
+    },
+    {
+      "veto_max_score": 70.0,
+      "precision": 0.5175438596491229,
+      "recall": 0.9516129032258065,
+      "f1": 0.6704545454545455,
+      "n_pred": 114
+    },
+    {
+      "veto_max_score": 80.0,
+      "precision": 0.5132743362831859,
+      "recall": 0.9354838709677419,
+      "f1": 0.6628571428571428,
+      "n_pred": 113
+    },
+    {
+      "veto_max_score": 101.0,
+      "precision": 0.5045045045045045,
+      "recall": 0.9032258064516129,
+      "f1": 0.6473988439306358,
+      "n_pred": 111
+    }
+  ],
+  "llm_model": "ollama:qwen3:4b",
+  "llm_selected_at": "2026-12-25T00:39:02"
 }

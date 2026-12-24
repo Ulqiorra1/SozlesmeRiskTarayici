@@ -1,0 +1,74 @@
+model qwen3:4b
+warmup/load sn 3.0
+
+=== MADDE 12 : 8.2 Kiracı, sözleşme süresi dolmadan kiralananı tahliye etmek isterse kalan sürenin kira bedellerinin tamamını ve ayrıca 6 aylık kira bedeli tutarında cezai şartı defaten ödemeyi kabul ve taahhüt eder.
+
+[SINIFLANDIRMA think=False] madde 12 | {'wall': 7.227552499999547, 'in_tok': 885, 'out_tok': 147, 'done': 'stop', 'load': 0.0071956, 'think_chars': 0}
+HAM: {
+  "risky_categories": [
+    "tek_tarafli_fesih"
+  ],
+  "reason": "Madde, kiracıya kalan sürenin tamamını ve 6 aylık kira bedeli tutarında cezai şartı defaten ödemeyi kabul etmesini zorunlu kılıyor. Bu, kiracıyı gerekçesiz veya bildirimsiz fesih hakkından mahsup eder, çünkü kira sözleşmesi süresi dolmadan tahliye etmek isteyen kiracı için zorunlu bir ceza ve hizmet durdurma hakkı tanıyan hüküm içerir."
+}
+GEÇERLİ: {'tek_tarafli_fesih'}
+
+[AÇIKLAMA think=False] madde 12 cezai_sart kural=yüksek | {'wall': 10.888970599999993, 'in_tok': 2273, 'out_tok': 213, 'done': 'stop', 'load': 0.0069651, 'think_chars': 0}
+NOTLAR: ['6098 sayılı Türk Borçlar Kanunu m. 346', '6098 sayılı Türk Borçlar Kanunu m. 179–182', '6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 51) ve ilgili sektörel düzenlemeler (ör. BTK)']
+HAM: {
+  "is_risky": true,
+  "level": "kritik",
+  "explanation": "Bu madde, kiracıya erken fesih halinde kalan sürenin tüm kirasını ve ayrıca 6 aylık kira bedeli tutarında ceza yüklemektedir. TBK m. 346'a göre konut kiralarında kiracıya ait ceza bedelleri ve muacceliyet koşulları geçersizdir. Bu nedenle bu madde kiracıya çok yüksek bir yükümlülük getirir ve yasal sınırların dışına çıkabilir.",
+  "suggestion": "Cezai şartın kaldırılmasını isteyin; erken fesih halinde yalnızca kalan sürenin kira bedellerini ödemeyi kabul edin.",
+  "cited_sources": ["6098 sayılı Türk Borçlar Kanunu m. 346"]
+}
+ŞEMA: geçti
+DENETÇİ: ['ℹ️ Kural tabanlı seviye (yüksek) ile yapay zekâ seviyesi (kritik) arasında bir kademe fark var.']
+
+=== MADDE 11 : MADDE 8 – FESİH
+8.1 Kiraya Veren, herhangi bir gerekçe göstermeksizin ve tazminat ödemeksizin, 7 (yedi) gün önceden bildirimde bulunarak sözleşmeyi tek taraflı olarak feshedebilir.
+
+[SINIFLANDIRMA think=False] madde 11 | {'wall': 7.222085100000186, 'in_tok': 878, 'out_tok': 155, 'done': 'stop', 'load': 0.0075736, 'think_chars': 0}
+HAM: {
+  "risky_categories": [
+    "tek_tarafli_fesih"
+  ],
+  "reason": "Kiraya Veren, herhangi bir gerekçe göstermeksizin ve tazminat ödemeksizin, 7 (yedi) gün önceden bildirimde bulunarak sözleşmeyi tek taraflı olarak feshedebilir. Bu hüküm, kiracı (zayıf taraf) aleyhine, sadece kiracıya ait olmayan bir tarafın (Kiraya Veren) gerekçe göstermeden ve tazminat ödemeksizin sözleşmeyi tek taraflı feshetmesini sağlar."
+}
+GEÇERLİ: {'tek_tarafli_fesih'}
+
+[AÇIKLAMA think=False] madde 11 tek_tarafli_fesih kural=kritik | {'wall': 13.918656400000145, 'in_tok': 2209, 'out_tok': 310, 'done': 'stop', 'load': 0.0070072, 'think_chars': 0}
+NOTLAR: ['6098 sayılı Türk Borçlar Kanunu m. 347 ve 350–352', '6502 sayılı Tüketicinin Korunması Hakkında Kanun m. 5', '6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 51) ve ilgili sektörel düzenlemeler (ör. BTK)']
+HAM: {
+  "is_risky": true,
+  "level": "yüksek",
+  "explanation": "Bu madde kiraya verenin gerekçe göstermeksizin ve tazminat ödemeksizin 7 gün önceden bildirimde bulunarak sözleşmeyi tek taraflı feshedebilmesini öngörüyor. Konut ve çatılı işyeri kiralarında kanun, kiracıya en az on beş gün bildirim süresi verirken, kiraya verenin 'gerekçesiz' fesih hakkı tanıyan maddeler kiracıyı koruyan emredici hükümlerle çatışabilir. Bu durum, kiraya verenin sözleşmeyi daha kolay sona erdirmesini sağlayarak kiracıya ağır yükümlülükler yaratır.",
+  "suggestion": "Bildirim süresini kanunun belirlediği en az on beş gün olarak artırın; ayrıca gerekçe gösterilmesi gereken durumlar için ayrı bir maddede belirleyin.",
+  "cited_sources": [
+    "6098 sayılı Türk Borçlar Kanunu m. 347 ve 350–352",
+    "6502 sayılı Tüketicinin Korunması Hakkında Kanun m. 5"
+  ]
+}
+ŞEMA: geçti
+DENETÇİ: ['ℹ️ Kural tabanlı seviye (kritik) ile yapay zekâ seviyesi (yüksek) arasında bir kademe fark var.']
+
+=== MADDE 2 : MADDE 2 – KİRALANAN
+Kiralanan, İstanbul ili Kadıköy ilçesi, Örnek Mahallesi, Deneme Sokak No: 12 Daire: 8 adresinde bulunan, 3 oda 1 salondan oluşan, 120 metrekare büyüklüğündeki konuttur. Kiralanan, mesken olarak kullanılmak üzere kiralanmıştır.
+
+[SINIFLANDIRMA think=False] madde 2 | {'wall': 4.458782300000166, 'in_tok': 894, 'out_tok': 65, 'done': 'stop', 'load': 0.0065433, 'think_chars': 0}
+HAM: {
+  "risky_categories": [],
+  "reason": "Madde 2 sadece kiralanan konunun adresini ve özelliklerini tanımlar, herhangi bir risk kategorisi için zayıf tarafın (kiracı) aleyhine olan hüküm içermez."
+}
+GEÇERLİ: set()
+
+######## DÜŞÜNME AÇIK (cezai şart maddesi)
+
+[SINIFLANDIRMA think=True] madde 12 | {'wall': 65.6553144999998, 'in_tok': 877, 'out_tok': 2022, 'done': 'stop', 'load': 0.0065527, 'think_chars': 7632}
+HAM: {"risky_categories": ["cezai_sart"], "reason": "Kiracı, sözleşme süresi dolmadan tahliye etmek isterse 6 aylık kira bedeli tutarında cezai şart ödemek zorunda kalır."}
+GEÇERLİ: {'cezai_sart'}
+
+[AÇIKLAMA think=True] madde 12 cezai_sart kural=yüksek | {'wall': 121.35908949999975, 'in_tok': 2265, 'out_tok': 3514, 'done': 'stop', 'load': 0.0068977, 'think_chars': 12350}
+NOTLAR: ['6098 sayılı Türk Borçlar Kanunu m. 346', '6098 sayılı Türk Borçlar Kanunu m. 179–182', '6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 51) ve ilgili sektörel düzenlemeler (ör. BTK)']
+HAM: {"is_risky": true, "level": "kritik", "explanation": "Kiracı sözleşmeyi erken bitirmesi durumunda 6 aylık kira bedeli cezai şartı ödemek zorunda kalır. Türkiye yasalarına göre bu ceza çok yüksek seviyede ve mahkeme tarafından azaltılabilir. Bu nedenle bu kural riskli bir ceza kuralıdır.", "cited_sources": ["TBK m. 346", "TB: 179–182"]}
+ŞEMA: geçti
+DENETÇİ: ['ℹ️ Kural tabanlı seviye (yüksek) ile yapay zekâ seviyesi (kritik) arasında bir kademe fark var.']

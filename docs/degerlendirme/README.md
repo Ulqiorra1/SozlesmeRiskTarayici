@@ -30,3 +30,14 @@ Tür kodları: **H** hocanın belgesindeki cümle · **Y** benzer yeni örnek ·
 | `03_onceki_sonra_son.md/.json` | **Son** önce/sonra: v1.1 → v1.4, eski 6 sözleşme / ek sentetik / genişlemiş dev ayrı satırlar; A için eşik duyarlılığı; hocanın 5 örneğinin cümle bazlı durumu; hâlâ yanlış çıkanlar |
 
 Yeniden üretmek: `python -m src.evaluation.onceki_sonra --old docs/degerlendirme/risk_lexicon_v1.1_baslangic.json --old-tau 0.0 --out docs/degerlendirme/03_onceki_sonra_son`
+
+## C yapısı (LLM) dev ölçümü
+
+| Dosya | Ne |
+|---|---|
+| `06_c_deneme.md`, `06_c_deneme_ham.txt` | 3 maddelik ön deneme, ham çıktı ve açıklama sınırlılıkları |
+| `07_c_dev_olcum.md/.json` | A / B / C dev tablosu (eski 6, ek sentetik, tüm dev), McNemar, LLM'in sildiği/eklediği; model digest ve ayarlar |
+| `07_c_dev_yanitlar.jsonl` | Ölçümdeki tüm ham LLM cevapları (süre ve durumla) |
+| `08_insan_degerlendirme_25.csv` | Tohum 42 ile seçilen 25 açıklama; `dogru_mu`, `nota_dayaniyor_mu`, `uydurma_madde_no_var_mi` sütunları insan doldurur |
+
+Yeniden üretmek: `python -m src.evaluation.c_olcum` (kayıtlı cevapları `data/results/c_olcum/` altından sürdürür; baştan ölçmek için o dosyayı silin).

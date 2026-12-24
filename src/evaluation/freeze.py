@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import config
+from src.utils import utf8_stdout
 
 FROZEN_PATH = config.DATA_DIR / "labels" / "dondurulmus_surum.json"
 SCORER_PATH = config.BASE_DIR / "src" / "workflow" / "scorer.py"
@@ -179,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("write")
     w.add_argument("--reason", required=True)
     args = ap.parse_args(argv)
+    utf8_stdout()
     if args.cmd == "write":
         print(f"Dondurulan sürüm yazıldı: {write(args.reason)}")
         return 0

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+import sys
 
 import config
 from src.workflow.cleaner import tr_lower, tr_upper
@@ -39,3 +40,10 @@ def md_escape(text: object) -> str:
     HTML etiketleri, bağlantılar ve görseller (`![x](http://…)` ile veri sızdırma dahil) etkisizleşir.
     """
     return _MD_SPECIAL_RE.sub(r"\\\1", html.escape(str(text), quote=False))
+
+
+def utf8_stdout() -> None:
+    """Windows'ta cp1254 gibi konsol/pipe kodlamalarında "✔" yazımının çökmesini önler."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")

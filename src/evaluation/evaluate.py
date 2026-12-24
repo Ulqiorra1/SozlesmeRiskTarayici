@@ -47,6 +47,7 @@ import config
 from src.agents.explainer import load_explanations
 from src.agents.orchestrator import Orchestrator
 from src.evaluation import freeze, stats
+from src.evaluation.checkpoint import Checkpoint
 from src.evaluation.alignment import locate_clauses, overlap_ratio
 from src.evaluation.llm_judge import JudgeRun, LLMJudge
 from src.evaluation.metrics import compute_metrics
@@ -54,7 +55,7 @@ from src.evaluation.testset import TestDoc, TestSetError, load_test_set, support
 from src.models import Clause, Finding, ScanResult
 from src.tools.llm_client import LLMClient, NullLLMClient, get_llm_client
 from src.tools.rag import KnowledgeBase
-from src.utils import norm
+from src.utils import norm, utf8_stdout
 from src.workflow.scanner import RiskLexicon
 
 logger = logging.getLogger(__name__)
@@ -444,7 +445,7 @@ def _llm_info(llm: LLMClient | None, allow_external: bool) -> dict[str, Any]:
     configured = (f"{config.LLM_PROVIDER}:{config.OLLAMA_MODEL}" if config.LLM_PROVIDER == "ollama"
                   else f"{config.LLM_PROVIDER}:{config.OPENAI_MODEL}")
     info: dict[str, Any] = {"requires": "Ollama (yerel) ya da OpenAI-uyumlu bir LLM", "cache": "kapalı",
-                            "temperature": config.LLM_TEMPERATURE, "seed": config.LLM_SEED,
+                            "temperature": config.LLM_TEMPERATURE, "seed": config.LLM_SEED, "think": False,
                             "configured_model": configured, "model": None, "measured": False, "reason": ""}
     if llm is None or isinstance(llm, NullLLMClient) or not llm.is_available():
         status = getattr(llm, "status_message", "") if llm is not None else ""
@@ -713,7 +714,8 @@ def render_markdown(report: dict[str, Any], level: int = 1) -> str:
     else:
         llm = res.get("llm", {})
         lines.append(f"- LLM, **tüm** maddelere uygulandı ({llm.get('clauses', '?')} madde; {c.get('calls', 0)} çağrı, "
-                     f"{c.get('seconds', 0):.0f} sn); yanıt alınamayan madde: {c.get('failed', 0)}"
+                     f"{c.get('seconds', 0):.0f} sn); yanıt alınamayan madde: {c.get('failed', 0)} "
+                     f"(zaman aşımı {c.get('timeouts', 0)}, bozuk cevap {c.get('invalid', 0)})"
                      f"{' (devre kesici açıldı)' if c.get('aborted') else ''}.")
         if llm:
             lines.append(f"- LLM'in sildiği tahmin: {llm['removed']} (doğru olan {llm['removed_tp']}, yanlış alarm {llm['removed_fp']}); "
@@ -895,6 +897,7 @@ def run_evaluation(
     seed: int = config.EVAL_BOOTSTRAP_SEED,
     allow_external_llm: bool = False,
     update_readme_flag: bool = False,
+    llm_checkpoint: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Path]]:
     """Değerlendirmeyi çalıştırır; (rapor, kaydedilen_dosyalar) döndürür."""
     if eval_set not in ("dev", "test"):
@@ -914,7 +917,11 @@ def run_evaluation(
     llm_info = _llm_info(llm if wants_c else None, allow_external_llm)
     if not wants_c:
         llm_info["reason"] = "C bu çalıştırmada istenmedi (--modes)."
-    judge = LLMJudge(llm) if (wants_c and llm_info["measured"]) else None
+    judge = None
+    if wants_c and llm_info["measured"]:
+        judge = LLMJudge(llm, checkpoint=Checkpoint(llm_checkpoint) if llm_checkpoint else None)
+        if llm_checkpoint:
+            llm_info["cache"] = "kapalı; yanıtlar ölçüm kontrol noktasından okunur/yazılır"
 
     # ---- belgeleri tara ve birimleri kur ----
     gold = load_gold(labels_path) if eval_set == "dev" else {}
@@ -941,6 +948,8 @@ def run_evaluation(
         llm_info.update(calls=sum(j.calls for j in judges.values()),
                         seconds=round(sum(j.seconds for j in judges.values()), 1),
                         failed=sum(len(j.failed) for j in judges.values()),
+                        timeouts=sum(list(j.errors.values()).count("timeout") for j in judges.values()),
+                        invalid=sum(list(j.errors.values()).count("invalid") for j in judges.values()),
                         aborted=any(j.aborted for j in judges.values()))
 
     # ---- eşikler: dev'de seç + dondur, test'te yalnızca oku ----
@@ -1019,13 +1028,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-external-llm", action="store_true",
                         help="Harici (OpenAI-uyumlu) API için maddelerin dışarı gönderilmesini onayla")
     parser.add_argument("--update-readme", action="store_true", help="README'deki sonuç bloğunu bu çalıştırmadan üret")
+    parser.add_argument("--llm-checkpoint", type=Path, default=None,
+                        help="C: LLM yanıtlarını bu JSONL dosyasına yaz / dosyadan sürdür")
     args = parser.parse_args(argv)
+    utf8_stdout()
     config.setup_logging()
     try:
         report, paths = run_evaluation(
             args.modes, args.contracts, args.labels, include_ocr=args.include_ocr, eval_set=args.eval_set,
             tune=args.tune, test_dir=args.test_dir, n_boot=args.bootstrap, seed=args.seed,
-            allow_external_llm=args.allow_external_llm, update_readme_flag=args.update_readme)
+            allow_external_llm=args.allow_external_llm, update_readme_flag=args.update_readme,
+            llm_checkpoint=args.llm_checkpoint)
     except (ValueError, FileNotFoundError, TestSetError) as exc:
         print(f"HATA: {exc}")
         return 2

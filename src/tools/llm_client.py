@@ -36,6 +36,18 @@ class LLMError(Exception):
     """LLM çağrısı başarısız olduğunda fırlatılır."""
 
 
+class LLMTimeout(LLMError):
+    """Tek bir çağrı zaman aşımına uğradı."""
+
+
+class LLMConnectionError(LLMError):
+    """Sağlayıcıya bağlanılamadı (modelin cevabıyla ilgili değil)."""
+
+
+class LLMInvalidResponse(LLMError):
+    """Model yanıt verdi ama şemaya uyan JSON üretmedi."""
+
+
 def extract_json(text: str) -> dict[str, Any] | None:
     """Yanıttan JSON nesnesini ayıklar; doğrudan çözülemezse ilk {...} bloğunu dener."""
     if not text:
@@ -171,7 +183,7 @@ class LLMClient(ABC):
                 return value, raw
             if attempt == 0:
                 logger.warning("%s şemaya uymayan yanıt döndürdü; 1 kez yeniden isteniyor.", self.name)
-        raise LLMError("LLM şemaya uyan geçerli bir JSON üretmedi.")
+        raise LLMInvalidResponse("LLM şemaya uyan geçerli bir JSON üretmedi.")
 
     def generate_json(self, system: str, user: str, retry_suffix: str = "") -> tuple[dict[str, Any], str]:
         """Herhangi bir JSON nesnesi üretir (şema kontrolü olmadan)."""
@@ -200,6 +212,9 @@ class OllamaClient(LLMClient):
         self.model = model
         self._available: bool | None = None
         self.status_message = ""
+        # Düşünme modu kapalı istenir (yavaş ve JSON çıktısı için gereksiz). Sunucu/model parametreyi
+        # reddederse bir kez parametresiz yinelenir ve bu istemcide bir daha gönderilmez.
+        self._send_think = True
 
     def is_available(self) -> bool:
         if self._available is not None:
@@ -232,10 +247,21 @@ class OllamaClient(LLMClient):
         }
         if json_mode:
             payload["format"] = "json"
+        if self._send_think:
+            payload["think"] = False
         try:
             resp = requests.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
+            if "think" in payload and resp.status_code == 400 and "think" in resp.text.lower():
+                logger.warning("Ollama '%s' için think parametresini reddetti; parametresiz yineleniyor.", self.model)
+                self._send_think = False
+                payload.pop("think")
+                resp = requests.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
             resp.raise_for_status()
             return resp.json().get("message", {}).get("content", "")
+        except requests.ConnectionError as exc:
+            raise LLMConnectionError(f"Ollama çağrısı başarısız: {exc}") from exc
+        except requests.Timeout as exc:
+            raise LLMTimeout(f"Ollama çağrısı zaman aşımına uğradı ({self.timeout:.0f} sn): {exc}") from exc
         except requests.RequestException as exc:
             raise LLMError(f"Ollama çağrısı başarısız: {exc}") from exc
 

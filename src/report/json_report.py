@@ -15,6 +15,8 @@ def to_json(result: ScanResult) -> str:
     """`ScanResult`'ı girintili, Türkçe karakterleri koruyan JSON metnine çevirir."""
     data = result.to_dict()
     data["full_text"] = result.full_text
+    if any(f.llm_opinion for f in result.findings):
+        data["llm_warning"] = config.LLM_OUTPUT_WARNING
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 

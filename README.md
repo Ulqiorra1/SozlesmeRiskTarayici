@@ -214,7 +214,7 @@ ollama pull qwen2.5:7b-instruct
 ollama serve
 ```
 
-Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0.1`, `seed=42` ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.sqlite3` içinde (SQLite, atomik yazım) önbelleğe alınır; anahtar sağlayıcı + model + temperature + seed + istemlerdir. **Yalnızca şemayı geçen yanıtlar** yazılır; şema hatasında 1 kez yeniden istenir. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır. Toplam LLM süresi bir taramada en fazla **180 sn**'dir; **3 ardışık hatadan sonra devre kesici** açılır ve kalan maddeler hazır metinle açıklanır (arayüzde uyarı gösterilir).
+Alternatif modeller: `llama3.1:8b`, `gemma2:9b` (`.env` içinde `OLLAMA_MODEL` ile değiştirin). LLM çağrıları `temperature=0`, `seed=42`, düşünme modu kapalı (`think=false`; desteklemeyen modelde sorun çıkarmaz) ve JSON biçimiyle yapılır; yanıtlar `data/results/llm_cache.sqlite3` içinde (SQLite, atomik yazım) önbelleğe alınır; anahtar sağlayıcı + model + temperature + seed + istemlerdir. **Yalnızca şemayı geçen yanıtlar** yazılır; şema hatasında 1 kez yeniden istenir. LLM yalnızca madde puanı **≥ 25** olan bulgular için çağrılır. Toplam LLM süresi bir taramada en fazla **180 sn**'dir; **3 ardışık hatadan sonra devre kesici** açılır ve kalan maddeler hazır metinle açıklanır (arayüzde uyarı gösterilir). Her yapay zekâ açıklamasının yanında “Yapay zekâ açıklaması yanlış olabilir, hukuki tavsiye değildir.” uyarısı yazar.
 
 **Prompt injection koruması:** Madde başlığı ve metni, her çağrıda rastgele üretilen bir etiketin (`<madde_a83f19c0d2e4>`) içine ve temizlenmiş olarak konur; büyük/küçük harf fark etmeksizin tüm “madde” etiketleri ve `<`/`>` işaretleri etkisizleştirilir. LLM çıktısı ise Markdown/HTML olarak yorumlanmaz (arayüzde `st.text`, raporda `html.escape`).
 
@@ -592,9 +592,12 @@ Her metrik için **1000 örneklemli bootstrap %95 güven aralığı** (yüzdelik
 python cli.py evaluate --set dev --tune --update-readme   # eşikleri dev'de seç + dondur + README'yi güncelle
 python cli.py evaluate --set dev --include-ocr            # + sentetik taranmış PDF karşılaştırması
 python cli.py evaluate --set test --update-readme         # bağımsız test (eşik ayarı yok)
+python -m src.evaluation.c_olcum                          # C'yi dev'de ölç (Ollama gerekir; kesilirse kaldığı yerden sürer)
 ```
 
 Çıktılar `data/results/` altına yazılır: `evaluation_{küme}_{zaman}.csv/.md/.json`, `evaluation_detail_{küme}_{zaman}.csv` (kategori bazlı TP/FP/FN/destek/P/R/F1 + güven aralıkları). Arayüzdeki **🧪 Değerlendirme** sayfası son sonucu gösterir.
+
+`c_olcum` yalnızca C'nin silme eşiğini seçer (B'nin τ'su değişmez), küme küme A/B/C tablosunu `docs/degerlendirme/07_c_dev_olcum.md` dosyasına, insan değerlendirmesi örneklemini `08_insan_degerlendirme_25.csv` dosyasına yazar. Ölçümde devre kesici ve 180 sn toplam süre sınırı yoktur; çağrı başına zaman aşımı geçerlidir; zaman aşımı ve bozuk cevaplar sayılır. Ön deneme ve açıklama hataları: `docs/degerlendirme/06_c_deneme.md`.
 
 ### 9.6 Eşikler: yalnızca dev'de, gerekçesiyle
 
@@ -613,7 +616,7 @@ Seçim tarihi: 2026-12-24T20:13:23 · dev birim sayısı: 179 · ölçüt: dev k
 | Eşik | Değer |
 |---|---|
 | B: ilk notun ham benzerliği ≥ τ | **0.0** |
-| C: LLM, puanı bu değerin altındaki tahmini silebilir | **seçilmedi (dev'de LLM yoktu)** |
+| C: LLM, puanı bu değerin altındaki tahmini silebilir | **30.0** |
 
 **B için τ ızgarası** (dev; her satır o τ ile B'nin mikro ölçüleri):
 
@@ -633,7 +636,18 @@ Seçim tarihi: 2026-12-24T20:13:23 · dev birim sayısı: 179 · ölçüt: dev k
 | 0.44 | 0.333 | 0.016 | 0.031 | 3 |
 | 0.48 | 0.333 | 0.016 | 0.031 | 3 |
 
-C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemedi; Ollama'lı bir makinede `python cli.py evaluate --set dev --tune` ile seçilmelidir.
+**C için silme eşiği ızgarası** (LLM: `ollama:qwen3:4b`):
+
+| Silme eşiği | Precision | Recall | F1 (mikro) | Tahmin sayısı |
+|---|---|---|---|---|
+| 0 | 0.517 | 0.968 | 0.674 | 116 |
+| 30 ← seçilen | 0.522 | 0.968 | 0.678 | 115 |
+| 40 | 0.522 | 0.968 | 0.678 | 115 |
+| 50 | 0.522 | 0.968 | 0.678 | 115 |
+| 60 | 0.522 | 0.968 | 0.678 | 115 |
+| 70 | 0.518 | 0.952 | 0.670 | 114 |
+| 80 | 0.513 | 0.935 | 0.663 | 113 |
+| 101 | 0.505 | 0.903 | 0.647 | 111 |
 
 <!-- EVAL-THRESHOLDS:END -->
 
@@ -669,10 +683,10 @@ Kapsam **dışı** (neden): `src/agents` (açıklama ve ikinci görüş; skoru d
 
 #### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
 
-Tarih: 2026-12-24T20:47:24 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-25T00:56:02 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
-- **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
+- **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = 30.0. Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
 - **Sözlük:** sürüm 1.4 (sha256 b9bf7081d675…)
 - **Dondurulan sürüm:** sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)
@@ -683,7 +697,7 @@ Tarih: 2026-12-24T20:47:24 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold il
 |---|---|---|---|---|
 | A: Yalnızca regex | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 | B: Regex + RAG | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
-| C: Regex + RAG + LLM | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** |
+| C: Regex + RAG + LLM | 0.522 [0.434–0.611] | 0.968 [0.925–1.000] | 0.678 [0.599–0.753] | 0.684 [0.592–0.755] |
 
 Hücre biçimi: nokta tahmini [%95 aralık].
 
@@ -693,14 +707,19 @@ Hücre biçimi: nokta tahmini [%95 aralık].
 |---|---|---|---|---|---|---|---|---|
 | Tek Taraflı Fesih | 9 | A | 9 | 4 | 0 | 0.692 [0.429–0.909] | 1.000 [1.000–1.000] | 0.818 [0.600–0.952] |
 | Tek Taraflı Fesih | 9 | B | 9 | 4 | 0 | 0.692 [0.429–0.909] | 1.000 [1.000–1.000] | 0.818 [0.600–0.952] |
+| Tek Taraflı Fesih | 9 | C | 9 | 20 | 0 | 0.310 [0.151–0.482] | 1.000 [1.000–1.000] | 0.474 [0.263–0.650] |
 | Cezai Şart | 17 | A | 16 | 1 | 1 | 0.941 [0.786–1.000] | 0.941 [0.818–1.000] | 0.941 [0.846–1.000] |
 | Cezai Şart | 17 | B | 16 | 1 | 1 | 0.941 [0.786–1.000] | 0.941 [0.818–1.000] | 0.941 [0.846–1.000] |
+| Cezai Şart | 17 | C | 16 | 4 | 1 | 0.800 [0.600–0.955] | 0.941 [0.818–1.000] | 0.865 [0.727–0.970] |
 | Sorumluluk Reddi / Sınırlama | 15 | A | 14 | 2 | 1 | 0.875 [0.692–1.000] | 0.933 [0.769–1.000] | 0.903 [0.762–1.000] |
 | Sorumluluk Reddi / Sınırlama | 15 | B | 14 | 2 | 1 | 0.875 [0.692–1.000] | 0.933 [0.769–1.000] | 0.903 [0.762–1.000] |
+| Sorumluluk Reddi / Sınırlama | 15 | C | 15 | 17 | 0 | 0.469 [0.294–0.645] | 1.000 [1.000–1.000] | 0.638 [0.454–0.784] |
 | Otomatik Yenileme | 9 | A | 8 | 1 | 1 | 0.889 [0.625–1.000] | 0.889 [0.667–1.000] | 0.889 [0.667–1.000] |
 | Otomatik Yenileme | 9 | B | 8 | 1 | 1 | 0.889 [0.625–1.000] | 0.889 [0.667–1.000] | 0.889 [0.667–1.000] |
+| Otomatik Yenileme | 9 | C | 8 | 9 | 1 | 0.471 [0.222–0.720] | 0.889 [0.667–1.000] | 0.615 [0.347–0.815] |
 | Gizlilik / Rekabet Yasağı | 12 | A | 12 | 1 | 0 | 0.923 [0.750–1.000] | 1.000 [1.000–1.000] | 0.960 [0.857–1.000] |
 | Gizlilik / Rekabet Yasağı | 12 | B | 12 | 1 | 0 | 0.923 [0.750–1.000] | 1.000 [1.000–1.000] | 0.960 [0.857–1.000] |
+| Gizlilik / Rekabet Yasağı | 12 | C | 12 | 5 | 0 | 0.706 [0.462–0.909] | 1.000 [1.000–1.000] | 0.828 [0.632–0.952] |
 
 Desteği 0 olan kategoriler (makroya katılmadı): yok
 
@@ -709,7 +728,7 @@ Desteği 0 olan kategoriler (makroya katılmadı): yok
 | Karşılaştırma | Yalnızca ilki doğru | Yalnızca ikincisi doğru | p |
 |---|---|---|---|
 | A–B | 0 | 0 | 1,000 |
-| A–C | – | – | ölçülmedi |
+| A–C | 47 | 2 | <0,001 |
 
 Birim: (etiket birimi × kategori) hücresi; sonuç = tahminin gold'a eşit olup olmaması. Aynı belgedeki hücreler bağımsız değildir; p değerleri yol göstericidir.
 
@@ -724,8 +743,9 @@ B, A'nın 68 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerli
 
 ##### C yapısı: LLM
 
-- **Ollama (veya başka bir LLM) gereklidir.** Yapılandırılmış model: `ollama:qwen2.5:7b-instruct`; çalışan model: `yok (erişilemedi)`. Önbellek: kapalı; sıcaklık 0.1, tohum 42.
-- **C ölçülmedi.** LLM erişilemedi → C ölçülmedi. Ollama gerekir (model: ollama:qwen2.5:7b-instruct). Ollama'ya bağlanılamadı (http://localhost:11434): ConnectionError Hazır açıklama metinleri kullanılacak.
+- **Ollama (veya başka bir LLM) gereklidir.** Yapılandırılmış model: `ollama:qwen3:4b`; çalışan model: `ollama:qwen3:4b`. Önbellek: kapalı; yanıtlar ölçüm kontrol noktasından okunur/yazılır; sıcaklık 0.0, tohum 42.
+- LLM, **tüm** maddelere uygulandı (179 madde; 179 çağrı, 1134 sn); yanıt alınamayan madde: 0 (zaman aşımı 0, bozuk cevap 0).
+- LLM'in sildiği tahmin: 1 (doğru olan 0, yanlış alarm 1); eklediği: 48 (doğru 1, yanlış alarm 47); kuralın hiç eşleşmediği maddelerde eklenen: 45.
 
 ##### OCR: gerçek telefon fotoğrafları
 
@@ -860,6 +880,8 @@ pytest -v
 - **Dev kümesi küçük ve sentetik:** 6 kurgusal sözleşme (138 madde) + 3 ek sentetik dosya (41 madde; cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci onayladı, bağımsız etiketleme değildir); etiket birimi sistemin bölücüsüdür. Sözlük ve eşikler bu kümeye bakılarak geliştirildiği için dev sonuçları iyimserdir. Bağımsız test kümesi (`data/labels/test_set/`) doldurulana kadar **genellenebilir bir başarı ölçüsü yoktur**; gerçek telefon fotoğrafı OCR başarısı da fotoğraf eklenene kadar ölçülmemiştir.
 - **Yapı C değerlendirmesi LLM'e bağlıdır:** Ollama olmayan makinede C ölçülemez; ölçüldüğünde de sonuç modele, sıcaklığa ve istemin biçimine bağlıdır (model adı sonuç dosyasına yazılır).
 - **Bootstrap aralıkları iyimser olabilir:** birimler aynı sözleşmelerden geldiği için birbirinden bağımsız değildir.
+- **C, dev kümesinde risk tespitini kötüleştirdi:** `qwen3:4b` ile mikro-F1 A/B'de 0,908, C'de 0,678; LLM'in eklediği 48 tahminden 47'si yanlış alarmdı (`docs/degerlendirme/07_c_dev_olcum.md`). Bu, LLM'in bağımsız kategori kararını ölçer; uygulamadaki C modunda LLM yalnızca açıklama ve ikinci görüş verir, risk skorunu ve bulguları değiştirmez.
+- **LLM açıklaması hukuken yanlış olabilir ve Denetçi bunu yakalamayabilir:** 3 maddelik denemede bir öneri kullanıcı aleyhineydi, bir açıklama da nottaki süreyi yanlış tarafa uyguladı; Denetçi ikisini de işaretlemedi (`docs/degerlendirme/06_c_deneme.md`).
 - **LLM halüsinasyon riski:** LLM uydurma kaynak veya sayı üretebilir; Denetçi ajan, bilgi tabanında olmayan atıfları ve madde metninde geçmeyen sayıları işaretleyerek bu riski **kısmen** azaltır.
 - **Denetçi'nin “LLM daha riskli buldu” dalı şu an çalışmaz:** LLM yalnızca kural puanı ≥ 25 olan maddelere sorulduğundan, “kural puanı düşük ama LLM riskli buldu” uyarısı (`LLM_MORE_RISKY`) ancak C modunda tüm maddeler LLM'e gönderildiğinde tetiklenir. Kod bu planlanan değişiklik için korunuyor; kural setinin kaçırdığı riskleri bugün yalnızca kullanıcının “kaçırılan risk” bildirimi yakalar.
 - **Kaynak sınırları:** Yükleme en fazla 25 MB (`.streamlit/config.toml`), OCR belge başına en fazla 30 sayfa/fotoğraf (aşılırsa açık hata), görüntü başına en fazla 50 milyon piksel (sıkıştırma bombası koruması).

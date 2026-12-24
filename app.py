@@ -329,6 +329,7 @@ def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
             st.markdown("**Yapay zekâ görüşü**")
             if f.llm_opinion:
                 op = f.llm_opinion
+                st.caption(f"⚠️ {config.LLM_OUTPUT_WARNING}")
                 st.markdown(f"{badge_html(op.level)} Riskli mi: **{'Evet' if op.is_risky else 'Hayır'}** · "
                             f"_{html.escape(md_escape(op.provider))}_", unsafe_allow_html=True)
                 st.text(op.explanation)  # LLM çıktısı Markdown/HTML olarak yorumlanmaz

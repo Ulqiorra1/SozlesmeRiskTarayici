@@ -161,9 +161,9 @@ class ExplainerAgent(BaseAgent):
             return self.lexicon.categories[category].description
         return ""
 
-    def ask_llm(self, finding: Finding, contract_type: str) -> LLMOpinion:
-        """LLM'den şemaya uygun bir görüş alır; alamazsa LLMError fırlatır."""
-        system, user = build_explainer_prompt(
+    def build_prompt(self, finding: Finding, contract_type: str) -> tuple[str, str]:
+        """Bir bulgu için (sistem, kullanıcı) istemi."""
+        return build_explainer_prompt(
             category_label=config.CATEGORY_LABELS.get(finding.category, finding.category),
             category_description=self._category_description(finding.category),
             clause_label=finding.clause.label,
@@ -172,6 +172,10 @@ class ExplainerAgent(BaseAgent):
             notes=finding.legal_notes,
             contract_type=contract_type,
         )
+
+    def ask_llm(self, finding: Finding, contract_type: str) -> LLMOpinion:
+        """LLM'den şemaya uygun bir görüş alır; alamazsa LLMError fırlatır."""
+        system, user = self.build_prompt(finding, contract_type)
         provider = self.llm.display_name
         opinion, _ = self.llm.generate_validated(
             system, user, lambda data, raw: parse_opinion(data, raw, provider), RETRY_SUFFIX
