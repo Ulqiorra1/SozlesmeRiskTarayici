@@ -863,6 +863,27 @@ Bu kümede etiketli sözleşme yok; **hiçbir yapı ölçülmedi**.
 - **Kaçırma oranı** = FN / (TP + FN) (Liu vd., 2025'te açık kaynaklı LLM'lerin sıkça düştüğü hata türü).
 - **Güven aralığı:** [alt–üst] %95 bootstrap. Aralıklar örtüşüyorsa fark kanıtlanmış sayılmaz. **McNemar p:** iki yapının hata oranı farkı; küçük örneklemde güçsüzdür, “fark yok” demek “eşdeğer” demek değildir.
 
+### Yapay zekâ destekli değerlendirme
+
+<!-- EVAL-YZ:BEGIN (otomatik üretilir: python -m src.evaluation.yz_degerlendirme) -->
+
+LLM açıklamalarından 25 tanesini yapay zekâ (Claude Opus 5.6 (yapay zekâ)) değerlendirdi; öğrenci kararları gerekçeleriyle görüp onayladı. **Bağımsız insan değerlendirmesi değildir**; `08_insan_degerlendirme_25.csv` doldurulmadı.
+
+| Ölçüt | Evet (25 açıklamada) |
+|---|---|
+| Doğru | 11 |
+| Nota dayanıyor | 20 |
+| Uydurma madde no | 0 |
+
+| Açıklama | Sayı | Denetçi uyardı | Seviye farkı uyarısı | Metinde olmayan sayı uyarısı |
+|---|---|---|---|---|
+| doğru | 11 | 9 | 9 | 1 |
+| yanlış | 14 | 13 | 13 | 3 |
+
+Ayrıntı ve 25 karar: [08_yapay_zeka_destekli_degerlendirme.md](docs/degerlendirme/08_yapay_zeka_destekli_degerlendirme.md).
+
+<!-- EVAL-YZ:END -->
+
 ---
 
 ## 10. Testler
