@@ -1,7 +1,7 @@
 ---
 id: abonelik_taahhut
 title: Abonelik ve Taahhütlü Sözleşmeler
-source: 6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 51) ve ilgili sektörel düzenlemeler (ör. BTK)
+source: 6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 52) ve ilgili sektörel düzenlemeler (ör. BTK)
 categories: [cezai_sart, otomatik_yenileme, tek_tarafli_fesih]
 contract_types: [abonelik]
 ---

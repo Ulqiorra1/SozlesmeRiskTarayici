@@ -12,7 +12,7 @@ is_k_18_21_is_guvencesi,İş Güvencesi ve Geçerli Neden,4857 sayılı İş Kan
 is_k_25_hakli_neden,İşverenin Haklı Nedenle Derhal Fesih Hakkı,4857 sayılı İş Kanunu m. 25,tek_tarafli_fesih,iş,
 tkhk_5_haksiz_sart,Tüketici Sözleşmelerinde Haksız Şartlar,6502 sayılı Tüketicinin Korunması Hakkında Kanun m. 5,tek_tarafli_fesih;cezai_sart;otomatik_yenileme;sorumluluk_reddi;gizlilik_rekabet_yasagi,,
 tkhk_48_cayma,Mesafeli Sözleşmelerde Cayma Hakkı,6502 sayılı TKHK m. 48 ve Mesafeli Sözleşmeler Yönetmeliği,cezai_sart;otomatik_yenileme,abonelik,
-abonelik_taahhut,Abonelik ve Taahhütlü Sözleşmeler,6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 51) ve ilgili sektörel düzenlemeler (ör. BTK),cezai_sart;otomatik_yenileme;tek_tarafli_fesih,abonelik,
+abonelik_taahhut,Abonelik ve Taahhütlü Sözleşmeler,6502 sayılı TKHK abonelik sözleşmelerine ilişkin hükümler (m. 52) ve ilgili sektörel düzenlemeler (ör. BTK),cezai_sart;otomatik_yenileme;tek_tarafli_fesih,abonelik,
 kvkk_5_8_9,Kişisel Verilerin İşlenmesi ve Aktarılması,"6698 sayılı Kişisel Verilerin Korunması Kanunu m. 5, 8, 9",gizlilik_rekabet_yasagi,,
 otomatik_yenileme_genel,Otomatik Yenileme ve Bildirim Süresi,6098 sayılı TBK genel hükümleri; 6502 sayılı TKHK ve ilgili yönetmelikler,otomatik_yenileme,,
 mucbir_sebep,Mücbir Sebep,6098 sayılı TBK m. 136 (ifa imkânsızlığı) ve genel hükümler,sorumluluk_reddi,,

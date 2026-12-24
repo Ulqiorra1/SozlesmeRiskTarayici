@@ -44,3 +44,7 @@ Gold pozitif: 62 · etiketlenen: 61 · ölçülen: 58 · sistemin bulgu üretmed
 - is_sozlesmesi_1.docx, madde Madde 4 b), Sorumluluk Reddi / Sınırlama: b) Fazla çalışma ücretleri aylık ücrete dahil olup işçi ayrıca fazla mesai ücreti talep etmeyeceğini kabul eder.
 
 > hit@k = doğru notlardan en az biri ilk k sırada. Aralıklar %95 bootstrap (maddeler üzerinden). Doğru not etiketleri insan tarafından yazılmıştır; küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; hit@k = 1,000 olan grupta bootstrap aralığı tek noktaya iner, bu belirsizlik olmadığı anlamına gelmez.
+
+## Not: TKHK madde numarası düzeltmesi
+
+`abonelik_taahhut` notunun kaynağındaki "m. 51" (paket tur) "m. 52" yapıldı. Ölçüm yinelendi; hit@1, hit@3, kırılımlar ve ıskalanan maddeler **değişmedi**. `07_c_dev_yanitlar.jsonl` ve `08_insan_degerlendirme_25.csv` içindeki açıklamalar düzeltmeden **önce**, notta "m. 51" yazarken üretildi.
