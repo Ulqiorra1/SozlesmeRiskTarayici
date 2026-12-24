@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "description": "Sözleşme Risk Tarayıcı risk sözlüğü. Desenler tr_lower() ile küçültülmüş metne IGNORECASE|UNICODE bayraklarıyla uygulanır.",
   "categories": {
     "tek_tarafli_fesih": {
@@ -265,8 +265,9 @@
         },
         {
           "id": "CS-N04",
-          "pattern": "(cezai\\s+şart|ceza|cayma\\s+bedel|fesih\\s+bedel|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedel|ücret|tazminat)|tazminat)\\w*\\s+(herhangi\\s+bir\\s+)?(ödemeden|ödemeksizin|ödenmeksizin)|(herhangi\\s+bir|ek\\s+bir|ayrıca\\s+bir)\\s+(ücret|bedel|ceza|tazminat|cayma\\s+bedel)\\w*\\s+(alınmaz|talep\\s+edilmez|tahsil\\s+edilmez|ödenmez|istenmez)|(cezai\\s+şart|ceza|cayma\\s+bedel|fesih\\s+bedel|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedel|ücret|tazminat)|tazminat)\\w*[^.;]{0,30}(alınmaz|tahsil\\s+edilmez|istenmez)",
-          "description": "Kullanıcı lehine: ceza / cayma bedeli / tazminat 'ödemeden', 'ödemeksizin' ya da 'alınmaz' (ceza adına bağlı; 'kira bedelini ödemeden' gibi ödememe halini kapsamaz)"
+          "pattern": "(cezai\\s+şart|ceza|cayma\\s+bedeli|fesih\\s+bedeli|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedeli|ücreti|tazminatı)|tazminat)\\s+(herhangi\\s+bir\\s+)?(ödemeden|ödemeksizin|ödenmeksizin)|(herhangi\\s+bir|ek\\s+bir|ayrıca\\s+bir)\\s+(ücret|bedel|ceza|tazminat|cayma\\s+bedeli)\\s+(alınmaz|talep\\s+edilmez|tahsil\\s+edilmez|ödenmez|istenmez)|(cezai\\s+şart|ceza|cayma\\s+bedeli|fesih\\s+bedeli|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedeli|ücreti|tazminatı)|tazminat)\\s+(\\S+\\s+){0,3}?(alınmaz|tahsil\\s+edilmez|istenmez)",
+          "description": "Ceza terimi doğrudan olumsuzlanıyor: 'cezai şart / cayma bedeli / tazminat ödemeksizin|ödemeden' ya da 'herhangi bir ücret alınmaz'. Örtüşen pozitif eşleşmeler sayılmaz (çıplak isim: 'cezai şartı ödemeden' = ödememe hali, kapsanmaz)",
+          "suppresses_positives": true
         }
       ],
       "amplifiers": [

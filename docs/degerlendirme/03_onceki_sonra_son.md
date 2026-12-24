@@ -1,7 +1,7 @@
-# ÖNCE / SONRA: sözlük v1.1 → v1.3 (genişlemiş dev, sentetik ek örneklerle)
+# ÖNCE / SONRA: sözlük v1.1 → v1.4 (genişlemiş dev, sentetik ek örneklerle)
 
 - **Önce:** sözlük v1.1 (sha256 0e70d80b9ce5…), B için τ = 0.0
-- **Sonra:** sözlük v1.3 (sha256 c031a65397ed…), B için τ = 0.0
+- **Sonra:** sözlük v1.4 (sha256 7cb5c1effa7d…), B için τ = 0.0
 - Bootstrap: 1000 örneklem, %95, tohum 42. Madde puanı eşiği: 25 (değiştirilmedi).
 - ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; **bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları iyimsektir ve **genellenemez**. Küçük örneklem: kategori başına 3–11 pozitif; aralıklar geniştir.
 
@@ -10,17 +10,17 @@
 | Küme | Yapı | Sözlük | TP | FP | FN | Precision | Recall | F1 (mikro) | F1 (makro) |
 |---|---|---|---|---|---|---|---|---|---|
 | Eski 6 sözleşme (138 birim) | A | önce | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
-| Eski 6 sözleşme (138 birim) | A | sonra | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| Eski 6 sözleşme (138 birim) | A | sonra | 38 | 9 | 3 | 0.808 [0.677–0.932] | 0.927 [0.841–1.000] | 0.864 [0.769–0.936] | 0.854 [0.728–0.929] |
 | Eski 6 sözleşme (138 birim) | B | önce | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
-| Eski 6 sözleşme (138 birim) | B | sonra | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| Eski 6 sözleşme (138 birim) | B | sonra | 38 | 9 | 3 | 0.808 [0.677–0.932] | 0.927 [0.841–1.000] | 0.864 [0.769–0.936] | 0.854 [0.728–0.929] |
 | Ek sentetik (3 dosya) (41 birim) | A | önce | 11 | 4 | 10 | 0.733 [0.500–0.941] | 0.524 [0.300–0.750] | 0.611 [0.400–0.783] | 0.489 [0.321–0.597] |
 | Ek sentetik (3 dosya) (41 birim) | A | sonra | 21 | 0 | 0 | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] |
 | Ek sentetik (3 dosya) (41 birim) | B | önce | 11 | 4 | 10 | 0.733 [0.500–0.941] | 0.524 [0.300–0.750] | 0.611 [0.400–0.783] | 0.489 [0.321–0.597] |
 | Ek sentetik (3 dosya) (41 birim) | B | sonra | 21 | 0 | 0 | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] |
 | Genişlemiş dev (9 dosya) (179 birim) | A | önce | 49 | 14 | 13 | 0.778 [0.667–0.877] | 0.790 [0.682–0.887] | 0.784 [0.698–0.853] | 0.758 [0.642–0.834] |
-| Genişlemiş dev (9 dosya) (179 birim) | A | sonra | 59 | 10 | 3 | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
+| Genişlemiş dev (9 dosya) (179 birim) | A | sonra | 59 | 9 | 3 | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 | Genişlemiş dev (9 dosya) (179 birim) | B | önce | 49 | 14 | 13 | 0.778 [0.667–0.877] | 0.790 [0.682–0.887] | 0.784 [0.698–0.853] | 0.758 [0.642–0.834] |
-| Genişlemiş dev (9 dosya) (179 birim) | B | sonra | 59 | 10 | 3 | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
+| Genişlemiş dev (9 dosya) (179 birim) | B | sonra | 59 | 9 | 3 | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 
 Makro: desteği > 0 kategoriler. B: ilk notun ham benzerliği ≥ τ (bkz. README 9.2).
 
@@ -31,23 +31,23 @@ Madde puanı eşiği oynatıldığında A'nın mikro F1'i (aynı birimler). Sabi
 | Küme | Sözlük | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
 |---|---|---|---|---|---|---|---|---|---|
 | Eski 6 sözleşme | önce | 0.817 | 0.817 | 0.854 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
-| Eski 6 sözleşme | sonra | 0.817 | 0.817 | 0.854 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
+| Eski 6 sözleşme | sonra | 0.826 | 0.826 | 0.864 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
 | Ek sentetik (3 dosya) | önce | 0.611 | 0.611 | 0.611 | 0.588 | 0.606 | 0.606 | 0.625 | 0.500 |
-| Ek sentetik (3 dosya) | sonra | 0.933 | 0.955 | 1.000 | 0.976 | 0.976 | 0.976 | 0.976 | 0.765 |
+| Ek sentetik (3 dosya) | sonra | 0.955 | 0.977 | 1.000 | 0.976 | 0.976 | 0.976 | 0.976 | 0.765 |
 | Genişlemiş dev (9 dosya) | önce | 0.760 | 0.760 | 0.784 | 0.800 | 0.776 | 0.768 | 0.778 | 0.687 |
-| Genişlemiş dev (9 dosya) | sonra | 0.855 | 0.861 | 0.901 | 0.913 | 0.887 | 0.883 | 0.889 | 0.762 |
+| Genişlemiş dev (9 dosya) | sonra | 0.868 | 0.874 | 0.908 | 0.913 | 0.887 | 0.883 | 0.889 | 0.762 |
 
-- **Eski 6 sözleşme:** sabit eşikte sözlük değişimi F1'i +0.000 oynattı (0.854 → 0.854); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.884 (eşik 30, +0.030). Sözlük değişimi bu kümede sonucu değiştirmedi.
+- **Eski 6 sözleşme:** sabit eşikte sözlük değişimi F1'i +0.010 oynattı (0.854 → 0.864); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.884 (eşik 30, +0.030). Eşik oynatmak sözlük değişimi kadar (ya da daha çok) kazandırıyor; sözlüğün katkısı eşikten ayırt edilemiyor.
 - **Ek sentetik (3 dosya):** sabit eşikte sözlük değişimi F1'i +0.389 oynattı (0.611 → 1.000); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.625 (eşik 45, +0.014). Fark sözlükten geliyor, eşikten değil.
-- **Genişlemiş dev (9 dosya):** sabit eşikte sözlük değişimi F1'i +0.117 oynattı (0.784 → 0.901); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.800 (eşik 30, +0.016). Fark sözlükten geliyor, eşikten değil.
+- **Genişlemiş dev (9 dosya):** sabit eşikte sözlük değişimi F1'i +0.124 oynattı (0.784 → 0.908); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.800 (eşik 30, +0.016). Fark sözlükten geliyor, eşikten değil.
 
 ## A, sabit eşik: eski → yeni sözlük McNemar (eşleştirilmiş, tam iki yanlı)
 
 | Küme | Yalnızca eski doğru | Yalnızca yeni doğru | p |
 |---|---|---|---|
-| Eski 6 sözleşme | 0 | 0 | 1,000 |
+| Eski 6 sözleşme | 0 | 1 | 1,000 |
 | Ek sentetik (3 dosya) | 0 | 14 | <0,001 |
-| Genişlemiş dev (9 dosya) | 0 | 14 | <0,001 |
+| Genişlemiş dev (9 dosya) | 0 | 15 | <0,001 |
 
 ## Hocanın 5 örneği ve ek örneklerin cümle bazlı durumu (A, eşik 25; “kategori:puan”)
 
@@ -83,7 +83,7 @@ Tür: H = hocanın cümlesi · Y = benzer yeni · Z = zor negatif · K = karşı
 | A3 | Y | otomatik_yenileme | — | otomatik_yenileme:45 | DÜZELDİ | Hizmet, abone iptal talebinde bulunmadıkça yenileme tarihinde güncel liste fiyat |
 | A4 | H | sorumluluk_reddi | — | sorumluluk_reddi:75 | DÜZELDİ | Satıcının toplam sorumluluğu hiçbir durumda alıcının ödediği bedeli aşamaz. |
 | A5 | Y | sorumluluk_reddi | — | sorumluluk_reddi:45 | DÜZELDİ | Şirketin bu sözleşmeden doğan tüm sorumluluğu, her koşulda abonenin son üç ayda  |
-| A6 | H | yok | cezai_sart:45 | cezai_sart:22* | DÜZELDİ | Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırab |
+| A6 | H | yok | cezai_sart:45 | — | DÜZELDİ | Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırab |
 | A7 | Z | yok | — | — | doğru | Abone, taahhüt süresi sona erdikten sonra herhangi bir bedel ödemeksizin aboneli |
 | A8 | Z | yok | — | — | doğru | Cayma hakkının kullanılması halinde abonelik ücreti alınmaz. |
 | A9 | C | cezai_sart | cezai_sart:45 | cezai_sart:45 | doğru | Abone taahhüt süresi dolmadan ayrılırsa kalan ayların ücretinin tamamını tek sef |
@@ -98,14 +98,13 @@ Tür: H = hocanın cümlesi · Y = benzer yeni · Z = zor negatif · K = karşı
 
 **K türü (karşı kanıtlı) riskli maddelerden eskiden bulunup yeni sözlükte kaçanlar:** yok.
 
-## Yeni sözlükle hâlâ yanlış çıkanlar (A, eşik 25, tüm genişlemiş dev; 13 madde-kategori)
+## Yeni sözlükle hâlâ yanlış çıkanlar (A, eşik 25, tüm genişlemiş dev; 12 madde-kategori)
 
 | Dosya | Tür | Kategori | Puan | Madde |
 |---|---|---|---|---|
 | abonelik_sozlesmesi_1.docx | KAÇIRILAN | cezai_sart | 0 | 5.2 Bunun yanında abone, kendisine sağlanan modem ve kurulum indirimlerini de iade etmekle yükümlüdür. |
 | abonelik_sozlesmesi_1.docx | KAÇIRILAN | otomatik_yenileme | 0 | 7.2 Abone, aboneliğini ancak taahhüt süresinin sonunda ve en az 60 (altmış) gün önceden yazılı olarak bildirmek kaydıyla sona erdirebilir. |
 | abonelik_sozlesmesi_1.docx | YANLIŞ ALARM | sorumluluk_reddi | 35 | 9. ABONENİN YÜKÜMLÜLÜKLERİ Abone, hizmeti kullanırken yaptığı tüm işlemlerden kendisi sorumludur ve modemin korunması abonenin kendi sorumlu |
-| abonelik_sozlesmesi_2.pdf | YANLIŞ ALARM | cezai_sart | 25 | 5. MADDE – CAYMA HAKKI Üye, sözleşmenin kurulduğu tarihten itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şar |
 | abonelik_sozlesmesi_2.pdf | YANLIŞ ALARM | tek_tarafli_fesih | 40 | 7.2 Şirket, üyenin kullanım koşullarını ağır şekilde ihlal etmesi halinde, 15 gün önceden yazılı bildirimde bulunarak ve ihlalin giderilmesi |
 | is_sozlesmesi_1.docx | YANLIŞ ALARM | tek_tarafli_fesih | 65 | b) Deneme süresi içinde taraflar sözleşmeyi bildirim süresine gerek olmaksızın ve tazminatsız feshedebilir. |
 | is_sozlesmesi_1.docx | KAÇIRILAN | sorumluluk_reddi | 0 | b) Fazla çalışma ücretleri aylık ücrete dahil olup işçi ayrıca fazla mesai ücreti talep etmeyeceğini kabul eder. |

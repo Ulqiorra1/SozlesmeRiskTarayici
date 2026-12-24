@@ -435,7 +435,7 @@ Arayüz ve HTML rapordaki **“Skor nasıl hesaplandı?”** bölümü bu dökü
 - Desenler, metin **`tr_lower()`** ile küçültüldükten sonra `re.IGNORECASE | re.UNICODE` ile uygulanır; desenleri küçük harfle yazın. (`tr_lower`, “İ→i”, “I→ı” dönüşümünü doğru yapar ve metnin uzunluğunu korur; bu sayede eşleşme konumları orijinal metne birebir karşılık gelir.)
 - Türkçe çekim eklerini kapsamak için `\w*` veya alternatifler kullanın: `fesh(ed|et)(ebilir|me\s+hakkı)`.
 - JSON içinde ters bölü işaretleri çift yazılır (`\\s`).
-- `weight`: 0,4 (zayıf ipucu) – 1,0 (açık ifade). `negative_rules` girdileri ağırlık almaz (puanı yarıya indirir); `amplifiers` girdileri `bonus` alır.
+- `weight`: 0,4 (zayıf ipucu) – 1,0 (açık ifade). `negative_rules` girdileri ağırlık almaz (puanı yarıya indirir); bir negatif kuralda `"suppresses_positives": true` varsa kural puanı yarıya indirmez, kendisiyle ÖRTÜŞEN pozitif eşleşmeleri eler (ceza terimi doğrudan olumsuzlanıyorsa: “cezai şart ödemeksizin”); şu an yalnızca `CS-N04`; `amplifiers` girdileri `bonus` alır.
 - Kategori ağırlıklarının (`weight`) **tek kaynağı bu dosyadır** (`config.py`'de ağırlık yoktur); toplamları 100 olmalıdır, aksi halde `LexiconError` fırlatılır. Kategori anahtarları `config.CATEGORIES` ile aynı olmalıdır.
 - Desendeki kaçış dizileri (`\S`, `\W`, `\D` …) küçültülmez; yalnızca harfler `tr_lower` ile küçültülür.
 - `"party_sensitive": true` kategorilerde `user_restriction_rules` (kullanıcıyı kısıtlayan ifadeler) ve `user_restriction_mode` tanımlanır: `"replace"` (fesih — kısıtlama varsa yalnızca kısıtlama kuralları sayılır) veya `"keep"` (yenileme — asıl kurallar da korunur, çünkü yenileme yine kendiliğinden işler). Bkz. §7 “Taraf perspektifi”.
@@ -522,7 +522,7 @@ python cli.py evaluate --set test --update-readme         # bağımsız test (e�
 
 #### Dev'de seçilen eşikler
 
-Seçim tarihi: 2026-12-24T19:49:53 · dev birim sayısı: 179 · ölçüt: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
+Seçim tarihi: 2026-12-24T20:00:37 · dev birim sayısı: 179 · ölçüt: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 
 | Eşik | Değer |
 |---|---|
@@ -533,19 +533,19 @@ Seçim tarihi: 2026-12-24T19:49:53 · dev birim sayısı: 179 · ölçüt: dev k
 
 | τ | Precision | Recall | F1 (mikro) | Tahmin sayısı |
 |---|---|---|---|---|
-| 0.00 ← seçilen | 0.855 | 0.952 | 0.901 | 69 |
-| 0.04 | 0.855 | 0.952 | 0.901 | 69 |
-| 0.08 | 0.855 | 0.952 | 0.901 | 69 |
-| 0.12 | 0.855 | 0.952 | 0.901 | 69 |
-| 0.16 | 0.846 | 0.887 | 0.866 | 65 |
-| 0.20 | 0.821 | 0.742 | 0.780 | 56 |
-| 0.24 | 0.860 | 0.597 | 0.705 | 43 |
-| 0.28 | 0.875 | 0.452 | 0.596 | 32 |
-| 0.32 | 0.840 | 0.339 | 0.483 | 25 |
-| 0.36 | 0.714 | 0.161 | 0.263 | 14 |
-| 0.40 | 0.600 | 0.097 | 0.167 | 10 |
-| 0.44 | 0.250 | 0.016 | 0.030 | 4 |
-| 0.48 | 0.250 | 0.016 | 0.030 | 4 |
+| 0.00 ← seçilen | 0.868 | 0.952 | 0.908 | 68 |
+| 0.04 | 0.868 | 0.952 | 0.908 | 68 |
+| 0.08 | 0.868 | 0.952 | 0.908 | 68 |
+| 0.12 | 0.868 | 0.952 | 0.908 | 68 |
+| 0.16 | 0.859 | 0.887 | 0.873 | 64 |
+| 0.20 | 0.836 | 0.742 | 0.786 | 55 |
+| 0.24 | 0.881 | 0.597 | 0.712 | 42 |
+| 0.28 | 0.903 | 0.452 | 0.602 | 31 |
+| 0.32 | 0.875 | 0.339 | 0.488 | 24 |
+| 0.36 | 0.769 | 0.161 | 0.267 | 13 |
+| 0.40 | 0.667 | 0.097 | 0.169 | 9 |
+| 0.44 | 0.333 | 0.016 | 0.031 | 3 |
+| 0.48 | 0.333 | 0.016 | 0.031 | 3 |
 
 C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemedi; Ollama'lı bir makinede `python cli.py evaluate --set dev --tune` ile seçilmelidir.
 
@@ -559,19 +559,19 @@ C'nin silme eşiği, dev'de LLM gerektirdiğinden bu çalıştırmada seçilemed
 
 #### Değerlendirme sonuçları — DEV (geliştirme, sentetik) kümesi
 
-Tarih: 2026-12-24T19:50:34 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
+Tarih: 2026-12-24T20:00:37 · Belge: 9 · Etiketli birim: 179 · Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): 0 · Sistem maddesi bağlanamayan gold birimi: 0
 
 - **Hizalama:** sistem maddesi ile gold aralığı ≥ %50 örtüşürse eşleşir (kesişim / kısa olan aralığın uzunluğu); gold ile eşleşmeyen tahmin = yanlış alarm (FP).
 - **Eşikler (dev'de seçildi, dondurulmuş):** B için ham benzerlik τ = 0.0; C için LLM silme eşiği = seçilmedi (dev'de LLM yoktu). Seçim ölçütü: dev kümesinde en yüksek mikro-F1; eşitlikte daha küçük eşik (daha az müdahale).
 - **Güven aralığı:** 1000 örneklemli yüzdelik bootstrap, %95, birimler üzerinden yerine koyarak (tohum 42); yapılar aynı örneklemleri paylaşır. Makro ortalamaya yalnızca desteği > 0 olan kategoriler girer.
-- **Sözlük:** sürüm 1.3 (sha256 c031a65397ed…)
+- **Sözlük:** sürüm 1.4 (sha256 7cb5c1effa7d…)
 
 ##### Genel sonuçlar (mikro; makro = desteği > 0 kategorilerin ortalaması)
 
 | Yapı | Precision | Recall | F1 (mikro) | F1 (makro) |
 |---|---|---|---|---|
-| A: Yalnızca regex | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
-| B: Regex + RAG | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
+| A: Yalnızca regex | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
+| B: Regex + RAG | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 | C: Regex + RAG + LLM | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** | **ölçülmedi** |
 
 Hücre biçimi: nokta tahmini [%95 aralık].
@@ -582,8 +582,8 @@ Hücre biçimi: nokta tahmini [%95 aralık].
 |---|---|---|---|---|---|---|---|---|
 | Tek Taraflı Fesih | 9 | A | 9 | 4 | 0 | 0.692 [0.429–0.909] | 1.000 [1.000–1.000] | 0.818 [0.600–0.952] |
 | Tek Taraflı Fesih | 9 | B | 9 | 4 | 0 | 0.692 [0.429–0.909] | 1.000 [1.000–1.000] | 0.818 [0.600–0.952] |
-| Cezai Şart | 17 | A | 16 | 2 | 1 | 0.889 [0.722–1.000] | 0.941 [0.818–1.000] | 0.914 [0.800–1.000] |
-| Cezai Şart | 17 | B | 16 | 2 | 1 | 0.889 [0.722–1.000] | 0.941 [0.818–1.000] | 0.914 [0.800–1.000] |
+| Cezai Şart | 17 | A | 16 | 1 | 1 | 0.941 [0.786–1.000] | 0.941 [0.818–1.000] | 0.941 [0.846–1.000] |
+| Cezai Şart | 17 | B | 16 | 1 | 1 | 0.941 [0.786–1.000] | 0.941 [0.818–1.000] | 0.941 [0.846–1.000] |
 | Sorumluluk Reddi / Sınırlama | 15 | A | 14 | 2 | 1 | 0.875 [0.692–1.000] | 0.933 [0.769–1.000] | 0.903 [0.762–1.000] |
 | Sorumluluk Reddi / Sınırlama | 15 | B | 14 | 2 | 1 | 0.875 [0.692–1.000] | 0.933 [0.769–1.000] | 0.903 [0.762–1.000] |
 | Otomatik Yenileme | 9 | A | 8 | 1 | 1 | 0.889 [0.625–1.000] | 0.889 [0.667–1.000] | 0.889 [0.667–1.000] |
@@ -604,9 +604,9 @@ Birim: (etiket birimi × kategori) hücresi; sonuç = tahminin gold'a eşit olup
 
 ##### B yapısı: A'dan neden farklı / aynı?
 
-B, A'nın 69 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerliğine** bakar; τ = 0.0 altında kalanı düşürür.
+B, A'nın 68 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerliğine** bakar; τ = 0.0 altında kalanı düşürür.
 - Ham benzerlik, doğru (TP) tahminler: n=59, min 0.128, medyan 0.273, ort. 0.278, maks 0.486
-- Ham benzerlik, yanlış alarm (FP) tahminler: n=10, min 0.202, medyan 0.265, ort. 0.333, maks 0.536
+- Ham benzerlik, yanlış alarm (FP) tahminler: n=9, min 0.202, medyan 0.263, ort. 0.311, maks 0.507
 - τ altında kalıp düşürülen: **0** (bunların 0'i doğru tahmin, 0'i yanlış alarm).
 - **B, A ile aynı çıktı:** hiçbir tahminin ham benzerliği τ'nun altında değil (en düşük = 0.128). RAG bu veride ayırt edici bilgi eklemiyor.
 - İlk notun kategorisi bulgu kategorisiyle uyumlu: %97 (kategori bonusu sıralamayı zaten bu yöne çektiği için bu uyum ayırt edici değildir; bu yüzden B'de bonussuz ham benzerlik kullanılır).
@@ -634,12 +634,12 @@ B, A'nın 69 tahmininden her birine, getirilen ilk notun **bonussuz ham benzerli
 
 ### 9.7b Sözlük önce / sonra (hoca değerlendirmesi sonrası)
 
-Hocanın belgesindeki kaçan ve yanlış alarm veren ifadeler, benzer yeni örneklerle birlikte dev'e eklendi (`data/labels/ek_dev_kaynak.csv`, etiketlerin tek kaynağı; kayıtlar `docs/degerlendirme/`). **Etiketler sözlük değişmeden önce donduruldu**; “önce” eski sözlükle (v1.1), “sonra” yeni sözlükle (v1.3) aynı birimlerde ölçüldü. Ek örnekler sözlük geliştirilirken kullanıldığı için o satırlar **iyimserdir ve genellenemez**. Aşağıdaki blok `python -m src.evaluation.onceki_sonra … --update-readme` çıktısından üretilir.
+Hocanın belgesindeki kaçan ve yanlış alarm veren ifadeler, benzer yeni örneklerle birlikte dev'e eklendi (`data/labels/ek_dev_kaynak.csv`, etiketlerin tek kaynağı; kayıtlar `docs/degerlendirme/`). **Etiketler sözlük değişmeden önce donduruldu**; “önce” eski sözlükle (v1.1), “sonra” yeni sözlükle (v1.4) aynı birimlerde ölçüldü. Ek örnekler sözlük geliştirilirken kullanıldığı için o satırlar **iyimserdir ve genellenemez**. Aşağıdaki blok `python -m src.evaluation.onceki_sonra … --update-readme` çıktısından üretilir.
 
 <!-- EVAL-ONCESONRA:BEGIN (otomatik üretilir: python -m src.evaluation.onceki_sonra --old docs/degerlendirme/risk_lexicon_v1.1_baslangic.json --old-tau 0.0 --out docs/degerlendirme/03_onceki_sonra_son --update-readme) -->
 
 - **Önce:** sözlük v1.1 (sha256 0e70d80b9ce5…), B için τ = 0.0
-- **Sonra:** sözlük v1.3 (sha256 c031a65397ed…), B için τ = 0.0
+- **Sonra:** sözlük v1.4 (sha256 7cb5c1effa7d…), B için τ = 0.0
 - Bootstrap: 1000 örneklem, %95, tohum 42. Madde puanı eşiği: 25 (değiştirilmedi).
 - ⚠️ **Ek 3 dosya SENTETİKTİR.** Cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci gözden geçirip onayladı; **bağımsız etiketleme değildir.** Sözlük bu örneklere (hocanın hatalarına) bakılarak geliştirildiği için “sonra” sonuçları iyimsektir ve **genellenemez**. Küçük örneklem: kategori başına 3–11 pozitif; aralıklar geniştir.
 
@@ -648,17 +648,17 @@ Hocanın belgesindeki kaçan ve yanlış alarm veren ifadeler, benzer yeni örne
 | Küme | Yapı | Sözlük | TP | FP | FN | Precision | Recall | F1 (mikro) | F1 (makro) |
 |---|---|---|---|---|---|---|---|---|---|
 | Eski 6 sözleşme (138 birim) | A | önce | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
-| Eski 6 sözleşme (138 birim) | A | sonra | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| Eski 6 sözleşme (138 birim) | A | sonra | 38 | 9 | 3 | 0.808 [0.677–0.932] | 0.927 [0.841–1.000] | 0.864 [0.769–0.936] | 0.854 [0.728–0.929] |
 | Eski 6 sözleşme (138 birim) | B | önce | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
-| Eski 6 sözleşme (138 birim) | B | sonra | 38 | 10 | 3 | 0.792 [0.659–0.914] | 0.927 [0.841–1.000] | 0.854 [0.761–0.927] | 0.846 [0.723–0.921] |
+| Eski 6 sözleşme (138 birim) | B | sonra | 38 | 9 | 3 | 0.808 [0.677–0.932] | 0.927 [0.841–1.000] | 0.864 [0.769–0.936] | 0.854 [0.728–0.929] |
 | Ek sentetik (3 dosya) (41 birim) | A | önce | 11 | 4 | 10 | 0.733 [0.500–0.941] | 0.524 [0.300–0.750] | 0.611 [0.400–0.783] | 0.489 [0.321–0.597] |
 | Ek sentetik (3 dosya) (41 birim) | A | sonra | 21 | 0 | 0 | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] |
 | Ek sentetik (3 dosya) (41 birim) | B | önce | 11 | 4 | 10 | 0.733 [0.500–0.941] | 0.524 [0.300–0.750] | 0.611 [0.400–0.783] | 0.489 [0.321–0.597] |
 | Ek sentetik (3 dosya) (41 birim) | B | sonra | 21 | 0 | 0 | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] | 1.000 [1.000–1.000] |
 | Genişlemiş dev (9 dosya) (179 birim) | A | önce | 49 | 14 | 13 | 0.778 [0.667–0.877] | 0.790 [0.682–0.887] | 0.784 [0.698–0.853] | 0.758 [0.642–0.834] |
-| Genişlemiş dev (9 dosya) (179 birim) | A | sonra | 59 | 10 | 3 | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
+| Genişlemiş dev (9 dosya) (179 birim) | A | sonra | 59 | 9 | 3 | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 | Genişlemiş dev (9 dosya) (179 birim) | B | önce | 49 | 14 | 13 | 0.778 [0.667–0.877] | 0.790 [0.682–0.887] | 0.784 [0.698–0.853] | 0.758 [0.642–0.834] |
-| Genişlemiş dev (9 dosya) (179 birim) | B | sonra | 59 | 10 | 3 | 0.855 [0.757–0.932] | 0.952 [0.900–1.000] | 0.901 [0.839–0.950] | 0.897 [0.826–0.947] |
+| Genişlemiş dev (9 dosya) (179 birim) | B | sonra | 59 | 9 | 3 | 0.868 [0.778–0.945] | 0.952 [0.900–1.000] | 0.908 [0.848–0.956] | 0.902 [0.833–0.952] |
 
 Makro: desteği > 0 kategoriler. B: ilk notun ham benzerliği ≥ τ (bkz. README 9.2).
 
@@ -669,15 +669,15 @@ Madde puanı eşiği oynatıldığında A'nın mikro F1'i (aynı birimler). Sabi
 | Küme | Sözlük | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
 |---|---|---|---|---|---|---|---|---|---|
 | Eski 6 sözleşme | önce | 0.817 | 0.817 | 0.854 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
-| Eski 6 sözleşme | sonra | 0.817 | 0.817 | 0.854 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
+| Eski 6 sözleşme | sonra | 0.826 | 0.826 | 0.864 | 0.884 | 0.843 | 0.835 | 0.842 | 0.761 |
 | Ek sentetik (3 dosya) | önce | 0.611 | 0.611 | 0.611 | 0.588 | 0.606 | 0.606 | 0.625 | 0.500 |
-| Ek sentetik (3 dosya) | sonra | 0.933 | 0.955 | 1.000 | 0.976 | 0.976 | 0.976 | 0.976 | 0.765 |
+| Ek sentetik (3 dosya) | sonra | 0.955 | 0.977 | 1.000 | 0.976 | 0.976 | 0.976 | 0.976 | 0.765 |
 | Genişlemiş dev (9 dosya) | önce | 0.760 | 0.760 | 0.784 | 0.800 | 0.776 | 0.768 | 0.778 | 0.687 |
-| Genişlemiş dev (9 dosya) | sonra | 0.855 | 0.861 | 0.901 | 0.913 | 0.887 | 0.883 | 0.889 | 0.762 |
+| Genişlemiş dev (9 dosya) | sonra | 0.868 | 0.874 | 0.908 | 0.913 | 0.887 | 0.883 | 0.889 | 0.762 |
 
-- **Eski 6 sözleşme:** sabit eşikte sözlük değişimi F1'i +0.000 oynattı (0.854 → 0.854); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.884 (eşik 30, +0.030). Sözlük değişimi bu kümede sonucu değiştirmedi.
+- **Eski 6 sözleşme:** sabit eşikte sözlük değişimi F1'i +0.010 oynattı (0.854 → 0.864); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.884 (eşik 30, +0.030). Eşik oynatmak sözlük değişimi kadar (ya da daha çok) kazandırıyor; sözlüğün katkısı eşikten ayırt edilemiyor.
 - **Ek sentetik (3 dosya):** sabit eşikte sözlük değişimi F1'i +0.389 oynattı (0.611 → 1.000); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.625 (eşik 45, +0.014). Fark sözlükten geliyor, eşikten değil.
-- **Genişlemiş dev (9 dosya):** sabit eşikte sözlük değişimi F1'i +0.117 oynattı (0.784 → 0.901); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.800 (eşik 30, +0.016). Fark sözlükten geliyor, eşikten değil.
+- **Genişlemiş dev (9 dosya):** sabit eşikte sözlük değişimi F1'i +0.124 oynattı (0.784 → 0.908); eski sözlükte yalnızca eşik oynatılsa elde edilebilecek en iyi F1 0.800 (eşik 30, +0.016). Fark sözlükten geliyor, eşikten değil.
 
 Cümle bazlı durum (hocanın 5 örneği dahil) ve hâlâ yanlış çıkanların tam listesi: [`docs/degerlendirme/03_onceki_sonra_son.md`](docs/degerlendirme/03_onceki_sonra_son.md).
 <!-- EVAL-ONCESONRA:END -->

@@ -27,6 +27,6 @@ Tür kodları: **H** hocanın belgesindeki cümle · **Y** benzer yeni örnek ·
 | Dosya | Ne |
 |---|---|
 | `02_ara_1b_yeni_kaliplar.md/.json` | Ara ölçüm: yalnızca yeni **pozitif** kalıplar (sözlük v1.2) |
-| `03_onceki_sonra_son.md/.json` | **Son** önce/sonra: v1.1 → v1.3, eski 6 sözleşme / ek sentetik / genişlemiş dev ayrı satırlar; A için eşik duyarlılığı; hocanın 5 örneğinin cümle bazlı durumu; hâlâ yanlış çıkanlar |
+| `03_onceki_sonra_son.md/.json` | **Son** önce/sonra: v1.1 → v1.4, eski 6 sözleşme / ek sentetik / genişlemiş dev ayrı satırlar; A için eşik duyarlılığı; hocanın 5 örneğinin cümle bazlı durumu; hâlâ yanlış çıkanlar |
 
 Yeniden üretmek: `python -m src.evaluation.onceki_sonra --old docs/degerlendirme/risk_lexicon_v1.1_baslangic.json --old-tau 0.0 --out docs/degerlendirme/03_onceki_sonra_son`

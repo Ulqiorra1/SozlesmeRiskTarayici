@@ -45,6 +45,9 @@ class CompiledRule:
     weight: float = 0.0
     bonus: float = 0.0
     description: str = ""
+    # Yalnızca negatif kurallarda: True ise kuralın eşleşmesiyle ÖRTÜŞEN pozitif eşleşmeler sayılmaz
+    # (terim doğrudan olumsuzlanıyor: "cezai şart ödemeksizin"). Puanı yarıya indirmez, terimin kendisini eler.
+    suppresses_positives: bool = False
 
 
 @dataclass
@@ -128,6 +131,7 @@ class RiskLexicon:
             weight=float(rule.get("weight", 0.0)),
             bonus=float(rule.get("bonus", 0.0)),
             description=rule.get("description", ""),
+            suppresses_positives=bool(rule.get("suppresses_positives", False)),
         )
 
     def _compile_category(self, key: str, cat: dict) -> CategoryRules:
@@ -344,6 +348,16 @@ def scan_clause(clause: Clause, lexicon: RiskLexicon, perspective: str = config.
         if not positives:
             continue
         positives = _dedupe_overlaps(positives)
+        # Doğrudan olumsuzlanan terimler ("cezai şart ödemeksizin"): örtüşen pozitif eşleşmeler sayılmaz
+        for rule in cat.negative_rules:
+            if not rule.suppresses_positives:
+                continue
+            for neg in _find(rule, lowered, clause.text, key, "negative"):
+                in_risky = {_sentence_of(sentences, m.span[0]) for m in positives}
+                if _sentence_of(sentences, neg.span[0]) in in_risky:
+                    positives = [m for m in positives if not (m.span[0] < neg.span[1] and neg.span[0] < m.span[1])]
+        if not positives:
+            continue
         risky_sentences = [sentences[i] for i in {_sentence_of(sentences, m.span[0]) for m in positives}]
 
         def same_sentence(m: RuleMatch) -> bool:
@@ -351,6 +365,8 @@ def scan_clause(clause: Clause, lexicon: RiskLexicon, perspective: str = config.
 
         negatives: list[RuleMatch] = []
         for rule in cat.negative_rules:
+            if rule.suppresses_positives:
+                continue  # yalnızca kendi terimini eler; kalan eşleşmelerin puanını yarıya indirmez
             negatives.extend([m for m in _find(rule, lowered, clause.text, key, "negative") if same_sentence(m)][:1])
         amplifiers: list[RuleMatch] = []
         if not restriction_only:  # kullanıcı lehine ifadeler ("dilediği zaman") kısıtlamayı büyütmez

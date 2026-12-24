@@ -1,4 +1,4 @@
-"""Hoca değerlendirmesi sonrası sözlük değişiklikleri (v1.2 yeni kalıplar, v1.3 karşı kanıt).
+"""Hoca değerlendirmesi sonrası sözlük değişiklikleri (v1.2 yeni kalıplar, v1.3 karşı kanıt, v1.4 doğrudan olumsuzlanan ceza terimi).
 
 Her test dev cümlesinin kopyası DEĞİL, aynı kalıbın farklı bir ifadesini de sınar (aşırı uydurmayı yakalamak için).
 Not: Bu dosyadaki tüm cümleler sentetiktir.
@@ -91,6 +91,8 @@ def test_lexicon_version_bumped_and_weights_intact(lexicon):
     ("Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.", "cezai_sart"),   # hoca
     ("Cayma halinde herhangi bir ücret alınmaz.", "cezai_sart"),
     ("Taahhüt sonrası ayrılan aboneden cayma bedeli alınmaz.", "cezai_sart"),
+    ("Kiracı, herhangi bir cezai şart ödemeksizin sözleşmeyi sona erdirebilir.", "cezai_sart"),   # eski xfail
+    ("Abone, erken fesih bedeli ödemeden hizmeti iptal edebilir.", "cezai_sart"),                 # eski xfail
     ("Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.", "tek_tarafli_fesih"),   # hoca
     ("Taraflar, karşılıklı mutabakatla sözleşmeye son verebilir.", "tek_tarafli_fesih"),
     ("Sözleşme süre sonunda ancak tarafların yeni bir yazılı anlaşmasıyla yenilenir.", "otomatik_yenileme"),
@@ -98,18 +100,6 @@ def test_lexicon_version_bumped_and_weights_intact(lexicon):
 ])
 def test_two_sidedness_and_user_benefit_markers_lower_the_score(lexicon, sentence, category):
     assert category not in flagged(lexicon, sentence)
-
-
-# BİLİNEN SINIRLILIK: ceza terimi tam ağırlıkta (1,0) eşleşirse karşı kanıt puanı yalnızca yarıya indirir
-# (100 × 0,5 taban → 25) ve 25 eşiğinde madde yine "riskli" kalır. Çözüm skorlayıcıda/eşikte (sözlük dışı);
-# bu yüzden xfail(strict): düzelirse test uyarı verir. Test silinmedi, gevşetilmedi.
-@pytest.mark.xfail(strict=True, reason="karşı kanıt puanı yarıya indirir (50→25) ama eşik 25: sınırda kalıyor")
-@pytest.mark.parametrize("sentence", [
-    "Kiracı, herhangi bir cezai şart ödemeksizin sözleşmeyi sona erdirebilir.",
-    "Abone, erken fesih bedeli ödemeden hizmeti iptal edebilir.",
-])
-def test_known_limitation_full_weight_penalty_term_stays_borderline(lexicon, sentence):
-    assert "cezai_sart" not in flagged(lexicon, sentence)
 
 
 @pytest.mark.parametrize("sentence, category", [
@@ -133,12 +123,61 @@ def test_counter_evidence_does_not_hide_real_risk(lexicon, sentence, category):
     assert category in flagged(lexicon, sentence)
 
 
-def test_counter_evidence_only_halves_never_removes_matches(lexicon):
-    """Karşı kanıt puanı düşürür ama eşleşmeyi silmez (açıklamada görünür kalır)."""
-    result = run_workflow(None, lexicon, text="MADDE 1 – HÜKÜM\nAbone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.")
-    cs = next(f for f in result.findings if f.category == "cezai_sart")
-    assert cs.has_negative and cs.clause_score < RISKY
-    assert any(m.rule_id == "CS-N04" for m in cs.matches)
+def test_mutual_termination_marker_only_halves_never_removes_matches(lexicon):
+    """Karşılıklı/iki taraflılık işareti puanı düşürür ama eşleşmeyi silmez (açıklamada görünür kalır)."""
+    result = run_workflow(None, lexicon, text="MADDE 1 – HÜKÜM\nTaraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.")
+    f = next(f for f in result.findings if f.category == "tek_tarafli_fesih")
+    assert f.has_negative and f.clause_score < RISKY
+    assert any(m.rule_id == "TTF-N04" for m in f.matches) and f.positive_matches
+
+
+# ----------------------------------------------------------------------
+# 1c-ek (v1.4): ceza terimi DOĞRUDAN olumsuzlanıyorsa o eşleşme sayılmaz; kapsam dar
+# ----------------------------------------------------------------------
+@pytest.mark.parametrize("sentence", [
+    "Kiracı, herhangi bir cezai şart ödemeksizin sözleşmeyi sona erdirebilir.",
+    "Abone, erken fesih bedeli ödemeden hizmeti iptal edebilir.",
+    "Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.",
+    "Çalışan, ayrılırken tazminat ödemeksizin ihbar süresini kullanabilir.",
+    "Cayma halinde herhangi bir ücret alınmaz.",
+])
+def test_directly_negated_penalty_term_produces_no_finding(lexicon, sentence):
+    assert "cezai_sart" not in scores(lexicon, sentence)          # eşiğin altında bile değil: bulgu hiç yok
+
+
+@pytest.mark.parametrize("sentence", [
+    # "Ödemeden ayrılırsa ceza öder" tipi: 'ödemeden' ceza terimini değil başka bir borcu olumsuzluyor
+    "Abone, kalan taahhüt ücretini ödemeden ayrılırsa cezai şart öder.",
+    "Kiracı, depozitoyu ödemeden tahliye ederse ceza olarak üç aylık kirayı öder.",
+    "Çalışan, borcunu ödemeden ayrılırsa cezai şart olarak üç maaş öder.",
+    "Abone, cayma bedelini ödemeden ayrılırsa kalan ayların bedelini tek seferde öder.",   # belirtme eki: ödenecek bedel
+    "Kiracı, cezai şartı ödemeden anahtarı teslim ederse sözleşme bedelinin yarısı tutarında ceza öder.",
+    # ceza terimi olumsuzlanıyor AMA aynı cümlede başka gerçek yaptırım var: o kalır
+    "Kiracı herhangi bir cezai şart ödemeksizin ayrılabilir; ancak kalan sürenin kira bedelinin tamamını öder.",
+    # dev K türü
+    "Kiracı, kira bedelini ödemeden tahliye ederse üç aylık kira bedeli tutarında cezai şartı ayrıca öder.",
+    "Karşılıklı olarak kabul edilmiştir ki kiracı erken çıkarsa kalan sürenin kira bedelinin tamamını ve ek olarak üç aylık kirayı ceza olarak öder.",
+    "Her iki taraf da sözleşmeyi feshedebilir; ancak kiracı fesih halinde cayma bedeli olarak altı aylık kira bedelini öder.",
+    "İlk ay bedel alınmaz; ancak taahhüt süresi dolmadan ayrılan abone, indirim tutarının tamamını cezai şart olarak öder.",
+])
+def test_penalty_with_unrelated_negation_stays_risky(lexicon, sentence):
+    assert "cezai_sart" in flagged(lexicon, sentence)
+
+
+def test_mixed_sentence_keeps_full_score_for_remaining_penalty(lexicon):
+    """Olumsuzlanan terim elenir; kalan gerçek yaptırımın puanı yarıya İNMEZ (olumsuzlama yalnızca kendi terimini etkiler)."""
+    mixed = scores(lexicon, "Kiracı herhangi bir cezai şart ödemeksizin ayrılabilir; ancak kalan sürenin kira bedelinin tamamını öder.")["cezai_sart"]
+    plain = scores(lexicon, "Kiracı ayrılırsa kalan sürenin kira bedelinin tamamını öder.")["cezai_sart"]
+    assert mixed == plain
+
+
+def test_threshold_is_unchanged():
+    assert config.CLAUSE_RISK_THRESHOLD == 25.0
+
+
+def test_suppression_is_opt_in_per_rule(lexicon):
+    flagged_rules = [(k, r.id) for k, c in lexicon.categories.items() for r in c.negative_rules if r.suppresses_positives]
+    assert flagged_rules == [("cezai_sart", "CS-N04")]            # yalnızca bu kural terimi eler
 
 
 def test_hocas_five_examples_final_state(lexicon):
