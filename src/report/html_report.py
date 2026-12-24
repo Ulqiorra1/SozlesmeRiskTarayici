@@ -189,7 +189,7 @@ def render_html(result: ScanResult) -> str:
             + "</div>"
         )
     risky = result.risky_findings
-    others = [f for f in result.findings if f not in risky]
+    others = result.low_score_findings
     cards = "".join(render_finding_card(f) for f in risky) or "<p>Eşiği (25 puan) aşan riskli madde bulunamadı.</p>"
     low_cards = "".join(render_finding_card(f) for f in others)
     trace_rows = "".join(
@@ -220,7 +220,7 @@ def render_html(result: ScanResult) -> str:
 <table><tr><th>Kategori</th><th>Ağırlık</th><th>Puan</th><th></th><th>Riskli madde</th></tr>{cat_rows}</table></section>
 <section><h2>Skor nasıl hesaplandı?</h2><pre class="explain">{_e(result.score_explanation)}</pre></section>
 <section><h2>Riskli maddeler</h2>{cards}</section>
-{f'<section><h2>Düşük puanlı eşleşmeler (eşik altı)</h2>{low_cards}</section>' if low_cards else ''}
+{f'<section><h2>Düşük puanlı eşleşmeler (eşik altı; skora dahil edilmedi)</h2>{low_cards}</section>' if low_cards else ''}
 <section><h2>Sözleşme tam metni (vurgulu)</h2><div class="legend">{legend}</div><div class="fulltext">{render_highlighted_text(result)}</div></section>
 <section><h2>Ajan izi</h2><table><tr><th>Bileşen</th><th>Adım</th><th>Süre (ms)</th><th>Not</th></tr>{trace_rows}</table></section>
 <footer>{_e(config.DISCLAIMER)}</footer>

@@ -266,7 +266,7 @@
         {
           "id": "CS-N04",
           "pattern": "(cezai\\s+şart|ceza|cayma\\s+bedeli|fesih\\s+bedeli|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedeli|ücreti|tazminatı)|tazminat)\\s+(herhangi\\s+bir\\s+)?(ödemeden|ödemeksizin|ödenmeksizin)|(herhangi\\s+bir|ek\\s+bir|ayrıca\\s+bir)\\s+(ücret|bedel|ceza|tazminat|cayma\\s+bedeli)\\s+(alınmaz|talep\\s+edilmez|tahsil\\s+edilmez|ödenmez|istenmez)|(cezai\\s+şart|ceza|cayma\\s+bedeli|fesih\\s+bedeli|erken\\s+(fesih|çıkış|ayrılma|sonlandırma|iptal)\\s+(bedeli|ücreti|tazminatı)|tazminat)\\s+(\\S+\\s+){0,3}?(alınmaz|tahsil\\s+edilmez|istenmez)",
-          "description": "Ceza terimi doğrudan olumsuzlanıyor: 'cezai şart / cayma bedeli / tazminat ödemeksizin|ödemeden' ya da 'herhangi bir ücret alınmaz'. Örtüşen pozitif eşleşmeler sayılmaz (çıplak isim: 'cezai şartı ödemeden' = ödememe hali, kapsanmaz)",
+          "description": "Ceza terimi doğrudan olumsuzlanıyor: 'cezai şart / cayma bedeli / tazminat ödemeksizin|ödemeden' ya da 'herhangi bir ücret alınmaz'. Örtüşen pozitif eşleşmeler sayılmaz (çıplak isim: 'cezai şartı ödemeden' = ödememe hali, kapsanmaz). BİLİNEN SINIRLILIK: belirtme ekli biçim ('cezai şartı ödemeden') lehte kullanıldığında yanlış alarm kalabilir",
           "suppresses_positives": true
         }
       ],

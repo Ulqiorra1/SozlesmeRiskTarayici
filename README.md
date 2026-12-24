@@ -377,6 +377,8 @@ $$
 
 **Kategori puanı:** $\text{kat}_k = \min\big(100,\ \max_i s_i + 0{,}15 \sum_{j \ne \max} s_j\big)$
 
+Formüldeki $s_i$ ve $\max_i s_i$ **yalnızca eşik ve üstü** (`config.CLAUSE_RISK_THRESHOLD`, şu an 25) madde puanlarıdır: **eşik altı bulgular kategori puanına ve toplam skora girmez.** Riskli (eşik üstü) madde yoksa **toplam skor ve tüm kategori puanları 0**'dır. Eşik tek yerden (`config.py`) okunur; skorlayıcı, "riskli madde" sayacı, arayüz ve raporlar aynı değeri kullanır.
+
 **Toplam skor:**
 
 $$
@@ -388,6 +390,13 @@ $$
 - $\max_i s_i$ sözleşmedeki en yüksek madde puanıdır: tek bir kritik madde ağırlıklı ortalamada “seyrelip” toplamı düşük gösteremez (100 puanlık tek madde → toplam en az 80).
 - **Seviye tabanı:** Herhangi bir madde *kritik* (≥ 75) ise sözleşme seviyesi en az **yüksek** olur (`config.CRITICAL_CLAUSE_MIN_LEVEL`).
 - Sonuç tek ondalığa yuvarlanır.
+
+**Düşük puanlı eşleşmeler (eşik altı bulgular).** Bir kural eşleşip madde puanı eşiğin altında kalırsa (ör. “taraflar … karşılıklı anlaşarak sona erdirebilir” → 12,5 puan) bulgu silinmez: arayüzde “Düşük puanlı eşleşmeleri de göster” ile, HTML raporda “Düşük puanlı eşleşmeler (eşik altı; skora dahil edilmedi)” bölümünde, CLI'da sayı olarak ve JSON'da (`counts_toward_score`, `low_score_match_count`) görünür; ama **skora girmez**. Böylece “riskli madde yok ama kategori puanı var” tutarsızlığı olmaz.
+
+Skorun sözleşme uzunluğuna ve riskli madde sayısına tepkisi (risksiz madde eklemek toplamı değiştirmez; aynı kategoriden madde eklemek yavaş, farklı kategoriden eklemek hızlı artırır) ve eşik altı bulguların çıkarılmasının dev sözleşmelerindeki etkisi aşağıdaki bloktadır (formül bu araçla değiştirilmez; yalnızca gözlenir).
+
+<!-- EVAL-SKOR:BEGIN (otomatik üretilir: python -m src.evaluation.skor_ornegi --out docs/degerlendirme/05_skor_esik_etkisi --update-readme) -->
+<!-- EVAL-SKOR:END -->
 
 ### Taraf perspektifi
 
@@ -742,6 +751,7 @@ pytest -v
 ## 11. Sınırlılıklar
 
 - **OCR sınırlı:** Taranmış PDF ve fotoğraflar Tesseract ile okunur; **el yazısında başarı düşüktür**, **düşük çözünürlüklü, bulanık, gölgeli veya eğik (±5°'den fazla) fotoğraflarda** okuma hataları artar. Tablo ve çok sütunlu sayfa düzenleri satır sırasını bozabilir. OCR hataları madde bölmeyi ve tutar/süre çıkarımını etkileyebilir; önemli maddeler asıl belgeden kontrol edilmelidir.
+- **Belirtme ekli ceza terimi, lehte kullanımda yanlış alarm verebilir:** “Abone, **cezai şartı ödemeden** aboneliğini sonlandırabilir” gibi (belirtme ekli: *cezai şartı, cayma bedelini, erken fesih bedelini ödemeden*) kullanıcı lehine cümleler hâlâ cezai şart olarak işaretlenir (25–50 puan). Sözlük, bu eki bilerek kapsam dışı bırakır; çünkü aynı biçim “cezai şartı ödemeden ayrılırsa …” gibi gerçek bir ödeme yükümlülüğünü de anlatabilir ve ikisini ayırmak cümlenin devamına bakmayı gerektirir. Çıplak biçimler (“herhangi bir cayma bedeli ödemeden”, “cezai şart ödemeksizin”) doğru şekilde bulgu üretmez. Bu davranış `tests/test_lexicon_hoca.py` içinde bilinen sınırlılık olarak sabitlenmiştir.
 - **Türkçe kural seti sınırlı:** Farklı ifade biçimleri kaçırılabilir (ör. “bunun yanında … indirimlerini iade etmekle yükümlüdür”) veya bağlamdan bağımsız eşleşmeler yanlış alarm üretebilir.
 - **Dev kümesi küçük ve sentetik:** 6 kurgusal sözleşme (138 madde) + 3 ek sentetik dosya (41 madde; cümleleri ve ilk etiketleri yapay zekâ önerdi, öğrenci onayladı, bağımsız etiketleme değildir); etiket birimi sistemin bölücüsüdür. Sözlük ve eşikler bu kümeye bakılarak geliştirildiği için dev sonuçları iyimserdir. Bağımsız test kümesi (`data/labels/test_set/`) doldurulana kadar **genellenebilir bir başarı ölçüsü yoktur**; gerçek telefon fotoğrafı OCR başarısı da fotoğraf eklenene kadar ölçülmemiştir.
 - **Yapı C değerlendirmesi LLM'e bağlıdır:** Ollama olmayan makinede C ölçülemez; ölçüldüğünde de sonuç modele, sıcaklığa ve istemin biçimine bağlıdır (model adı sonuç dosyasına yazılır).

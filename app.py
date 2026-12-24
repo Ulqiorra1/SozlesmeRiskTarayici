@@ -294,7 +294,10 @@ def render_finding(result: ScanResult, f: Finding, idx: int) -> None:
     """
     emoji = config.LEVEL_EMOJI[f.severity]
     cat = config.CATEGORY_LABELS.get(f.category, f.category)
-    with st.expander(f"{emoji} {md_escape(f.clause.label)} · {cat} · {f.clause_score:.0f} puan ({f.severity})"):
+    low = "" if f.counts_toward_score else " · düşük puanlı eşleşme (skora girmez)"
+    with st.expander(f"{emoji} {md_escape(f.clause.label)} · {cat} · {f.clause_score:.0f} puan ({f.severity}){low}"):
+        if not f.counts_toward_score:
+            st.caption(f"Bu eşleşme {config.CLAUSE_RISK_THRESHOLD:g} puanın altında kaldı: kategori ve toplam skora dahil edilmedi.")
         lv = config.LEVEL_NAMES.index(f.severity)
         st.markdown(
             f'<div class="clause-box lv-{lv}">{highlight_clause(f.clause.text, finding_spans([f]))}</div>',
@@ -556,6 +559,9 @@ def page_result() -> None:
     st.caption(f"Sözleşme türü (tahmini): **{result.contract_type}** · "
                f"Taraf: **{config.PERSPECTIVES.get(result.perspective, result.perspective)}** · "
                f"LLM sorgusu: {result.llm_calls}")
+    if result.low_score_findings:
+        st.caption(f"{len(result.low_score_findings)} düşük puanlı eşleşme (< {config.CLAUSE_RISK_THRESHOLD:g} puan) bulundu; "
+                   "listede \"Düşük puanlı eşleşmeleri de göster\" ile görülebilir, skora dahil edilmedi.")
     g1, g2 = st.columns(2)
     g1.plotly_chart(gauge(result.total_score, result.level), **PLOT)
     g2.plotly_chart(category_bar(result), **PLOT)
@@ -585,7 +591,7 @@ def page_result() -> None:
     levels = f1.multiselect("Seviye", config.LEVEL_NAMES, default=["orta", "yüksek", "kritik"])
     cats = f2.multiselect("Kategori", config.CATEGORIES, default=config.CATEGORIES,
                           format_func=lambda k: config.CATEGORY_LABELS[k])
-    show_all = f3.checkbox("Eşik altını da göster", value=False)
+    show_all = f3.checkbox("Düşük puanlı eşleşmeleri de göster (skora girmez)", value=False)
     shown = [f for f in result.findings if f.severity in levels and f.category in cats
              and (show_all or f.clause_score >= config.CLAUSE_RISK_THRESHOLD)]
     if not shown:
@@ -759,10 +765,10 @@ sade Türkçe ile açıklayan ve 0–100 risk skoru üreten bir dönem projesi p
 ### Skor formülü
 - Madde puanı = 100 × min(1, taban + artırıcı + değer bonusu) × negatif çarpan
   - taban = min(1, Σ kural ağırlığı / 2), artırıcı ≤ 0,5, değer bonusu ≤ 0,3, negatif çarpan 0,5 veya 1
-- Kategori puanı = en yüksek madde puanı + 0,15 × diğer madde puanları (≤ 100)
-- Toplam = Σ (kategori ağırlığı / 100 × kategori puanı); ağırlıklar: fesih 25, cezai şart 25, sorumluluk 20, yenileme 15, gizlilik/rekabet 15
+- Kategori puanı = en yüksek madde puanı + 0,15 × diğer madde puanları (≤ 100); **yalnızca @@ESIK@@ ve üzeri puanlı maddelerle** (eşik altı "düşük puanlı eşleşmeler" listede görünür, skora girmez; riskli madde yoksa tüm puanlar 0)
+- Toplam = max(Σ (kategori ağırlığı / 100 × kategori puanı), 0,8 × en yüksek madde puanı); ağırlıklar: fesih 25, cezai şart 25, sorumluluk 20, yenileme 15, gizlilik/rekabet 15
 - Seviyeler: Düşük 0–24 · Orta 25–49 · Yüksek 50–74 · Kritik 75–100
-""")
+""".replace("@@ESIK@@", f"{config.CLAUSE_RISK_THRESHOLD:g}"))
     st.subheader("Tasarım kararları ve dayandığı çalışmalar")
     st.table(pd.DataFrame([
         ["Kural tabanlı, deterministik skor (LLM skoru belirlemez)", "Liu vd., 2025 (ContractEval)"],

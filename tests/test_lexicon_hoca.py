@@ -187,3 +187,16 @@ def test_hocas_five_examples_final_state(lexicon):
     assert "gizlilik_rekabet_yasagi" in flagged(lexicon, "Çalışan, öğrendiği her türlü ticari bilgiyi süresiz olarak üçüncü kişilerle paylaşmayacaktır.")
     assert flagged(lexicon, "Taraflar sözleşmeyi karşılıklı anlaşarak ve yazılı olarak sona erdirebilir.") == set()
     assert flagged(lexicon, "Abone dilediği zaman, herhangi bir cayma bedeli ödemeden aboneliğini sonlandırabilir.") == set()
+
+
+# ----------------------------------------------------------------------
+# BİLİNEN SINIRLILIK (README §11): belirtme ekli ceza terimi lehte kullanıldığında yanlış alarm kalır.
+# Bu bir karakterizasyon testidir: bugünkü davranışı sabitler. Düzeltilirse test düşer ve sınırlılık güncellenmelidir.
+# ----------------------------------------------------------------------
+@pytest.mark.parametrize("sentence", [
+    "Abone, cezai şartı ödemeden aboneliğini sonlandırabilir.",
+    "Kiracı, cayma bedelini ödemeden sözleşmeyi feshedebilir.",
+    "Abone, erken fesih bedelini ödemeksizin hizmeti iptal edebilir.",
+])
+def test_known_limitation_accusative_penalty_in_favor_of_user_still_flagged(lexicon, sentence):
+    assert "cezai_sart" in flagged(lexicon, sentence)

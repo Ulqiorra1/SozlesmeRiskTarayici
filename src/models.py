@@ -175,6 +175,13 @@ class Finding:
         return [m for m in self.matches if m.kind == "positive"]
 
     @property
+    def counts_toward_score(self) -> bool:
+        """Madde puanı eşik ve üstüyse skora girer (eşik: config.CLAUSE_RISK_THRESHOLD)."""
+        from config import CLAUSE_RISK_THRESHOLD
+
+        return self.clause_score >= CLAUSE_RISK_THRESHOLD
+
+    @property
     def has_negative(self) -> bool:
         return any(m.kind == "negative" for m in self.matches)
 
@@ -185,6 +192,7 @@ class Finding:
             "matches": [m.to_dict() for m in self.matches],
             "extracted": [e.to_dict() for e in self.extracted],
             "clause_score": self.clause_score,
+            "counts_toward_score": self.counts_toward_score,
             "severity": self.severity,
             "score_breakdown": dict(self.score_breakdown),
             "legal_notes": [n.to_dict() for n in self.legal_notes],
@@ -233,6 +241,11 @@ class ScanResult:
 
         return [f for f in self.findings if f.clause_score >= CLAUSE_RISK_THRESHOLD]
 
+    @property
+    def low_score_findings(self) -> list[Finding]:
+        """Eşik altı ("düşük puanlı eşleşme") bulgular: listede görünür, skora girmez."""
+        return [f for f in self.findings if not f.counts_toward_score]
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "file_name": self.file_name,
@@ -250,6 +263,7 @@ class ScanResult:
             "disclaimer": self.disclaimer,
             "score_explanation": self.score_explanation,
             "llm_calls": self.llm_calls,
+            "low_score_match_count": len(self.low_score_findings),
             "used_ocr": self.used_ocr,
             "ocr_confidence": self.ocr_confidence,
             "ocr_pages": list(self.ocr_pages),

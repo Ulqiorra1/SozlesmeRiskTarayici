@@ -95,6 +95,8 @@ def print_result(result: ScanResult, verbose: bool = True) -> None:
         if verbose:
             for f in risky:
                 print(f"  [{f.severity:6s}] {f.clause_score:5.1f}  {f.clause.label} – {config.CATEGORY_LABELS[f.category]}")
+        if result.low_score_findings:
+            print(f"  Düşük puanlı eşleşme (< {config.CLAUSE_RISK_THRESHOLD:g} puan): {len(result.low_score_findings)} — skora dahil edilmedi")
         for w in result.warnings:
             print("  ! " + w)
         print(config.DISCLAIMER)
@@ -122,6 +124,9 @@ def print_result(result: ScanResult, verbose: bool = True) -> None:
             table.add_row(f"[{RICH_LEVEL_STYLE[f.severity]}]{f.severity}[/]", f"{f.clause_score:.1f}",
                           escape(f.clause.label), config.CATEGORY_LABELS[f.category], escape(values))
         console.print(table)
+    if result.low_score_findings:
+        console.print(f"[dim]Düşük puanlı eşleşme (< {config.CLAUSE_RISK_THRESHOLD:g} puan): "
+                      f"{len(result.low_score_findings)} — skora dahil edilmedi[/dim]")
     for w in result.warnings:
         console.print(f"• {w}", style="yellow", markup=False)
     console.print(config.DISCLAIMER, style="italic", markup=False)

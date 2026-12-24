@@ -132,8 +132,27 @@ def score_finding(finding: Finding) -> float:
     return score
 
 
+def counts_toward_score(finding: Finding) -> bool:
+    """Bulgu skora girer mi? Yalnızca madde puanı `config.CLAUSE_RISK_THRESHOLD` ve üstüyse (eşik tek yerden okunur).
+
+    Eşiğin altındaki bulgular "düşük puanlı eşleşme"dir: listede ve raporda görünür, kategori ve toplam skora girmez.
+    """
+    return finding.clause_score >= config.CLAUSE_RISK_THRESHOLD
+
+
+def scoring_findings(findings: list[Finding]) -> list[Finding]:
+    """Skora giren (eşik ve üstü) bulgular."""
+    return [f for f in findings if counts_toward_score(f)]
+
+
 def category_scores(findings: list[Finding]) -> dict[str, float]:
-    """Her kategori için kat_puanı = min(100, max + 0.15 * Σ diğerleri)."""
+    """Her kategori için kat_puanı = min(100, max + 0.15 * Σ diğerleri); yalnızca eşik ve üstü bulgularla."""
+    return category_scores_all(scoring_findings(findings))
+
+
+def category_scores_all(findings: list[Finding]) -> dict[str, float]:
+    """Verilen TÜM bulgularla kategori puanı (eşik filtresi YOK). Skorlama bunu doğrudan kullanmaz; `category_scores`
+    filtreleyip buraya verir. Eski (B öncesi) hesabı yeniden üretmek için de kullanılır (src/evaluation/skor_ornegi.py)."""
     result: dict[str, float] = {}
     for cat in config.CATEGORIES:
         scores = sorted((f.clause_score for f in findings if f.category == cat), reverse=True)
@@ -170,16 +189,19 @@ def contract_level(total: float, findings: list[Finding]) -> str:
 
 
 def score_all(findings: list[Finding], weights: dict[str, float]) -> tuple[float, str, dict[str, float]]:
-    """Tüm bulguları puanlar ve (toplam, seviye, kategori_puanları) döndürür.
+    """Tüm bulguları puanlar; kategori ve toplam skoru YALNIZCA eşik ve üstü bulgulardan hesaplar.
+
+    Döndürür: (toplam, seviye, kategori_puanları). Riskli (eşik üstü) bulgu yoksa toplam ve tüm kategori puanları 0'dır.
 
     `weights`: kategori ağırlıkları (`RiskLexicon.weights`, tek kaynak risk_lexicon.json).
     """
     for f in findings:
         score_finding(f)
-    cats = category_scores(findings)
-    top = max((f.clause_score for f in findings), default=0.0)
+    scoring = scoring_findings(findings)           # eşik altı bulgular skora girmez
+    cats = category_scores(scoring)
+    top = max((f.clause_score for f in scoring), default=0.0)
     total = total_score(cats, weights, top)
-    return total, contract_level(total, findings), cats
+    return total, contract_level(total, scoring), cats
 
 
 def _tr_num(value: float) -> str:
@@ -196,6 +218,9 @@ def explain_score(
     """Skorun nasıl oluştuğunu adım adım Türkçe metin olarak açıklar."""
     factor = _tr_num(config.TOTAL_MAX_CLAUSE_FACTOR)
     level = level or level_for(total)
+    all_findings, findings = findings, scoring_findings(findings)
+    n_low = len(all_findings) - len(findings)
+    thr = _tr_num(config.CLAUSE_RISK_THRESHOLD)
     avg = weighted_average(cat_scores, weights)
     top = max((f.clause_score for f in findings), default=0.0)
     lines = [
@@ -204,7 +229,8 @@ def explain_score(
         "100 × min(1, taban + artırıcı + değer_bonusu) × negatif_çarpan.",
         "   taban = min(1, Σ kural ağırlığı / 2); artırıcı ≤ 0,5; değer bonusu ≤ 0,3; "
         "aynı cümlede karşılıklılık gibi negatif bir ifade varsa çarpan 0,5.",
-        "2) Kategori puanı = en yüksek madde puanı + 0,15 × diğer maddelerin puanları (en fazla 100).",
+        f"2) Kategori puanı = en yüksek madde puanı + 0,15 × diğer maddelerin puanları (en fazla 100). "
+        f"YALNIZCA {thr} ve üzeri puanlı maddeler hesaba girer; eşik altı bulgular (düşük puanlı eşleşme) listede görünür ama skora girmez.",
         "3) Ağırlıklı ortalama = Σ (kategori ağırlığı / 100 × kategori puanı); ağırlıklar risk_lexicon.json'dan.",
         f"4) Toplam skor = max(ağırlıklı ortalama, {factor} × en yüksek madde puanı), en fazla 100.",
         f"5) Herhangi bir madde kritikse sözleşme seviyesi en az {tr_upper(config.CRITICAL_CLAUSE_MIN_LEVEL)} olur.",
@@ -232,6 +258,10 @@ def explain_score(
             )
     floor = config.TOTAL_MAX_CLAUSE_FACTOR * top
     lines.append("")
+    if n_low:
+        lines.append(f"Düşük puanlı eşleşme (< {thr} puan): {n_low} — skora dahil edilmedi.")
+    if not findings:
+        lines.append(f"{thr} puan ve üzeri riskli madde yok: tüm kategori puanları ve toplam skor 0.")
     lines.append(f"Ağırlıklı ortalama: {round(avg, 1):.1f}")
     lines.append(f"{factor} × en yüksek madde puanı: {factor} × {top:.1f} = {round(floor, 1):.1f}")
     note = ""
