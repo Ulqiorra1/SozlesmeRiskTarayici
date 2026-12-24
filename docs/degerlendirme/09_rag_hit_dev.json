@@ -1,0 +1,275 @@
+{
+  "n_items": 62,
+  "n_labeled": 61,
+  "measured": true,
+  "n_skipped_no_finding": 3,
+  "rows": [
+    {
+      "ranking": "sistem",
+      "hit@1": {
+        "value": 0.7931034482758621,
+        "low": 0.6896551724137931,
+        "high": 0.8793103448275862
+      },
+      "hit@3": {
+        "value": 0.9137931034482759,
+        "low": 0.8448275862068966,
+        "high": 0.9827586206896551
+      }
+    },
+    {
+      "ranking": "bonussuz",
+      "hit@1": {
+        "value": 0.6551724137931034,
+        "low": 0.5344827586206896,
+        "high": 0.7758620689655172
+      },
+      "hit@3": {
+        "value": 0.8620689655172413,
+        "low": 0.775431034482759,
+        "high": 0.9482758620689655
+      }
+    },
+    {
+      "ranking": "rastgele",
+      "hit@1": {
+        "value": 0.27775041050903115
+      },
+      "hit@3": {
+        "value": 0.6982758620689656
+      }
+    }
+  ],
+  "per_category": {
+    "tek_tarafli_fesih": {
+      "n": 9,
+      "hit@1": {
+        "value": 0.3333333333333333,
+        "low": 0.0,
+        "high": 0.6666666666666666
+      },
+      "hit@3": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      }
+    },
+    "cezai_sart": {
+      "n": 16,
+      "hit@1": {
+        "value": 0.9375,
+        "low": 0.8125,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.9375,
+        "low": 0.8125,
+        "high": 1.0
+      }
+    },
+    "sorumluluk_reddi": {
+      "n": 14,
+      "hit@1": {
+        "value": 0.9285714285714286,
+        "low": 0.7857142857142857,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.9285714285714286,
+        "low": 0.7857142857142857,
+        "high": 1.0
+      }
+    },
+    "otomatik_yenileme": {
+      "n": 8,
+      "hit@1": {
+        "value": 0.75,
+        "low": 0.5,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.875,
+        "low": 0.625,
+        "high": 1.0
+      }
+    },
+    "gizlilik_rekabet_yasagi": {
+      "n": 11,
+      "hit@1": {
+        "value": 0.8181818181818182,
+        "low": 0.5454545454545454,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.8181818181818182,
+        "low": 0.5454545454545454,
+        "high": 1.0
+      }
+    }
+  },
+  "skipped": [
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "clause_number": "5.2",
+      "category": "cezai_sart",
+      "text": "5.2 Bunun yanında abone, kendisine sağlanan modem ve kurulum indirimlerini de iade etmekle yükümlüdür."
+    },
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "clause_number": "7.2",
+      "category": "otomatik_yenileme",
+      "text": "7.2 Abone, aboneliğini ancak taahhüt süresinin sonunda ve en az 60 (altmış) gün önceden yazılı olarak bildirmek kaydıyla sona erdirebilir."
+    },
+    {
+      "file": "is_sozlesmesi_1.docx",
+      "clause_number": "Madde 4 b)",
+      "category": "sorumluluk_reddi",
+      "text": "b) Fazla çalışma ücretleri aylık ücrete dahil olup işçi ayrıca fazla mesai ücreti talep etmeyeceğini kabul eder."
+    }
+  ],
+  "n_scored": 58,
+  "per_contract_type": {
+    "abonelik": {
+      "n": 22,
+      "hit@1": {
+        "value": 0.7727272727272727,
+        "low": 0.5909090909090909,
+        "high": 0.9090909090909091
+      },
+      "hit@3": {
+        "value": 0.8636363636363636,
+        "low": 0.7272727272727273,
+        "high": 1.0
+      }
+    },
+    "iş": {
+      "n": 19,
+      "hit@1": {
+        "value": 0.7368421052631579,
+        "low": 0.5263157894736842,
+        "high": 0.8947368421052632
+      },
+      "hit@3": {
+        "value": 0.9473684210526315,
+        "low": 0.8421052631578947,
+        "high": 1.0
+      }
+    },
+    "kira": {
+      "n": 17,
+      "hit@1": {
+        "value": 0.8823529411764706,
+        "low": 0.7058823529411765,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.9411764705882353,
+        "low": 0.8235294117647058,
+        "high": 1.0
+      }
+    }
+  },
+  "per_label_count": {
+    "Tek doğru notlu": {
+      "n": 16,
+      "hit@1": {
+        "value": 0.8125,
+        "low": 0.5625,
+        "high": 1.0
+      },
+      "hit@3": {
+        "value": 0.875,
+        "low": 0.6875,
+        "high": 1.0
+      }
+    },
+    "Çok doğru notlu": {
+      "n": 42,
+      "hit@1": {
+        "value": 0.7857142857142857,
+        "low": 0.6428571428571429,
+        "high": 0.9047619047619048
+      },
+      "hit@3": {
+        "value": 0.9285714285714286,
+        "low": 0.8333333333333334,
+        "high": 1.0
+      }
+    }
+  },
+  "missed_top3": [
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "clause_number": "4.1",
+      "category": "otomatik_yenileme",
+      "text": "4. ÜCRETLER 4.1 Şirket, tarife ve ücretleri dilediği zaman değiştirme hakkına sahiptir; yeni ücretler internet sitesinde yayımlandığı tarihte yürürlüğe girer.",
+      "correct": [
+        "tbk_20_25_gik",
+        "tkhk_5_haksiz_sart"
+      ],
+      "retrieved": [
+        "tkhk_48_cayma",
+        "abonelik_taahhut",
+        "otomatik_yenileme_genel"
+      ]
+    },
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "clause_number": "4.2",
+      "category": "cezai_sart",
+      "text": "4.2 Fatura bedelinin son ödeme tarihine kadar ödenmemesi halinde aylık %8 gecikme faizi uygulanır.",
+      "correct": [
+        "tbk_179_cezai_sart",
+        "tkhk_5_haksiz_sart"
+      ],
+      "retrieved": [
+        "abonelik_taahhut",
+        "tkhk_48_cayma",
+        "tbk_346_kiraci_aleyhine"
+      ]
+    },
+    {
+      "file": "abonelik_sozlesmesi_1.docx",
+      "clause_number": "13",
+      "category": "sorumluluk_reddi",
+      "text": "13. FERAGAT Abone, hizmetle ilgili olarak Şirkete karşı herhangi bir dava açmayacağını ve hiçbir talepte bulunmayacağını kabul eder.",
+      "correct": [
+        "tbk_27_kesin_hukumsuzluk",
+        "tkhk_5_haksiz_sart"
+      ],
+      "retrieved": [
+        "tbk_115_sorumsuzluk",
+        "tbk_20_25_gik",
+        "abonelik_taahhut"
+      ]
+    },
+    {
+      "file": "ek_dev_kira_sentetik.txt",
+      "clause_number": "Madde 8",
+      "category": "gizlilik_rekabet_yasagi",
+      "text": "MADDE 8 – HÜKÜM Kiracı, kiraya verene ait her türlü bilgiyi sözleşme sona erdikten sonra da süresiz olarak gizli tutmakla yükümlüdür.",
+      "correct": [
+        "tbk_20_25_gik"
+      ],
+      "retrieved": [
+        "tbk_347_kira_fesih",
+        "tbk_444_447_rekabet_yasagi",
+        "tkhk_5_haksiz_sart"
+      ]
+    },
+    {
+      "file": "is_sozlesmesi_1.docx",
+      "clause_number": "Madde 9 a)",
+      "category": "gizlilik_rekabet_yasagi",
+      "text": "Madde 9: Gizlilik a) İşçi, işverene ait tüm ticari sırları, müşteri bilgilerini ve iş süreçlerini gizli tutmakla yükümlüdür; bu gizlilik yükümlülüğü sözleşme so",
+      "correct": [
+        "tbk_20_25_gik"
+      ],
+      "retrieved": [
+        "tbk_444_447_rekabet_yasagi",
+        "tkhk_5_haksiz_sart",
+        "kvkk_5_8_9"
+      ]
+    }
+  ]
+}

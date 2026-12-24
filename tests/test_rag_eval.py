@@ -108,3 +108,20 @@ def test_tbk344_condition_is_part_of_measured_retrieval(items):
     assert no_price
     for it in no_price:
         assert "tbk_344_kira_artisi" not in [n.doc_id for n in agent.research(it.finding, it.contract_type)]
+
+
+def test_measure_breaks_down_by_groups_and_lists_misses():
+    """Depodaki insan etiketleri: alt grup toplamları ölçülen madde sayısını vermeli."""
+    from src.agents.explainer import load_explanations
+    from src.tools.rag import KnowledgeBase
+
+    kb = KnowledgeBase()
+    rep = rag_eval.measure(rag_eval.load_items("dev"), rag_eval.read_labels(rag_eval.LABELS_PATH, kb), kb,
+                           load_explanations(), n_boot=50)
+    for key in ("per_category", "per_contract_type", "per_label_count"):
+        assert sum(g["n"] for g in rep[key].values()) == rep["n_scored"]
+        assert all(g["hit@1"]["low"] <= g["hit@1"]["value"] <= g["hit@1"]["high"] for g in rep[key].values())
+    hit3 = rep["rows"][0]["hit@3"]["value"]
+    assert len(rep["missed_top3"]) == round((1 - hit3) * rep["n_scored"])
+    assert all(not set(m["correct"]) & set(m["retrieved"]) for m in rep["missed_top3"])
+    assert len(rep["skipped"]) == rep["n_skipped_no_finding"]

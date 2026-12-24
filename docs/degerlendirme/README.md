@@ -41,3 +41,9 @@ Yeniden üretmek: `python -m src.evaluation.onceki_sonra --old docs/degerlendirm
 | `08_insan_degerlendirme_25.csv` | Tohum 42 ile seçilen 25 açıklama; `dogru_mu`, `nota_dayaniyor_mu`, `uydurma_madde_no_var_mi` sütunları insan doldurur |
 
 Yeniden üretmek: `python -m src.evaluation.c_olcum` (kayıtlı cevapları `data/results/c_olcum/` altından sürdürür; baştan ölçmek için o dosyayı silin).
+
+## RAG getirme kalitesi
+
+| Dosya | Ne |
+|---|---|
+| `09_rag_hit_dev.md/.json` | hit@1 / hit@3, insan etiketleriyle (`data/labels/rag_labels/rag_notlari.csv`); "tek / çok notlu" = bir maddeye yazılan doğru not sayısı |

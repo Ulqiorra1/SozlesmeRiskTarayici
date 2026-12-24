@@ -183,6 +183,19 @@ def _ci(values: list[float], n_boot: int, seed: int) -> tuple[float, float, floa
     return float(arr.mean()), float(np.percentile(means, a)), float(np.percentile(means, 100 - a))
 
 
+def _group(rows: list[tuple[Item, dict, set[str]]], n_boot: int, seed: int) -> dict[str, Any]:
+    """Bir alt küme için sistem sıralamasının hit@k değerleri ve %95 aralıkları."""
+    out: dict[str, Any] = {"n": len(rows)}
+    for k in KS:
+        out[f"hit@{k}"] = dict(zip(("value", "low", "high"), _ci([c["sistem"][k] for _, c, _ in rows], n_boot, seed)))
+    return out
+
+
+def _describe(item: Item) -> dict[str, str]:
+    return {"file": item.key[1], "clause_number": item.key[2], "category": item.category,
+            "text": " ".join(item.clause_text.split())[:160]}
+
+
 def measure(items: list[Item], labels: dict[tuple[str, ...], set[str]], kb: KnowledgeBase, explanations: dict[str, Any],
             n_boot: int = config.EVAL_BOOTSTRAP_SAMPLES, seed: int = config.EVAL_BOOTSTRAP_SEED) -> dict[str, Any]:
     """Etiketli satırlar için hit@1/hit@3. Etiket yoksa `measured=False` (ölçülmedi)."""
@@ -193,13 +206,16 @@ def measure(items: list[Item], labels: dict[tuple[str, ...], set[str]], kb: Know
     if not labeled:
         rep["reason"] = "etiketli satır yok (şablondaki dogru_not_idleri sütunu boş)"
         return rep
-    scored = []
+    scored, detailed = [], []
+    rep["skipped"] = []
     for it, ids in labeled:
         curves = _hit_curves(it, ids, kb, agent)
         if curves is None:
             rep["n_skipped_no_finding"] += 1
+            rep["skipped"].append(_describe(it))
         else:
             scored.append((it, curves))
+            detailed.append((it, curves, ids))
     if not scored:
         rep["reason"] = "etiketli satırların hiçbirinde sistem bulgu üretmedi; getirme yapılamadı"
         return rep
@@ -211,9 +227,19 @@ def measure(items: list[Item], labels: dict[tuple[str, ...], set[str]], kb: Know
             row[f"hit@{k}"] = dict(zip(("value", "low", "high"), _ci(vals, n_boot, seed))) if name != "rastgele" else {"value": float(np.mean(vals))}
         rep["rows"].append(row)
     for cat in CATS:
-        sub = [c for it, c in scored if it.category == cat]
+        sub = [r for r in detailed if r[0].category == cat]
         if sub:
-            rep["per_category"][cat] = {"n": len(sub), **{f"hit@{k}": float(np.mean([c["sistem"][k] for c in sub])) for k in KS}}
+            rep["per_category"][cat] = _group(sub, n_boot, seed)
+    rep["per_contract_type"] = {t: _group([r for r in detailed if r[0].contract_type == t], n_boot, seed)
+                                for t in sorted({r[0].contract_type for r in detailed})}
+    rep["per_label_count"] = {
+        name: _group(sub, n_boot, seed)
+        for name, sub in (("Tek doğru notlu", [r for r in detailed if len(r[2]) == 1]),
+                          ("Çok doğru notlu", [r for r in detailed if len(r[2]) > 1])) if sub}
+    rep["missed_top3"] = [
+        {**_describe(it), "correct": sorted(ids),
+         "retrieved": [n.doc_id for n in agent.research(it.finding, it.contract_type)][:max(KS)]}
+        for it, curves, ids in detailed if not curves["sistem"][max(KS)]]
     return rep
 
 
@@ -233,10 +259,24 @@ def render(rep: dict[str, Any], eval_set: str) -> str:
     for r in rep["rows"]:
         cell = lambda e: f"{e['value']:.3f}" + (f" [{e['low']:.3f}–{e['high']:.3f}]" if "low" in e else "")  # noqa: E731
         L.append(f"| {NAMES[r['ranking']]} | {cell(r['hit@1'])} | {cell(r['hit@3'])} |")
-    L += ["", "| Kategori | n | sistem hit@1 | sistem hit@3 |", "|---|---|---|---|"]
-    L += [f"| {config.CATEGORY_LABELS[c]} | {v['n']} | {v['hit@1']:.3f} | {v['hit@3']:.3f} |" for c, v in rep["per_category"].items()]
+    fmt = lambda e: f"{e['value']:.3f} [{e['low']:.3f}–{e['high']:.3f}]"  # noqa: E731
+    for title, groups in (("Risk türü", {config.CATEGORY_LABELS[c]: v for c, v in rep["per_category"].items()}),
+                          ("Sözleşme türü", rep["per_contract_type"]), ("Etiketlenen not sayısı", rep["per_label_count"])):
+        L += ["", f"| {title} | n | sistem hit@1 | sistem hit@3 |", "|---|---|---|---|"]
+        L += [f"| {name} | {v['n']} | {fmt(v['hit@1'])} | {fmt(v['hit@3'])} |" for name, v in groups.items()]
+    L += ["", f"## Doğru notun ilk 3'te gelmediği maddeler ({len(rep['missed_top3'])})", ""]
+    if rep["missed_top3"]:
+        L += ["| Dosya | Madde | Kategori | Doğru not(lar) | Gelen ilk 3 | Metin |", "|---|---|---|---|---|---|"]
+        L += [f"| {m['file']} | {m['clause_number']} | {config.CATEGORY_LABELS[m['category']]} | {', '.join(m['correct'])} | "
+              f"{', '.join(m['retrieved'])} | {m['text'].replace('|', '/')} |" for m in rep["missed_top3"]]
+    else:
+        L.append("Yok.")
+    if rep["skipped"]:
+        L += ["", "## Ölçüme girmeyen etiketli maddeler (sistem bulgu üretmedi)", ""]
+        L += [f"- {m['file']}, madde {m['clause_number']}, {config.CATEGORY_LABELS[m['category']]}: {m['text']}" for m in rep["skipped"]]
     L += ["", "> hit@k = doğru notlardan en az biri ilk k sırada. Aralıklar %95 bootstrap (maddeler üzerinden). "
-          "Doğru not etiketleri insan tarafından yazılmıştır; küçük n'de oranlar oynaktır."]
+          "Doğru not etiketleri insan tarafından yazılmıştır; küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; "
+          "hit@k = 1,000 olan grupta bootstrap aralığı tek noktaya iner, bu belirsizlik olmadığı anlamına gelmez."]
     return "\n".join(L) + "\n"
 
 
