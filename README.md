@@ -11,7 +11,7 @@
 Sözleşme Risk Tarayıcı, Türkçe kira, iş ve abonelik sözleşmelerinde riskli maddeleri bulan bir prototiptir; puanı yalnızca kurallar üretir.
 Geliştirme (dev) kümesinde kural tabanlı yapının mikro F1 değeri **0,908**, geliştirmede kullanılmayan test kümesinde **0,541** oldu.
 LLM'li yapı (qwen3:4b) testte **0,416**'da kaldı.
-Test sözleşmeleri **yapay zekâ üretimidir**; sonuç gerçek sözleşmelere **genellenemez**.
+
 
 ## Yapay zekâ kullanım beyanı
 
