@@ -1,0 +1,5 @@
+start,end,category,text,note
+576,675,tek_tarafli_fesih,Ödemenin 5 günden fazla gecikmesi durumunda mülk sahibi sözleşmeyi tek taraflı olarak feshedebilir.,iki etiketleyici aynı
+2495,2624,cezai_sart,Kiracı tahliye ederken daireyi aynı temizlikte bırakmakla yükümlüdür; aksi takdirde 4.000 TL temizlik ücreti depozitodan kesilir.,iki etiketleyici aynı
+2978,3033,tek_tarafli_fesih,İki kez komşu şikayeti alınması tahliye sebebi sayılır.,öğrenci kararı
+3052,3218,cezai_sart,"Kiracı, 6 aylık süreden önce daireden ayrılmak isterse, içeride bulunduğu ayların ödemelerine ek olarak en az 1 aylık kira bedelini erken çıkış tazminatı olarak öder.",iki etiketleyici aynı

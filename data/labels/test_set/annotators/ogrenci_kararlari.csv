@@ -1,0 +1,13 @@
+sozlesme_id,madde,kategori,yz_1,yz_2,karar
+test_abonelik_1,5,tek_tarafli_fesih,riskli,,değil
+test_abonelik_2,12,otomatik_yenileme,riskli,,riskli
+test_abonelik_3,9,sorumluluk_reddi,riskli,,riskli
+test_abonelik_4,3,sorumluluk_reddi,,riskli,riskli
+test_is_2,5,gizlilik_rekabet_yasagi,riskli,,riskli
+test_is_2,8,gizlilik_rekabet_yasagi,,riskli,riskli
+test_is_3,11,gizlilik_rekabet_yasagi,riskli,,riskli
+test_kira_1,7,sorumluluk_reddi,riskli,,riskli
+test_kira_1,12,cezai_sart,riskli,,değil
+test_kira_3,6,cezai_sart,riskli,,değil
+test_kira_3,7,cezai_sart,riskli,,değil
+test_kira_3,12,tek_tarafli_fesih,riskli,,riskli

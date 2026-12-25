@@ -1,0 +1,7 @@
+start,end,category,text,note
+972,1140,otomatik_yenileme,"Süre bitiminden en az 3 (üç) ay önce taraflardan biri yazılı fesih bildiriminde bulunmadığı takdirde, sözleşme aynı şartlarla birer yıllık sürelerle yenilenmiş sayılır.",iki etiketleyici aynı
+1615,1768,cezai_sart,"Zamanında ödenmeyen her bir kira bedeli için, vade tarihinden itibaren fiili ödeme tarihine kadar aylık %5 (yüzde beş) oranında gecikme cezası işletilir.",iki etiketleyici aynı
+1792,2024,otomatik_yenileme,"Yenilenen her kira yılında kira bedeli, bir önceki yılın TÜFE oniki aylık ortalamasındaki artış oranı ile %10 (yüzde on) ilave refah payı toplamı kadar artırılır; ancak bu artış oranı hiçbir koşulda yasal üst sınırları ihlal edemez.",iki etiketleyici aynı
+3128,3320,tek_tarafli_fesih,"KİRACI şirketin hisselerinin %50'sinden fazlasının devredilmesi veya yönetim kontrolünün değişmesi halinde, bu durum sözleşmenin ihlali sayılır ve KİRAYA VEREN'e tek taraflı fesih hakkı verir.",iki etiketleyici aynı
+3897,4133,cezai_sart,"KİRACI'nın işbu sözleşmenin 3., 10. veya 11. maddelerine aykırı davranması ve yazılı ihtara rağmen aykırılığı 10 gün içinde gidermemesi halinde, KİRACI 6 (altı) aylık kira bedeli tutarında cezai şart ödemeyi gayrikabili rücu kabul eder.",iki etiketleyici aynı
+4175,4380,cezai_sart,"Sözleşmenin herhangi bir sebeple sona ermesi üzerine KİRACI taşınmazı tahliye etmezse, işgal ettiği her bir gün için son aylık kira bedelinin %10'u oranında işgal tazminatı (ecrimisil) ödemekle yükümlüdür.",iki etiketleyici aynı

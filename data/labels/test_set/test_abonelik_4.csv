@@ -1,0 +1,10 @@
+start,end,category,text,note
+1059,1203,sorumluluk_reddi,Şifrenin üçüncü kişilerce ele geçirilmesi veya yetkisiz kişilerce hesap üzerinden işlem yapılması halinde doğacak sorumluluk kullanıcıya aittir.,öğrenci kararı
+1432,1550,tek_tarafli_fesih,hane dışı ticari veya ortak şifre paylaşımı tespit edildiğinde hizmet sağlayıcı erişimi kısıtlama hakkını saklı tutar.,iki etiketleyici aynı
+2712,2813,sorumluluk_reddi,İçerik sayısındaki veya türündeki değişiklikler kullanıcıya tazminat veya indirim talep hakkı vermez.,iki etiketleyici aynı
+3267,3488,otomatik_yenileme,"Kullanıcı, fatura kesim tarihinden önce hesap ayarları menüsünden aboneliğini iptal etmediği sürece üyelik her dönem sonunda aynı şartlarla otomatik olarak yenilenir ve güncel paket bedeli kayıtlı ödeme aracından çekilir.",iki etiketleyici aynı
+3524,3620,otomatik_yenileme,"Hizmet sağlayıcı, abonelik ücretlerini ve paket içeriklerini tek taraflı olarak güncelleyebilir.",iki etiketleyici aynı
+3909,4000,tek_tarafli_fesih,Ödeme tamamlanana kadar kullanıcının içerik izleme yetkisi geçici olarak askıya alınabilir.,iki etiketleyici aynı
+4727,4786,tek_tarafli_fesih,Bu tür durumlarda kullanıcı hesabı kalıcı olarak kapatılır.,iki etiketleyici aynı
+5071,5220,sorumluluk_reddi,"Planlı sistem güncellemeleri, sunucu bakımları veya mücbir sebepler kaynaklı geçici erişim aksaklıkları nedeniyle hizmet sağlayıcı sorumlu tutulamaz.",iki etiketleyici aynı
+6039,6270,sorumluluk_reddi,"Hizmet sağlayıcının işbu sözleşmeden doğabilecek herhangi bir doğrudan zarara ilişkin toplam mali sorumluluğu, uyuşmazlığın doğduğu tarihten önceki son bir ay içinde kullanıcının ödemiş olduğu abonelik ücreti tutarı ile sınırlıdır.",iki etiketleyici aynı

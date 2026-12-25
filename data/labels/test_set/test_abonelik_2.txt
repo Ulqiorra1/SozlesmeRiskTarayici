@@ -1,0 +1,64 @@
+KURUMSAL GENİŞBANT İNTERNET HİZMET VE TAAHHÜT SÖZLEŞMESİ
+
+MADDE 1 – TARAFLAR
+İşbu sözleşme, bir tarafta "Levent Mahallesi, Büyükdere Caddesi, No: 148, Kat: 12, Beşiktaş / İstanbul" adresinde mukim Anadolu Fiber Telekomünikasyon A.Ş. (bundan böyle "İŞLETMECİ" olarak anılacaktır) ile diğer tarafta "İkitelli OSB, 8. Cadde, No: 22, Başakşehir / İstanbul" adresinde mukim Bosphorus Dış Ticaret Ltd. Şti. (bundan böyle "MÜŞTERİ" olarak anılacaktır) arasında akdedilmiştir.
+
+MADDE 2 – HİZMETİN TANIMI
+İŞLETMECİ, MÜŞTERİ'nin yukarıda belirtilen işyerine 500 Mbps Simetrik Kurumsal Fiber İnternet erişim hizmeti ile 1 (bir) adet Statik IP adresi tahsis edecektir.
+
+MADDE 3 – TAAHHÜT SÜRESİ VE YENİLEME
+İşbu sözleşme 24 (yirmidört) ay süreli olup, aktivasyon tarihinde yürürlüğe girer. Taahhüt süresinin bitiminden en az 30 (otuz) gün önce taraflardan biri yazılı fesih bildiriminde bulunmadığı takdirde, sözleşme güncel liste fiyatları üzerinden taahhütsüz olarak devam eder.
+
+MADDE 4 – ÜCRET, STATİK IP VE KURULUM BEDELİ
+Aylık indirimli taahhütlü hizmet bedeli KDV ve ÖİV dahil 2.400,00 TL'dir (İkibindörtyüz Türk Lirası). Statik IP hizmeti ve 1.500,00 TL tutarındaki ilk kurulum/aktivasyon bedeli, taahhüt süresi boyunca MÜŞTERİ'ye ücretsiz olarak tanımlanmıştır.
+
+MADDE 5 – FATURALAMA VE ÖDEME KOŞULLARI
+Faturalar her ayın 1'inde düzenlenir ve ayın 15'inde muaccel olur. MÜŞTERİ, faturaları herhangi bir ihtar veya ihbara gerek kalmaksızın vadesinde ödemekle yükümlüdür. Gecikme halinde aylık %4 (yüzde dört) oranında gecikme faizi ve yeniden açma/kapama işlem ücreti faturalandırılır.
+
+MADDE 6 – İŞLETMECİNİN HİZMET SEVİYESİ (SLA)
+İŞLETMECİ, kurumsal hatlar için aylık %99,5 oranında erişilebilirlik (uptime) hedefi sunar. Planlı bakım çalışmaları en az 24 saat önceden bildirilir ve bakım süreleri kesinti hesaplamasına dahil edilmez.
+
+MADDE 7 – CAYMA BEDELİ VE ERKEN FESİH
+MÜŞTERİ'nin 24 aylık taahhüt süresi dolmadan sözleşmeyi feshetmesi veya fatura borcu nedeniyle hizmetin İŞLETMECİ tarafından feshedilmesi halinde; o güne kadar sağlanan aylık indirimlerin toplamı ile alınmayan kurulum ücretinin toplamı veya kalan ayların fatura bedelleri toplamından (hangisi MÜŞTERİ lehineyse) oluşan cayma bedeli tek seferde fatura edilir.
+
+MADDE 8 – CİHAZ VE YÖNETİLEN ROUTER SORUMLULUĞU
+Hizmetin sunulması için MÜŞTERİ'nin sistem odasına yerleştirilen kurumsal fiber dönüştürücü ve yönetilen yönlendirici (router) cihazları İŞLETMECİ mülkiyetindedir. Cihazların elektrik kesintisi, voltaj dalgalanması, sıvı teması veya yetkisiz müdahale sonucu arızalanması halinde tüm onarım veya yenileme bedeli MÜŞTERİ'den tahsil edilir.
+
+MADDE 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI
+MÜŞTERİ, tahsis edilen hattı yalnızca kendi şirket içi operasyonları için kullanabilir. İŞLETMECİ, ağ güvenliğini tehdit eden aşırı yüklenmelerde, spam gönderimlerinde veya Siber Saldırı (DDoS) tespitlerinde MÜŞTERİ'nin bağlantısını önceden haber vermeksizin geçici olarak izole etme hakkına sahiptir.
+
+MADDE 10 – SORUMLULUK SINIRLAMASI
+İnternet kesintisi veya hız dalgalanmalarından dolayı MÜŞTERİ'nin uğrayabileceği dolaylı zararlar, kar kaybı, veri kaybı veya üçüncü kişilere karşı doğabilecek ticari tazminat taleplerinden İŞLETMECİ hiçbir surette sorumlu tutulamaz.
+
+MADDE 11 – YASAL MEVZUAT VE LOG KAYITLARI
+MÜŞTERİ, 5651 sayılı Kanun kapsamında kendi yerel ağında (LAN) oluşan iç IP dağıtım ve erişim kayıtlarını (log) tutmak, zaman damgasıyla saklamak ve yetkili mercilerce talep edildiğinde ibraz etmekle bizzat yükümlüdür.
+
+MADDE 12 – VERGİ VE YASAL YÜKÜMLÜLÜKLER
+Sözleşmeden doğan damga vergisi ve yasal kesintilerin tamamı MÜŞTERİ'ye aittir. İleride devlet tarafından iletişim hizmetlerine getirilecek yeni vergi veya fon artışları, taahhütlü fiyatlara doğrudan yansıtılır.
+
+MADDE 13 – SÖZLEŞMENİN DEVRİ
+MÜŞTERİ, İŞLETMECİ'nin yazılı muvafakati olmaksızın işbu sözleşmeyi veya kullanım hakkını üçüncü kişilere ya da grup şirketlerine devredemez. İŞLETMECİ, sözleşmeyi iştiraklerine veya başka bir lisanslı operatöre devredebilir.
+
+MADDE 14 – MÜCBİR SEBEPLER
+Deprem, sel, yangın, savaş, grev, genel elektrik kesintisi veya resmi makamların emirleri gibi mücbir sebeplerden doğan hizmet aksaklıklarında İŞLETMECİ sorumlu tutulamaz.
+
+MADDE 15 – DELİL SÖZLEŞMESİ
+İşbu sözleşmeden doğabilecek her türlü uyuşmazlıkta İŞLETMECİ'nin ticari defterleri, sistem logları, çağrı merkezi ses kayıtları ve elektronik fatura arşivleri münhasır ve kesin delil teşkil eder.
+
+MADDE 16 – FESİH VE HAT KAPAMA
+Üst üste 2 (iki) faturanın ödenmemesi durumunda İŞLETMECİ, tek taraflı olarak sözleşmeyi feshetme, hattı kalıcı olarak kapatma ve tüm alacaklarını yasal yollardan tahsil etme hakkına sahiptir.
+
+MADDE 17 – SÖZLEŞME DEĞİŞİKLİKLERİ
+İŞLETMECİ, teknolojik gelişmeler veya mevzuat değişiklikleri nedeniyle sözleşmenin teknik eklerinde ve hizmet şartlarında tek taraflı güncelleme yapma hakkını saklı tutar.
+
+MADDE 18 – DAMGA VERGİSİ VE MASRAFLAR
+İşbu sözleşmenin imzasından doğacak damga vergisi ilk faturaya tek seferde yansıtılır.
+
+MADDE 19 – YETKİLİ MAHKEME
+Uyuşmazlıkların çözümünde İstanbul (Çağlayan) Mahkemeleri ve İcra Daireleri yetkilidir.
+
+MADDE 20 – YÜRÜRLÜK
+20 maddeden ibaret işbu sözleşme 20.01.2027 tarihinde iki asıl nüsha olarak imza altına alınmıştır.
+
+İŞLETMECİ: Anadolu Fiber Telekomünikasyon A.Ş. (Kaşe / İmza)
+MÜŞTERİ: Bosphorus Dış Ticaret Ltd. Şti. (Kaşe / İmza)

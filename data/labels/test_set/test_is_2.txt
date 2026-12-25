@@ -1,0 +1,64 @@
+ÜST DÜZEY YÖNETİCİ VE UZMAN HİZMET SÖZLEŞMESİ
+
+MADDE 1 – TARAFLAR
+İşbu Hizmet Sözleşmesi, bir tarafta "Maslak Mahallesi, Büyükdere Caddesi, No: 210, Kat: 18, Sarıyer / İstanbul" adresinde mukim Marmara Finans ve Teknoloji A.Ş. (bundan böyle "ŞİRKET" olarak anılacaktır) ile diğer tarafta "Ataşehir Bulvarı, Menekşe Sokak, No: 9, Daire: 24, Ataşehir / İstanbul" adresinde ikamet eden Zeynep Kaya (bundan böyle "ÇALIŞAN" olarak anılacaktır) arasında akdedilmiştir.
+
+MADDE 2 – GÖREV, UNVAN VE BAĞLILIK
+ÇALIŞAN, ŞİRKET bünyesinde "Yazılım Mimarı ve Proje Yöneticisi" unvanıyla görev yapacaktır. ÇALIŞAN, görevini ifa ederken doğrudan Teknoloji Direktörlüğü'ne bağlı çalışacaktır.
+
+MADDE 3 – ÇALIŞMA YERİ VE NAKİL YETKİSİ
+ÇALIŞAN'ın esas çalışma yeri ŞİRKET'in İstanbul merkez ofisidir. Bununla birlikte ŞİRKET, operasyonel ihtiyaçlar doğrultusunda ÇALIŞAN'ı yurt içi veya yurt dışındaki iştiraklerine, şubelerine veya müşteri lokasyonlarına geçici ya da kalıcı olarak görevlendirme hakkını saklı tutar. ÇALIŞAN, bu görevlendirmeleri peşinen kabul eder.
+
+MADDE 4 – DENEME SÜRESİ
+İşbu sözleşme için taraflarca 2 (iki) ay deneme süresi öngörülmüştür. Bu süre zarfında performans değerlendirmesi olumsuz sonuçlanırsa, ŞİRKET sözleşmeyi ihbarsız ve tazminatsız feshedebilir.
+
+MADDE 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ
+ÇALIŞAN'a aylık net 95.000,00 TL (Doksanbeşbin Türk Lirası) ücret ödenecektir. Yıllık performans primleri tamamen ŞİRKET yönetiminin takdirine bağlı olup, kazanılmış hak teşkil etmez. ÇALIŞAN, kendi ücret ve yan hak bilgilerini diğer şirket çalışanlarıyla hiçbir koşulda paylaşamaz; aksi durum disiplin suçu sayılır.
+
+MADDE 6 – FAZLA ÇALIŞMA VE ÜCRETE DAHİLİYET
+ÇALIŞAN'ın ücreti üst düzey yöneticilik ve yüksek ücret skalasında belirlendiğinden, yılda 270 (ikiyüzyetmiş) saate kadar yapılacak olan fazla çalışmalar ve resmi tatil/hafta sonu acil müdahaleleri aylık ücretin içerisine dahildir. ÇALIŞAN, bu sınır dahilindeki fazla çalışmalar için ayrıca ek ücret talep etmeyeceğini kabul eder.
+
+MADDE 7 – ÇALIŞMA DÜZENİ VE UZAKTAN ÇALIŞMA
+Haftalık çalışma süresi 45 saattir. ŞİRKET'in uygun görmesi halinde hibrit veya uzaktan çalışma modeli uygulanabilir. Uzaktan çalışılan günlerde ÇALIŞAN, mesai saatleri içerisinde dijital iletişim kanallarından erişilebilir olmak ve ŞİRKET'in veri güvenliği protokollerine uymak zorundadır.
+
+MADDE 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI
+ÇALIŞAN, sözleşme devam ettiği sürece ŞİRKET'in yazılı izni olmaksızın ücretli veya ücretsiz olarak başka bir işverene bağlı çalışamaz, danışmanlık veremez, ticari faaliyette bulunamaz veya herhangi bir şirkete yönetici/ortak olamaz.
+
+MADDE 9 – REKABET YASAĞI
+ÇALIŞAN, iş sözleşmesinin herhangi bir sebeple sona ermesini takip eden 18 (onsekiz) ay boyunca, Türkiye sınırları dahilinde ŞİRKET'in faaliyet gösterdiği finans teknolojileri alanında doğrudan veya dolaylı olarak rakip firmalarda çalışamaz, benzer nitelikte bir işletme kuramaz ve ŞİRKET müşterileriyle ticari ilişkiye giremez.
+
+MADDE 10 – FİKRİ VE SINAİ MÜLKİYET HAKLARI
+ÇALIŞAN'ın iş sözleşmesi süresince, mesai saatleri içinde veya dışında ŞİRKET'in kaynaklarını kullanarak ya da göreviyle bağlantılı olarak ürettiği her türlü yazılım kodu, algoritma, tasarım, patent, buluş ve dokümanın tüm mali ve kullanma hakları (5846 sayılı FSEK kapsamında) münhasıran ve süresiz olarak ŞİRKET'e aittir.
+
+MADDE 11 – GİZLİLİK VE BİLGİ GÜVENLİĞİ (NDA)
+ÇALIŞAN, ŞİRKET'e ait kaynak kodları, müşteri verileri, sistem mimarileri, güvenlik anahtarları ve ticari sırları hiçbir şekilde kopyalayamaz, kişisel cihazlarına aktaramaz ve ifşa edemez. Bu yükümlülük sözleşmenin sona ermesinden sonra süresiz olarak devam eder.
+
+MADDE 12 – KİŞİSEL VERİLERİN İŞLENMESİ VE İZLEME
+ÇALIŞAN, ŞİRKET tarafından tahsis edilen kurumsal e-posta, bilgisayar ve iletişim araçlarının bilgi güvenliği ve performans denetimi amacıyla ŞİRKET tarafından izlenebileceğini, kaydedilebileceğini ve KVKK kapsamında işlenebileceğini kabul eder.
+
+MADDE 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ
+ŞİRKET'in ÇALIŞAN için sağladığı sertifikasyon, yurt dışı eğitim veya özel uzmanlık programlarının toplam bedeli, ÇALIŞAN'ın eğitimin tamamlanmasından itibaren 24 (yirmidört) ay içerisinde kendi isteğiyle istifa etmesi veya haklı nedenle işten çıkarılması halinde, kalan süre ile orantılı olarak ÇALIŞAN'dan tahsil edilir.
+
+MADDE 14 – İHBAR SÜRELERİ VE FESHİN USULÜ
+İş sözleşmesinin feshinde kanuni ihbar süreleri uygulanır; ancak ÇALIŞAN'ın kritik proje sorumluluğu göz önüne alınarak, kendi isteğiyle ayrılmak istemesi halinde en az 6 (altı) hafta önceden yazılı bildirimde bulunması kararlaştırılmıştır.
+
+MADDE 15 – CEZAİ ŞART
+ÇALIŞAN'ın işbu sözleşmenin 8., 9., 10. veya 11. maddelerinde düzenlenen yükümlülüklerini ihlal etmesi durumunda, ŞİRKET'in uğrayacağı gerçek zararı talep hakkı saklı kalmak kaydıyla, ÇALIŞAN son brüt ücretinin 6 (altı) katı tutarında cezai şart ödemeyi gayrikabili rücu kabul eder.
+
+MADDE 16 – İADE YÜKÜMLÜLÜĞÜ
+Sözleşmenin sona erdiği gün ÇALIŞAN, elinde bulunan tüm şifreleri, erişim kartlarını, fiziksel ve dijital dosyaları ile donanımları eksiksiz bir tutanakla ŞİRKET'e teslim etmek zorundadır.
+
+MADDE 17 – SÖZLEŞMENİN BÖLÜNEBİLİRLİĞİ
+Sözleşmenin herhangi bir maddesinin yasal mevzuata aykırılık nedeniyle geçersiz sayılması, sözleşmenin diğer maddelerinin geçerliliğini etkilemez.
+
+MADDE 18 – MÜCBİR SEBEPLER
+Doğal afet, salgın hastalık, savaş veya yasal düzenlemeler nedeniyle işyerinin faaliyetinin durması halinde tarafların yükümlülükleri yasal süreler dahilinde askıya alınır.
+
+MADDE 19 – YETKİ VE DELİL SÖZLEŞMESİ
+İşbu sözleşmeden doğacak uyuşmazlıklarda İstanbul (Çağlayan) Mahkemeleri ve İcra Daireleri yetkilidir. ŞİRKET'in dijital log kayıtları, giriş-çıkış sistemleri ve ticari defterleri kesin delil niteliğindedir.
+
+MADDE 20 – YÜRÜRLÜK
+20 maddeden ibaret işbu sözleşme 15.02.2027 tarihinde iki asıl nüsha olarak imza altına alınmış ve yürürlüğe girmiştir.
+
+ŞİRKET: Marmara Finans ve Teknoloji A.Ş. (Kaşe / İmza)
+ÇALIŞAN: Zeynep Kaya (İmza)

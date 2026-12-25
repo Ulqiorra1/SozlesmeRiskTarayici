@@ -1,0 +1,65 @@
+BİREYSEL İNTERNET HİZMETİ ABONELİK SÖZLEŞMESİ
+
+İşletmeci (Hizmet Sağlayıcı): TrakyaNet İletişim Hizmetleri A.Ş.
+İşletmeci Adresi: İstasyon Mahallesi, Atatürk Caddesi, No: 112, Kat: 4, Süleymanpaşa / Tekirdağ
+Abone Adı Soyadı: Deniz Aydın
+Kurulum Adresi: Cumhuriyet Mahallesi, Akasya Sokak, No: 8, Daire: 3, Çorlu / Tekirdağ
+Seçilen Tarife / Paket: 100 Mbps Fiber Limitsiz Ev İnterneti
+Aylık Hizmet Bedeli: 490,00 TL (Vergiler Dahil)
+Sözleşme Tarihi: 15.01.2027
+
+GENEL ŞARTLAR
+
+Madde 1 - Sözleşmenin Konusu
+İşbu sözleşme, işletmeci tarafından aboneye yukarıda belirtilen adreste sabit genişbant internet erişim hizmetinin sunulması ile tarafların bu hizmete ilişkin karşılıklı hak ve yükümlülüklerinin belirlenmesini konu alır.
+
+Madde 2 - Hizmetin Kurulumu ve Aktivasyon
+İşletmeci, sözleşmenin imzalanmasını ve teknik altyapının uygunluğunun teyit edilmesini takiben en geç 7 (yedi) iş günü içinde bağlantı kurulumunu gerçekleştirir. Abone, kurulum ekibinin daire içi veya bina içi ankastre kutusuna erişimini sağlamakla yükümlüdür.
+
+Madde 3 - Ücretlendirme ve Fatura Düzeni
+Hizmet bedeli aylık dönemler halinde faturalandırılır. İlk fatura, hizmetin aktif edildiği günden itibaren fatura kesim tarihine kadar olan gün sayısı üzerinden kıstelyevm (günlük hesap) yöntemiyle düzenlenir.
+
+Madde 4 - Fatura Ödeme ve Gecikme
+Faturalar, üzerinde yazılı son ödeme tarihine kadar ödenir. Ödemenin zamanında yapılmaması durumunda, gecikilen her gün için yürürlükteki yasal oranlar dahilinde gecikme faizi uygulanır.
+
+Madde 5 - Hizmetin Durdurulması ve Kısıtlanması
+Abone'nin faturasını son ödeme tarihinden itibaren 15 (onbeş) gün içinde ödememesi halinde, önceden SMS veya e-posta yoluyla bilgilendirme yapılmak kaydıyla internet erişim hizmeti kısıtlanabilir veya geçici olarak durdurulabilir. Borcun ödenmesini takiben hizmet 24 saat içinde yeniden açılır.
+
+Madde 6 - Hız ve Hizmet Kalitesi
+İşletmeci, abonenin seçtiği tarifedeki hıza ulaşması için gerekli altyapı desteğini sağlar. Ancak kablosuz bağlantı mesafesi, abonenin kullandığı modem/cihaz kalitesi ve binanın iç tesisat durumu gibi işletmeci dışındaki etkenler hız performansını etkileyebilir.
+
+Madde 7 - Modem ve Ekipman Kullanımı
+Abonelik süresince işletmeci tarafından ücretsiz veya kiralama bedeli karşılığında tahsis edilen modem ve fiber optik sonlandırma cihazlarının (ONT) mülkiyeti işletmeciye aittir. Abone, cihazları özenle kullanmakla yükümlüdür; kullanıcı hatasından kaynaklanan kırılma, yanma veya kayıp durumlarında cihaz bedeli aboneye fatura edilir.
+
+Madde 8 - Arıza Bildirimi ve Giderilmesi
+Abone, yaşadığı bağlantı kesintisi veya hız düşüşünü müşteri hizmetleri kanalları üzerinden bildirir. İşletmeci, altyapı kaynaklı arızaları en geç 48 (kırksekiz) saat içinde gidermeye çalışır. Mücbir sebepler veya bölgesel kazılar bu sürenin dışındadır.
+
+Madde 9 - Abone Sorumlulukları ve Güvenli Kullanım
+Abone, kendisine tahsis edilen internet hattını üçüncü kişilere ticari amaçla kullandıramaz, şifresiz ve kontrolsüz paylaşıma açamaz. Bağlantı üzerinden gerçekleştirilen her türlü hukuka aykırı işlemden abone sorumludur.
+
+Madde 10 - Adres Değişikliği (Nakil)
+Abone, taşınması halinde nakil talebinde bulunabilir. Yeni adreste işletmeciye ait uygun altyapının bulunması halinde hizmet nakledilir ve tarifeye uygun nakil ücreti yansıtılır. Altyapının bulunmaması durumunda abone sözleşmeyi cezasız olarak feshedebilir.
+
+Madde 11 - Tarife ve Fiyat Değişiklikleri
+İşletmeci, taahhütsüz aboneler için hizmet bedellerini ve tarife koşullarını en az 30 (otuz) gün önceden fatura, SMS veya e-posta yoluyla bildirmek kaydıyla güncelleyebilir. Abone, değişikliği kabul etmezse hiçbir bedel ödemeden sözleşmeyi sonlandırabilir.
+
+Madde 12 - Sözleşmenin Feshi
+Abone, istediği zaman kimlik teyidi yapılabilecek yazılı bir dilekçe, e-Devlet kapısı veya kayıtlı elektronik posta aracılığıyla fesih talebinde bulunabilir. Fesih talebinin ulaşmasını takip eden 24 saat içinde ücretlendirme durdurulur.
+
+Madde 13 - Ekipman İadesi
+Sözleşmenin feshi halinde abone, kendisine zimmetlenen modem ve aksesuarları en geç 15 (onbeş) gün içinde işletmecinin belirlediği bayilere veya anlaşmalı kargo firmasına eksiksiz teslim etmek zorundadır.
+
+Madde 14 - Kişisel Verilerin Korunması
+İşletmeci, aboneye ait kimlik, adres ve trafik verilerini 6698 sayılı KVKK ve 5809 sayılı Elektronik Haberleşme Kanunu hükümlerine uygun olarak yalnızca hizmetin ifası ve yasal yükümlülükler kapsamında işler ve saklar.
+
+Madde 15 - Tebligat
+Tarafların yukarıda yazılı adresleri yasal tebligat adresleridir. Adres değişikliği bildirilmediği sürece bu adreslere yapılan bildirimler geçerli sayılır.
+
+Madde 16 - Uyuşmazlıkların Çözümü
+İşbu sözleşmeden doğabilecek uyuşmazlıklarda, abonenin yerleşim yerindeki Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.
+
+Madde 17 - Yürürlük
+17 maddeden oluşan işbu sözleşme 15.01.2027 tarihinde iki nüsha halinde tanzim ve imza edilmiştir.
+
+İşletmeci: TrakyaNet İletişim Hizmetleri A.Ş. (Kaşe / İmza)
+Abone: Deniz Aydın (İmza)

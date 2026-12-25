@@ -1,0 +1,8 @@
+start,end,category,text,note
+895,1037,cezai_sart,"Ödemenin vadesinde yapılmaması durumunda, borç kapatılana dek turnike geçiş sistemi üyeye kapatılır ve kalan tüm taksitler muaccel hale gelir.",iki etiketleyici aynı
+895,1037,tek_tarafli_fesih,"Ödemenin vadesinde yapılmaması durumunda, borç kapatılana dek turnike geçiş sistemi üyeye kapatılır ve kalan tüm taksitler muaccel hale gelir.",iki etiketleyici aynı
+1230,1401,sorumluluk_reddi,"Antrenman esnasında üyenin kendi dikkatsizliğinden, yanlış ekipman kullanımından veya sağlık durumunu gizlemesinden kaynaklanan sakatlanmalardan işletme sorumlu tutulamaz.",iki etiketleyici aynı
+1601,1723,tek_tarafli_fesih,Ekipmanlara kasıtlı zarar veren veya diğer üyelerin güvenliğini tehlikeye atan kişilerin üyeliği tek taraflı iptal edilir.,iki etiketleyici aynı
+1927,2044,sorumluluk_reddi,"Dolaplarda veya tesis genelinde unutulan ya da kaybolan değerli eşya, nakit ve aksesuarlardan işletme mesul değildir.",iki etiketleyici aynı
+2581,2830,cezai_sart,"Üyenin süresi dolmadan üyeliğini sonlandırmak istemesi halinde, kullanılmış aylar kampanyalı fiyattan değil, işletmenin güncel tek aylık indirimsiz liste fiyatı üzerinden hesaplanır ve toplam ödenen bedelden düşülerek varsa kalan bakiye iade edilir.",iki etiketleyici aynı
+3023,3119,sorumluluk_reddi,On dört günü aşmayan bakım kapatmaları üyelik süresine eklenmez ve ücret iadesi sebebi sayılmaz.,öğrenci kararı
