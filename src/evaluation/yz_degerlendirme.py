@@ -21,9 +21,9 @@ BEGIN = "<!-- EVAL-YZ:BEGIN (otomatik üretilir: python -m src.evaluation.yz_deg
 END = "<!-- EVAL-YZ:END -->"
 
 CRITERIA = (
-    ("yz_dogru_mu", "Doğru", "Açıklama ve öneri maddeyi doğru anlatıyor mu?"),
-    ("yz_nota_dayaniyor_mu", "Nota dayanıyor", "Açıklama, LLM'e verilen hukuki notlara dayanıyor mu?"),
-    ("yz_uydurma_madde_no_var_mi", "Uydurma madde no", "Dayanağı olmayan (uydurulmuş) bir kanun maddesi numarası var mı?"),
+    ("yz_dogru_mu", "Doğru", "Açıklama maddeyi doğru anlatıyor ve öneri zayıf tarafın aleyhine değil."),
+    ("yz_nota_dayaniyor_mu", "Nota dayanıyor", "Öne sürülen hukuki kural, modele verilen notlarda yer alıyor."),
+    ("yz_uydurma_madde_no_var_mi", "Uydurma madde no", "Atıf yapılan kanun maddesi ne notlarda ne de sözleşme maddesinde geçiyor."),
 )
 
 

@@ -10,9 +10,9 @@ Açıklamalar `qwen3:4b` ile üretilen dev açıklamalarından tohum 42 ile seç
 
 ## Ölçütler
 
-- **Doğru** (`yz_dogru_mu`): Açıklama ve öneri maddeyi doğru anlatıyor mu?
-- **Nota dayanıyor** (`yz_nota_dayaniyor_mu`): Açıklama, LLM'e verilen hukuki notlara dayanıyor mu?
-- **Uydurma madde no** (`yz_uydurma_madde_no_var_mi`): Dayanağı olmayan (uydurulmuş) bir kanun maddesi numarası var mı?
+- **Doğru** (`yz_dogru_mu`): Açıklama maddeyi doğru anlatıyor ve öneri zayıf tarafın aleyhine değil.
+- **Nota dayanıyor** (`yz_nota_dayaniyor_mu`): Öne sürülen hukuki kural, modele verilen notlarda yer alıyor.
+- **Uydurma madde no** (`yz_uydurma_madde_no_var_mi`): Atıf yapılan kanun maddesi ne notlarda ne de sözleşme maddesinde geçiyor.
 
 ## Sonuç
 
