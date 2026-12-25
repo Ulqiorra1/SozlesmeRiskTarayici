@@ -4,6 +4,27 @@
 
 
 
+## Final raporu
+
+[PDF](docs/rapor/Seymen_Turan_Final_Raporu.pdf) · [Word](docs/rapor/Seymen_Turan_Final_Raporu.docx)
+
+Sözleşme Risk Tarayıcı, Türkçe kira, iş ve abonelik sözleşmelerinde riskli maddeleri bulan bir prototiptir; puanı yalnızca kurallar üretir.
+Geliştirme (dev) kümesinde kural tabanlı yapının mikro F1 değeri **0,908**, geliştirmede kullanılmayan test kümesinde **0,541** oldu.
+LLM'li yapı (qwen3:4b) testte **0,416**'da kaldı.
+Test sözleşmeleri **yapay zekâ üretimidir**; sonuç gerçek sözleşmelere **genellenemez**.
+
+## Yapay zekâ kullanım beyanı
+
+- **Kod, testler ve teknik belgeler:** İlk sürüm dahil Claude Code (Anthropic) ile yazıldı ve düzenlendi. Hoca değerlendirmesinden sonraki düzeltme commit’lerinin yazarı depoda “Claude” olarak görünür.
+- **Final raporu ve çalışma planı:** Taslak metin, tablolar ve Şekil 1, Claude ile depodaki ölçüm dosyalarından hazırlandı.
+- **Ek dev cümleleri ve ilk etiketleri:** Yapay zekâ önerdi, öğrenci onayladı.
+- **Test sözleşmeleri:** 10 sözleşmenin metnini Claude, projeden ayrı bir sohbette üretti (25 Aralık 2026).
+- **Test etiketleri:** ChatGPT ve Gemini ayrı ayrı etiketledi, ayrışan 12 yerde kararı öğrenci verdi.
+- **Açıklama değerlendirmesi:** 25 LLM açıklaması yapay zekâ destekli yöntemle değerlendirildi, kararları Claude Opus 5.6 verdi. Ölçütler raporun 7.4 bölümündedir. Öğrenci kararları gerekçeleriyle görüp 25’ini de onayladı.
+- **Hukuki not etiketleri:** 62 maddenin doğru notları Claude yardımıyla belirlendi. Öğrenci, uygun not bulunmayan gizlilik maddelerindeki düzeltmeleri onayladı.
+- **Öğrencinin kararları:** 25 puan altındaki bulguların puandan çıkarılması, kira artışı notunun yalnızca artış geçen maddelerde gösterilmesi, ek dev etiketlerinin onaylanması ve test etiketlerinde ayrışan 12 yerin karara bağlanması.
+- **Öğrencinin kontrolü:** Örnek sözleşmenin 8.2 maddesini uygulamada kendisi taradı, puanı ve açıklamayı ekranda kontrol etti (raporun 5. bölümü).
+
 # Sözleşme Risk Tarayıcı (Contract Risk Scanner)
 
 ## Hızlı başlangıç
