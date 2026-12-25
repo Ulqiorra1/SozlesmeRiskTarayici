@@ -56,4 +56,4 @@ Sözleşmeler sentetik, etiketler yapay zekâ desteklidir; gerçek sözleşmeler
 
 | Dosya | Ne |
 |---|---|
-| `09_rag_hit_dev.md/.json` | hit@1 / hit@3, insan etiketleriyle (`data/labels/rag_labels/rag_notlari.csv`); "tek / çok notlu" = bir maddeye yazılan doğru not sayısı |
+| `09_rag_hit_dev.md/.json` | hit@1 / hit@3; doğru not etiketleri Claude yardımıyla belirlendi, bağımsız insan etiketi değildir (`data/labels/rag_labels/rag_notlari.csv`); "tek / çok notlu" = bir maddeye yazılan doğru not sayısı |

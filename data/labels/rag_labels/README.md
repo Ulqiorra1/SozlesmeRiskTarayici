@@ -1,6 +1,6 @@
 # RAG doğru-not etiketleri (hit@1 / hit@3 için)
 
-**Bu klasördeki şablon boştur.** Etiketler insan kararıdır; yazılım bu sütunları doldurmaz. Doldurulmuş dev etiketleri `rag_notlari.csv` dosyasındadır.
+**Bu klasördeki şablon boştur.** Ölçüm aracı bu sütunları doldurmaz. Doldurulmuş dev etiketleri `rag_notlari.csv` dosyasındadır (62 satır); bu etiketler **Claude yardımıyla belirlenmiştir, bağımsız insan etiketi değildir**.
 
 | Dosya | Ne |
 |---|---|

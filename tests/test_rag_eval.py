@@ -111,7 +111,7 @@ def test_tbk344_condition_is_part_of_measured_retrieval(items):
 
 
 def test_measure_breaks_down_by_groups_and_lists_misses():
-    """Depodaki insan etiketleri: alt grup toplamları ölçülen madde sayısını vermeli."""
+    """Depodaki dev etiketleri (Claude yardımıyla belirlendi): alt grup toplamları ölçülen madde sayısını vermeli."""
     from src.agents.explainer import load_explanations
     from src.tools.rag import KnowledgeBase
 

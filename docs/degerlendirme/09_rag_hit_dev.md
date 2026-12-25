@@ -43,7 +43,7 @@ Gold pozitif: 62 · etiketlenen: 61 · ölçülen: 58 · sistemin bulgu üretmed
 - abonelik_sozlesmesi_1.docx, madde 7.2, Otomatik Yenileme: 7.2 Abone, aboneliğini ancak taahhüt süresinin sonunda ve en az 60 (altmış) gün önceden yazılı olarak bildirmek kaydıyla sona erdirebilir.
 - is_sozlesmesi_1.docx, madde Madde 4 b), Sorumluluk Reddi / Sınırlama: b) Fazla çalışma ücretleri aylık ücrete dahil olup işçi ayrıca fazla mesai ücreti talep etmeyeceğini kabul eder.
 
-> hit@k = doğru notlardan en az biri ilk k sırada. Aralıklar %95 bootstrap (maddeler üzerinden). Doğru not etiketleri insan tarafından yazılmıştır; küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; hit@k = 1,000 olan grupta bootstrap aralığı tek noktaya iner, bu belirsizlik olmadığı anlamına gelmez.
+> hit@k = doğru notlardan en az biri ilk k sırada. Aralıklar %95 bootstrap (maddeler üzerinden). Doğru not etiketleri Claude yardımıyla belirlenmiştir; bağımsız insan etiketi değildir. Küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; hit@k = 1,000 olan grupta bootstrap aralığı tek noktaya iner, bu belirsizlik olmadığı anlamına gelmez.
 
 ## Not: TKHK madde numarası düzeltmesi
 

@@ -2,8 +2,9 @@
 """RAG getirme kalitesi: hit@1 ve hit@3.
 
 Soru: Gerçek (gold) riskli bir madde-kategori için getirici, ilk 1 / ilk 3 notun içinde DOĞRU hukuki notu
-getiriyor mu? Doğru not etiketlerini İNSAN yazar (bu araç doldurmaz): `template` boş bir şablon üretir,
-etiketleyici `dogru_not_idleri` sütununu doldurur, `measure` ölçer.
+getiriyor mu? Bu araç etiket doldurmaz: `template` boş bir şablon üretir, `dogru_not_idleri` sütunu dışarıda
+doldurulur, `measure` ölçer. Depodaki dev etiketleri (`rag_notlari.csv`) Claude yardımıyla belirlenmiştir;
+bağımsız insan etiketi değildir.
 
 Getirme, sistemdeki Araştırmacı ajanla BİREBİR aynı koddur (`ResearcherAgent.research`: sorgu, kategori
 bonusu, sözleşme türü düzeltmesi, `applies_when` koşulu). Karşılaştırma için iki ek satır:
@@ -275,7 +276,8 @@ def render(rep: dict[str, Any], eval_set: str) -> str:
         L += ["", "## Ölçüme girmeyen etiketli maddeler (sistem bulgu üretmedi)", ""]
         L += [f"- {m['file']}, madde {m['clause_number']}, {config.CATEGORY_LABELS[m['category']]}: {m['text']}" for m in rep["skipped"]]
     L += ["", "> hit@k = doğru notlardan en az biri ilk k sırada. Aralıklar %95 bootstrap (maddeler üzerinden). "
-          "Doğru not etiketleri insan tarafından yazılmıştır; küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; "
+          + ("Doğru not etiketleri Claude yardımıyla belirlenmiştir; bağımsız insan etiketi değildir. " if eval_set == "dev"
+             else "") + "Küçük n'de oranlar oynaktır. Alt grup aralıkları geniştir; "
           "hit@k = 1,000 olan grupta bootstrap aralığı tek noktaya iner, bu belirsizlik olmadığı anlamına gelmez."]
     return "\n".join(L) + "\n"
 
