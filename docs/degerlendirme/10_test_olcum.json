@@ -1,0 +1,2324 @@
+{
+  "timestamp": "2026-12-25T03:26:15",
+  "model": {
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "quantization": "Q4_K_M",
+    "ollama_version": "0.40.25",
+    "temperature": 0.0,
+    "seed": 42,
+    "think": false,
+    "timeout_seconds": 60
+  },
+  "thresholds": {
+    "rag_min_raw_similarity": 0.0,
+    "llm_veto_max_score": 30.0
+  },
+  "freeze": "sözlük **v1.4** (sha256 `b9bf7081d675…`), skorlayıcı (sha256 `a97c9fb27a25…`), skor sabitleri (sha256 `4b1990a5fd6c…`), tespit zinciri: 9 dosya + 15 sabit (özet sha256 `5b0b9750f716…`) — ✔ dondurulmuş sürümle aynı (2026-12-24T20:47:15)",
+  "n_docs": 10,
+  "n_units": 188,
+  "n_gold_units": 43,
+  "n_positive": 44,
+  "unmatched_gold": 0,
+  "unplaced_clauses": 0,
+  "classify": {
+    "clauses": 188,
+    "timeout": 0,
+    "invalid": 0,
+    "error": 0,
+    "retried_ok": 0,
+    "seconds": 1411.393
+  },
+  "result": {
+    "n_docs": 10,
+    "n_units": 188,
+    "modes": {
+      "regex": {
+        "per_category": {
+          "tek_tarafli_fesih": {
+            "category": "tek_tarafli_fesih",
+            "tp": 4,
+            "fp": 6,
+            "fn": 7,
+            "tn": 171,
+            "precision": 0.4,
+            "recall": 0.3636,
+            "f1": 0.381,
+            "miss_rate": 0.6364,
+            "support": 11
+          },
+          "cezai_sart": {
+            "category": "cezai_sart",
+            "tp": 7,
+            "fp": 3,
+            "fn": 4,
+            "tn": 174,
+            "precision": 0.7,
+            "recall": 0.6364,
+            "f1": 0.6667,
+            "miss_rate": 0.3636,
+            "support": 11
+          },
+          "sorumluluk_reddi": {
+            "category": "sorumluluk_reddi",
+            "tp": 5,
+            "fp": 1,
+            "fn": 5,
+            "tn": 177,
+            "precision": 0.8333,
+            "recall": 0.5,
+            "f1": 0.625,
+            "miss_rate": 0.5,
+            "support": 10
+          },
+          "otomatik_yenileme": {
+            "category": "otomatik_yenileme",
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "tn": 182,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "miss_rate": 0.5,
+            "support": 6
+          },
+          "gizlilik_rekabet_yasagi": {
+            "category": "gizlilik_rekabet_yasagi",
+            "tp": 1,
+            "fp": 0,
+            "fn": 5,
+            "tn": 182,
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "miss_rate": 0.8333,
+            "support": 6
+          }
+        },
+        "micro": {
+          "category": "mikro",
+          "tp": 20,
+          "fp": 10,
+          "fn": 24,
+          "tn": 886,
+          "precision": 0.6667,
+          "recall": 0.4545,
+          "f1": 0.5405,
+          "miss_rate": 0.5455,
+          "support": 44
+        },
+        "macro": {
+          "precision": 0.7867,
+          "recall": 0.4333,
+          "f1": 0.525,
+          "miss_rate": 0.5667,
+          "categories": [
+            "tek_tarafli_fesih",
+            "cezai_sart",
+            "sorumluluk_reddi",
+            "otomatik_yenileme",
+            "gizlilik_rekabet_yasagi"
+          ],
+          "excluded_zero_support": []
+        },
+        "confusion": [
+          {
+            "Kategori": "tek_tarafli_fesih",
+            "TP": 4,
+            "FP": 6,
+            "FN": 7,
+            "TN": 171
+          },
+          {
+            "Kategori": "cezai_sart",
+            "TP": 7,
+            "FP": 3,
+            "FN": 4,
+            "TN": 174
+          },
+          {
+            "Kategori": "sorumluluk_reddi",
+            "TP": 5,
+            "FP": 1,
+            "FN": 5,
+            "TN": 177
+          },
+          {
+            "Kategori": "otomatik_yenileme",
+            "TP": 3,
+            "FP": 0,
+            "FN": 3,
+            "TN": 182
+          },
+          {
+            "Kategori": "gizlilik_rekabet_yasagi",
+            "TP": 1,
+            "FP": 0,
+            "FN": 5,
+            "TN": 182
+          }
+        ],
+        "n_clauses": 188,
+        "ci": {
+          "cat_p": [
+            {
+              "value": 0.4,
+              "low": 0.11083333333333358,
+              "high": 0.7142857142857143
+            },
+            {
+              "value": 0.7,
+              "low": 0.4,
+              "high": 1.0
+            },
+            {
+              "value": 0.8333333333333334,
+              "low": 0.42857142857142855,
+              "high": 1.0
+            },
+            {
+              "value": 1.0,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 1.0,
+              "low": 0.0,
+              "high": 1.0
+            }
+          ],
+          "cat_r": [
+            {
+              "value": 0.36363636363636365,
+              "low": 0.08333333333333333,
+              "high": 0.6666666666666666
+            },
+            {
+              "value": 0.6363636363636364,
+              "low": 0.35245098039215733,
+              "high": 0.9090909090909091
+            },
+            {
+              "value": 0.5,
+              "low": 0.16666666666666666,
+              "high": 0.8333333333333334
+            },
+            {
+              "value": 0.5,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 0.16666666666666666,
+              "low": 0.0,
+              "high": 0.5
+            }
+          ],
+          "cat_f1": [
+            {
+              "value": 0.380952380952381,
+              "low": 0.1,
+              "high": 0.6317894736842103
+            },
+            {
+              "value": 0.6666666666666666,
+              "low": 0.4,
+              "high": 0.871875
+            },
+            {
+              "value": 0.625,
+              "low": 0.25000000000000006,
+              "high": 0.8750000000000001
+            },
+            {
+              "value": 0.6666666666666666,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 0.2857142857142857,
+              "low": 0.0,
+              "high": 0.6666666666666666
+            }
+          ],
+          "micro_p": {
+            "value": 0.6666666666666666,
+            "low": 0.4864455364455365,
+            "high": 0.840153846153846
+          },
+          "micro_r": {
+            "value": 0.45454545454545453,
+            "low": 0.31246527777777783,
+            "high": 0.5854056203605513
+          },
+          "micro_f1": {
+            "value": 0.5405405405405405,
+            "low": 0.40623867753623183,
+            "high": 0.6668421052631578
+          },
+          "macro_p": {
+            "value": 0.7866666666666667,
+            "low": 0.49875315656565666,
+            "high": 0.8857142857142858
+          },
+          "macro_r": {
+            "value": 0.4333333333333333,
+            "low": 0.28367812049062047,
+            "high": 0.5877644904115491
+          },
+          "macro_f1": {
+            "value": 0.525,
+            "low": 0.34515226858213804,
+            "high": 0.654658575274055
+          }
+        },
+        "mode": "regex"
+      },
+      "regex_rag": {
+        "per_category": {
+          "tek_tarafli_fesih": {
+            "category": "tek_tarafli_fesih",
+            "tp": 4,
+            "fp": 6,
+            "fn": 7,
+            "tn": 171,
+            "precision": 0.4,
+            "recall": 0.3636,
+            "f1": 0.381,
+            "miss_rate": 0.6364,
+            "support": 11
+          },
+          "cezai_sart": {
+            "category": "cezai_sart",
+            "tp": 7,
+            "fp": 3,
+            "fn": 4,
+            "tn": 174,
+            "precision": 0.7,
+            "recall": 0.6364,
+            "f1": 0.6667,
+            "miss_rate": 0.3636,
+            "support": 11
+          },
+          "sorumluluk_reddi": {
+            "category": "sorumluluk_reddi",
+            "tp": 5,
+            "fp": 1,
+            "fn": 5,
+            "tn": 177,
+            "precision": 0.8333,
+            "recall": 0.5,
+            "f1": 0.625,
+            "miss_rate": 0.5,
+            "support": 10
+          },
+          "otomatik_yenileme": {
+            "category": "otomatik_yenileme",
+            "tp": 3,
+            "fp": 0,
+            "fn": 3,
+            "tn": 182,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "miss_rate": 0.5,
+            "support": 6
+          },
+          "gizlilik_rekabet_yasagi": {
+            "category": "gizlilik_rekabet_yasagi",
+            "tp": 1,
+            "fp": 0,
+            "fn": 5,
+            "tn": 182,
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "miss_rate": 0.8333,
+            "support": 6
+          }
+        },
+        "micro": {
+          "category": "mikro",
+          "tp": 20,
+          "fp": 10,
+          "fn": 24,
+          "tn": 886,
+          "precision": 0.6667,
+          "recall": 0.4545,
+          "f1": 0.5405,
+          "miss_rate": 0.5455,
+          "support": 44
+        },
+        "macro": {
+          "precision": 0.7867,
+          "recall": 0.4333,
+          "f1": 0.525,
+          "miss_rate": 0.5667,
+          "categories": [
+            "tek_tarafli_fesih",
+            "cezai_sart",
+            "sorumluluk_reddi",
+            "otomatik_yenileme",
+            "gizlilik_rekabet_yasagi"
+          ],
+          "excluded_zero_support": []
+        },
+        "confusion": [
+          {
+            "Kategori": "tek_tarafli_fesih",
+            "TP": 4,
+            "FP": 6,
+            "FN": 7,
+            "TN": 171
+          },
+          {
+            "Kategori": "cezai_sart",
+            "TP": 7,
+            "FP": 3,
+            "FN": 4,
+            "TN": 174
+          },
+          {
+            "Kategori": "sorumluluk_reddi",
+            "TP": 5,
+            "FP": 1,
+            "FN": 5,
+            "TN": 177
+          },
+          {
+            "Kategori": "otomatik_yenileme",
+            "TP": 3,
+            "FP": 0,
+            "FN": 3,
+            "TN": 182
+          },
+          {
+            "Kategori": "gizlilik_rekabet_yasagi",
+            "TP": 1,
+            "FP": 0,
+            "FN": 5,
+            "TN": 182
+          }
+        ],
+        "n_clauses": 188,
+        "ci": {
+          "cat_p": [
+            {
+              "value": 0.4,
+              "low": 0.11083333333333358,
+              "high": 0.7142857142857143
+            },
+            {
+              "value": 0.7,
+              "low": 0.4,
+              "high": 1.0
+            },
+            {
+              "value": 0.8333333333333334,
+              "low": 0.42857142857142855,
+              "high": 1.0
+            },
+            {
+              "value": 1.0,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 1.0,
+              "low": 0.0,
+              "high": 1.0
+            }
+          ],
+          "cat_r": [
+            {
+              "value": 0.36363636363636365,
+              "low": 0.08333333333333333,
+              "high": 0.6666666666666666
+            },
+            {
+              "value": 0.6363636363636364,
+              "low": 0.35245098039215733,
+              "high": 0.9090909090909091
+            },
+            {
+              "value": 0.5,
+              "low": 0.16666666666666666,
+              "high": 0.8333333333333334
+            },
+            {
+              "value": 0.5,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 0.16666666666666666,
+              "low": 0.0,
+              "high": 0.5
+            }
+          ],
+          "cat_f1": [
+            {
+              "value": 0.380952380952381,
+              "low": 0.1,
+              "high": 0.6317894736842103
+            },
+            {
+              "value": 0.6666666666666666,
+              "low": 0.4,
+              "high": 0.871875
+            },
+            {
+              "value": 0.625,
+              "low": 0.25000000000000006,
+              "high": 0.8750000000000001
+            },
+            {
+              "value": 0.6666666666666666,
+              "low": 0.0,
+              "high": 1.0
+            },
+            {
+              "value": 0.2857142857142857,
+              "low": 0.0,
+              "high": 0.6666666666666666
+            }
+          ],
+          "micro_p": {
+            "value": 0.6666666666666666,
+            "low": 0.4864455364455365,
+            "high": 0.840153846153846
+          },
+          "micro_r": {
+            "value": 0.45454545454545453,
+            "low": 0.31246527777777783,
+            "high": 0.5854056203605513
+          },
+          "micro_f1": {
+            "value": 0.5405405405405405,
+            "low": 0.40623867753623183,
+            "high": 0.6668421052631578
+          },
+          "macro_p": {
+            "value": 0.7866666666666667,
+            "low": 0.49875315656565666,
+            "high": 0.8857142857142858
+          },
+          "macro_r": {
+            "value": 0.4333333333333333,
+            "low": 0.28367812049062047,
+            "high": 0.5877644904115491
+          },
+          "macro_f1": {
+            "value": 0.525,
+            "low": 0.34515226858213804,
+            "high": 0.654658575274055
+          }
+        },
+        "mode": "regex_rag"
+      },
+      "regex_rag_llm": {
+        "per_category": {
+          "tek_tarafli_fesih": {
+            "category": "tek_tarafli_fesih",
+            "tp": 5,
+            "fp": 15,
+            "fn": 6,
+            "tn": 162,
+            "precision": 0.25,
+            "recall": 0.4545,
+            "f1": 0.3226,
+            "miss_rate": 0.5455,
+            "support": 11
+          },
+          "cezai_sart": {
+            "category": "cezai_sart",
+            "tp": 8,
+            "fp": 5,
+            "fn": 3,
+            "tn": 172,
+            "precision": 0.6154,
+            "recall": 0.7273,
+            "f1": 0.6667,
+            "miss_rate": 0.2727,
+            "support": 11
+          },
+          "sorumluluk_reddi": {
+            "category": "sorumluluk_reddi",
+            "tp": 8,
+            "fp": 43,
+            "fn": 2,
+            "tn": 135,
+            "precision": 0.1569,
+            "recall": 0.8,
+            "f1": 0.2623,
+            "miss_rate": 0.2,
+            "support": 10
+          },
+          "otomatik_yenileme": {
+            "category": "otomatik_yenileme",
+            "tp": 6,
+            "fp": 11,
+            "fn": 0,
+            "tn": 171,
+            "precision": 0.3529,
+            "recall": 1.0,
+            "f1": 0.5217,
+            "miss_rate": 0.0,
+            "support": 6
+          },
+          "gizlilik_rekabet_yasagi": {
+            "category": "gizlilik_rekabet_yasagi",
+            "tp": 5,
+            "fp": 4,
+            "fn": 1,
+            "tn": 178,
+            "precision": 0.5556,
+            "recall": 0.8333,
+            "f1": 0.6667,
+            "miss_rate": 0.1667,
+            "support": 6
+          }
+        },
+        "micro": {
+          "category": "mikro",
+          "tp": 32,
+          "fp": 78,
+          "fn": 12,
+          "tn": 818,
+          "precision": 0.2909,
+          "recall": 0.7273,
+          "f1": 0.4156,
+          "miss_rate": 0.2727,
+          "support": 44
+        },
+        "macro": {
+          "precision": 0.3861,
+          "recall": 0.763,
+          "f1": 0.488,
+          "miss_rate": 0.237,
+          "categories": [
+            "tek_tarafli_fesih",
+            "cezai_sart",
+            "sorumluluk_reddi",
+            "otomatik_yenileme",
+            "gizlilik_rekabet_yasagi"
+          ],
+          "excluded_zero_support": []
+        },
+        "confusion": [
+          {
+            "Kategori": "tek_tarafli_fesih",
+            "TP": 5,
+            "FP": 15,
+            "FN": 6,
+            "TN": 162
+          },
+          {
+            "Kategori": "cezai_sart",
+            "TP": 8,
+            "FP": 5,
+            "FN": 3,
+            "TN": 172
+          },
+          {
+            "Kategori": "sorumluluk_reddi",
+            "TP": 8,
+            "FP": 43,
+            "FN": 2,
+            "TN": 135
+          },
+          {
+            "Kategori": "otomatik_yenileme",
+            "TP": 6,
+            "FP": 11,
+            "FN": 0,
+            "TN": 171
+          },
+          {
+            "Kategori": "gizlilik_rekabet_yasagi",
+            "TP": 5,
+            "FP": 4,
+            "FN": 1,
+            "TN": 178
+          }
+        ],
+        "n_clauses": 188,
+        "ci": {
+          "cat_p": [
+            {
+              "value": 0.25,
+              "low": 0.0625,
+              "high": 0.45011363636363627
+            },
+            {
+              "value": 0.6153846153846154,
+              "low": 0.35714285714285715,
+              "high": 0.8891666666666663
+            },
+            {
+              "value": 0.1568627450980392,
+              "low": 0.0624080882352942,
+              "high": 0.2545454545454545
+            },
+            {
+              "value": 0.35294117647058826,
+              "low": 0.125,
+              "high": 0.6
+            },
+            {
+              "value": 0.5555555555555556,
+              "low": 0.2222222222222222,
+              "high": 0.875
+            }
+          ],
+          "cat_r": [
+            {
+              "value": 0.45454545454545453,
+              "low": 0.14285714285714285,
+              "high": 0.75
+            },
+            {
+              "value": 0.7272727272727273,
+              "low": 0.42857142857142855,
+              "high": 1.0
+            },
+            {
+              "value": 0.8,
+              "low": 0.5,
+              "high": 1.0
+            },
+            {
+              "value": 1.0,
+              "low": 1.0,
+              "high": 1.0
+            },
+            {
+              "value": 0.8333333333333334,
+              "low": 0.5,
+              "high": 1.0
+            }
+          ],
+          "cat_f1": [
+            {
+              "value": 0.3225806451612903,
+              "low": 0.09081027667984198,
+              "high": 0.5334146341463414
+            },
+            {
+              "value": 0.6666666666666667,
+              "low": 0.43478260869565216,
+              "high": 0.8695652173913043
+            },
+            {
+              "value": 0.2622950819672131,
+              "low": 0.11310463121783886,
+              "high": 0.39436619718309857
+            },
+            {
+              "value": 0.5217391304347826,
+              "low": 0.2222222222222222,
+              "high": 0.7499999999999999
+            },
+            {
+              "value": 0.6666666666666667,
+              "low": 0.30769230769230765,
+              "high": 0.9090909090909091
+            }
+          ],
+          "micro_p": {
+            "value": 0.2909090909090909,
+            "low": 0.21100917431192662,
+            "high": 0.375
+          },
+          "micro_r": {
+            "value": 0.7272727272727273,
+            "low": 0.5952220077220077,
+            "high": 0.851063829787234
+          },
+          "micro_f1": {
+            "value": 0.4155844155844156,
+            "low": 0.3157714491708724,
+            "high": 0.5098105013817608
+          },
+          "macro_p": {
+            "value": 0.3861488185017597,
+            "low": 0.2840623008570377,
+            "high": 0.49802698412698415
+          },
+          "macro_r": {
+            "value": 0.7630303030303031,
+            "low": 0.644629329004329,
+            "high": 0.8677083333333333
+          },
+          "macro_f1": {
+            "value": 0.48798963817932395,
+            "low": 0.37477143833051113,
+            "high": 0.5841792057234754
+          }
+        },
+        "mode": "regex_rag_llm"
+      }
+    },
+    "mcnemar": {
+      "A–B": {
+        "only_a_correct": 0,
+        "only_b_correct": 0,
+        "discordant": 0,
+        "p_value": 1.0
+      },
+      "A–C": {
+        "only_a_correct": 68,
+        "only_b_correct": 12,
+        "discordant": 80,
+        "p_value": 1.201648635082027e-10
+      },
+      "B–C": {
+        "only_a_correct": 68,
+        "only_b_correct": 12,
+        "discordant": 80,
+        "p_value": 1.201648635082027e-10
+      }
+    },
+    "llm": {
+      "removed": 0,
+      "removed_tp": 0,
+      "removed_fp": 0,
+      "added": 80,
+      "added_tp": 12,
+      "added_fp": 68,
+      "added_on_clauses_without_rule_match": 76,
+      "clauses": 188
+    }
+  },
+  "errors": {
+    "regex": {
+      "fp": [
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 4 – Fatura Ödeme ve Gecikme",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 4 - Fatura Ödeme ve Gecikme Faturalar, üzerinde yazılı son ödeme tarihine kadar ödenir. Ödemenin zamanında yapılmaması durumunda, gecikilen her gün için …"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 5 – Hizmetin Durdurulması ve Kısıtlanması",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 5 - Hizmetin Durdurulması ve Kısıtlanması Abone'nin faturasını son ödeme tarihinden itibaren 15 (onbeş) gün içinde ödememesi halinde, önceden SMS veya e-…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 12 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 12 - Sözleşmenin Feshi Abone, istediği zaman kimlik teyidi yapılabilecek yazılı bir dilekçe, e-Devlet kapısı veya kayıtlı elektronik posta aracılığıyla f…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "8 – İçerik Kataloğu Değişiklikleri",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "8. İçerik Kataloğu Değişiklikleri Hizmet sağlayıcı, lisans anlaşmalarının sona ermesi, bölgesel yayın hakları veya editoryal tercihler doğrultusunda platformda…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "2 – Hesap Oluşturma ve Ehliyet",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "2. Hesap Oluşturma ve Ehliyet Platforma üye olabilmek için kullanıcının 18 yaşını doldurmuş ve fiil ehliyetine sahip olması şarttır. Kayıt sırasında verilen e-…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "14 – İptal ve Cayma",
+          "kategori": "Cezai Şart",
+          "metin": "14. İptal ve Cayma Kullanıcı, herhangi bir taahhüt veya cezai şart olmaksızın hesap paneli üzerinden aboneliğini dilediği zaman iptal edebilir. İptal işlemi o …"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 3 – Deneme Süresi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 3 - Deneme Süresi İşbu sözleşmede taraflar 2 (iki) aylık deneme süresi kararlaştırmışlardır. Deneme süresi içinde taraflar iş sözleşmesini bildirim süres…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 14 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 14 - Sözleşmenin Feshi Taraflardan her biri, İş Kanunu'nun 17. maddesinde belirtilen bildirim sürelerine uymak kaydıyla iş sözleşmesini feshedebilir. Hak…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 13 – Muacceliyet",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 13 - Muacceliyet Bir kira yılı içinde iki haklı ihtara sebebiyet verilmesi veya kira bedelinin ödenmemesi durumunda, kiraya veren yasal yollara başvurara…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 16 – MÜCBİR SEBEP",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "MADDE 16 – MÜCBİR SEBEP Deprem, savaş, yangın veya resmi makamlarca alınan zorunlu kapatma kararları gibi mücbir sebepler nedeniyle taşınmazın kullanılamaz hal…"
+        }
+      ],
+      "fn": [
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İŞLETMECİ, ağ güvenliğini tehdit eden aşırı yüklenmelerde, spam gönderimlerinde veya Siber Saldırı (DDoS) tespitlerinde MÜŞTERİ'nin bağlantısını önceden haber …"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 12 – VERGİ VE YASAL YÜKÜMLÜLÜKLER",
+          "kategori": "Otomatik Yenileme",
+          "metin": "İleride devlet tarafından iletişim hizmetlerine getirilecek yeni vergi veya fon artışları, taahhütlü fiyatlara doğrudan yansıtılır."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "2 – Ücret Ödemesi ve Gecikme",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödemenin vadesinde yapılmaması durumunda, borç kapatılana dek turnike geçiş sistemi üyeye kapatılır ve kalan tüm taksitler muaccel hale gelir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "4 – Tesis Kuralları ve Ekipman Kullanımı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ekipmanlara kasıtlı zarar veren veya diğer üyelerin güvenliğini tehlikeye atan kişilerin üyeliği tek taraflı iptal edilir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "8 – Erken Fesih ve İade Koşulları",
+          "kategori": "Cezai Şart",
+          "metin": "Üyenin süresi dolmadan üyeliğini sonlandırmak istemesi halinde, kullanılmış aylar kampanyalı fiyattan değil, işletmenin güncel tek aylık indirimsiz liste fiyat…"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "9 – Çalışma Saatleri ve Bakım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "On dört günü aşmayan bakım kapatmaları üyelik süresine eklenmez ve ücret iadesi sebebi sayılmaz."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "3 – Hesap Güvenliği ve Şifre Gizliliği",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Şifrenin üçüncü kişilerce ele geçirilmesi veya yetkisiz kişilerce hesap üzerinden işlem yapılması halinde doğacak sorumluluk kullanıcıya aittir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "8 – İçerik Kataloğu Değişiklikleri",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "İçerik sayısındaki veya türündeki değişiklikler kullanıcıya tazminat veya indirim talep hakkı vermez."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "12 – Fiyat ve Paket Değişiklikleri",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Hizmet sağlayıcı, abonelik ücretlerini ve paket içeriklerini tek taraflı olarak güncelleyebilir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "13 – Ödeme Başarısızlığı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödeme tamamlanana kadar kullanıcının içerik izleme yetkisi geçici olarak askıya alınabilir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "16 – Yasaklı Kullanımlar ve Kötüye Kullanım",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Bu tür durumlarda kullanıcı hesabı kalıcı olarak kapatılır."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "22 – Sorumluluğun Sınırlandırılması",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Hizmet sağlayıcının işbu sözleşmeden doğabilecek herhangi bir doğrudan zarara ilişkin toplam mali sorumluluğu, uyuşmazlığın doğduğu tarihten önceki son bir ay …"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 11 – Gizlilik",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "İşçi, görevi nedeniyle öğrendiği işverene ait her türlü ticari sır, müşteri listesi, fiyat politikası ve finansal bilgiyi sözleşme süresince ve sona erdikten s…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "ÇALIŞAN, kendi ücret ve yan hak bilgilerini diğer şirket çalışanlarıyla hiçbir koşulda paylaşamaz; aksi durum disiplin suçu sayılır."
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "ÇALIŞAN, sözleşme devam ettiği sürece ŞİRKET'in yazılı izni olmaksızın ücretli veya ücretsiz olarak başka bir işverene bağlı çalışamaz, danışmanlık veremez, ti…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 11 – GİZLİLİK VE BİLGİ GÜVENLİĞİ (NDA)",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "Bu yükümlülük sözleşmenin sona ermesinden sonra süresiz olarak devam eder."
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ",
+          "kategori": "Cezai Şart",
+          "metin": "ŞİRKET'in ÇALIŞAN için sağladığı sertifikasyon, yurt dışı eğitim veya özel uzmanlık programlarının toplam bedeli, ÇALIŞAN'ın eğitimin tamamlanmasından itibaren…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "11",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "Kafeye özel içecek reçeteleri, tedarikçi bilgileri ve günlük ciro verileri üçüncü kişilerle paylaşılmaz."
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 7 – Değişiklik ve Tadilat Yasağı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Kiraya verenin izniyle yapılan faydalı masraflar, aksi yazılı olarak kararlaştırılmadıkça tahliye sırasında talep edilemez."
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 7 – KİRA ARTIŞI",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Yenilenen her kira yılında kira bedeli, bir önceki yılın TÜFE oniki aylık ortalamasındaki artış oranı ile %10 (yüzde on) ilave refah payı toplamı kadar artırıl…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 11 – ALT KİRA VE ŞİRKET ORTAKLIK YAPISI",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "KİRACI şirketin hisselerinin %50'sinden fazlasının devredilmesi veya yönetim kontrolünün değişmesi halinde, bu durum sözleşmenin ihlali sayılır ve KİRAYA VEREN…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "10",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı tahliye ederken daireyi aynı temizlikte bırakmakla yükümlüdür; aksi takdirde 4.000 TL temizlik ücreti depozitodan kesilir."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "12",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İki kez komşu şikayeti alınması tahliye sebebi sayılır."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "13",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı, 6 aylık süreden önce daireden ayrılmak isterse, içeride bulunduğu ayların ödemelerine ek olarak en az 1 aylık kira bedelini erken çıkış tazminatı olara…"
+        }
+      ]
+    },
+    "regex_rag": {
+      "fp": [
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 4 – Fatura Ödeme ve Gecikme",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 4 - Fatura Ödeme ve Gecikme Faturalar, üzerinde yazılı son ödeme tarihine kadar ödenir. Ödemenin zamanında yapılmaması durumunda, gecikilen her gün için …"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 5 – Hizmetin Durdurulması ve Kısıtlanması",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 5 - Hizmetin Durdurulması ve Kısıtlanması Abone'nin faturasını son ödeme tarihinden itibaren 15 (onbeş) gün içinde ödememesi halinde, önceden SMS veya e-…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 12 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 12 - Sözleşmenin Feshi Abone, istediği zaman kimlik teyidi yapılabilecek yazılı bir dilekçe, e-Devlet kapısı veya kayıtlı elektronik posta aracılığıyla f…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "8 – İçerik Kataloğu Değişiklikleri",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "8. İçerik Kataloğu Değişiklikleri Hizmet sağlayıcı, lisans anlaşmalarının sona ermesi, bölgesel yayın hakları veya editoryal tercihler doğrultusunda platformda…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "2 – Hesap Oluşturma ve Ehliyet",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "2. Hesap Oluşturma ve Ehliyet Platforma üye olabilmek için kullanıcının 18 yaşını doldurmuş ve fiil ehliyetine sahip olması şarttır. Kayıt sırasında verilen e-…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "14 – İptal ve Cayma",
+          "kategori": "Cezai Şart",
+          "metin": "14. İptal ve Cayma Kullanıcı, herhangi bir taahhüt veya cezai şart olmaksızın hesap paneli üzerinden aboneliğini dilediği zaman iptal edebilir. İptal işlemi o …"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 3 – Deneme Süresi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 3 - Deneme Süresi İşbu sözleşmede taraflar 2 (iki) aylık deneme süresi kararlaştırmışlardır. Deneme süresi içinde taraflar iş sözleşmesini bildirim süres…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 14 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 14 - Sözleşmenin Feshi Taraflardan her biri, İş Kanunu'nun 17. maddesinde belirtilen bildirim sürelerine uymak kaydıyla iş sözleşmesini feshedebilir. Hak…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 13 – Muacceliyet",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 13 - Muacceliyet Bir kira yılı içinde iki haklı ihtara sebebiyet verilmesi veya kira bedelinin ödenmemesi durumunda, kiraya veren yasal yollara başvurara…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 16 – MÜCBİR SEBEP",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "MADDE 16 – MÜCBİR SEBEP Deprem, savaş, yangın veya resmi makamlarca alınan zorunlu kapatma kararları gibi mücbir sebepler nedeniyle taşınmazın kullanılamaz hal…"
+        }
+      ],
+      "fn": [
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İŞLETMECİ, ağ güvenliğini tehdit eden aşırı yüklenmelerde, spam gönderimlerinde veya Siber Saldırı (DDoS) tespitlerinde MÜŞTERİ'nin bağlantısını önceden haber …"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 12 – VERGİ VE YASAL YÜKÜMLÜLÜKLER",
+          "kategori": "Otomatik Yenileme",
+          "metin": "İleride devlet tarafından iletişim hizmetlerine getirilecek yeni vergi veya fon artışları, taahhütlü fiyatlara doğrudan yansıtılır."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "2 – Ücret Ödemesi ve Gecikme",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödemenin vadesinde yapılmaması durumunda, borç kapatılana dek turnike geçiş sistemi üyeye kapatılır ve kalan tüm taksitler muaccel hale gelir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "4 – Tesis Kuralları ve Ekipman Kullanımı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ekipmanlara kasıtlı zarar veren veya diğer üyelerin güvenliğini tehlikeye atan kişilerin üyeliği tek taraflı iptal edilir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "8 – Erken Fesih ve İade Koşulları",
+          "kategori": "Cezai Şart",
+          "metin": "Üyenin süresi dolmadan üyeliğini sonlandırmak istemesi halinde, kullanılmış aylar kampanyalı fiyattan değil, işletmenin güncel tek aylık indirimsiz liste fiyat…"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "9 – Çalışma Saatleri ve Bakım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "On dört günü aşmayan bakım kapatmaları üyelik süresine eklenmez ve ücret iadesi sebebi sayılmaz."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "3 – Hesap Güvenliği ve Şifre Gizliliği",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Şifrenin üçüncü kişilerce ele geçirilmesi veya yetkisiz kişilerce hesap üzerinden işlem yapılması halinde doğacak sorumluluk kullanıcıya aittir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "8 – İçerik Kataloğu Değişiklikleri",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "İçerik sayısındaki veya türündeki değişiklikler kullanıcıya tazminat veya indirim talep hakkı vermez."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "12 – Fiyat ve Paket Değişiklikleri",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Hizmet sağlayıcı, abonelik ücretlerini ve paket içeriklerini tek taraflı olarak güncelleyebilir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "13 – Ödeme Başarısızlığı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödeme tamamlanana kadar kullanıcının içerik izleme yetkisi geçici olarak askıya alınabilir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "16 – Yasaklı Kullanımlar ve Kötüye Kullanım",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Bu tür durumlarda kullanıcı hesabı kalıcı olarak kapatılır."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "22 – Sorumluluğun Sınırlandırılması",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Hizmet sağlayıcının işbu sözleşmeden doğabilecek herhangi bir doğrudan zarara ilişkin toplam mali sorumluluğu, uyuşmazlığın doğduğu tarihten önceki son bir ay …"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 11 – Gizlilik",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "İşçi, görevi nedeniyle öğrendiği işverene ait her türlü ticari sır, müşteri listesi, fiyat politikası ve finansal bilgiyi sözleşme süresince ve sona erdikten s…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "ÇALIŞAN, kendi ücret ve yan hak bilgilerini diğer şirket çalışanlarıyla hiçbir koşulda paylaşamaz; aksi durum disiplin suçu sayılır."
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "ÇALIŞAN, sözleşme devam ettiği sürece ŞİRKET'in yazılı izni olmaksızın ücretli veya ücretsiz olarak başka bir işverene bağlı çalışamaz, danışmanlık veremez, ti…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 11 – GİZLİLİK VE BİLGİ GÜVENLİĞİ (NDA)",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "Bu yükümlülük sözleşmenin sona ermesinden sonra süresiz olarak devam eder."
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ",
+          "kategori": "Cezai Şart",
+          "metin": "ŞİRKET'in ÇALIŞAN için sağladığı sertifikasyon, yurt dışı eğitim veya özel uzmanlık programlarının toplam bedeli, ÇALIŞAN'ın eğitimin tamamlanmasından itibaren…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "11",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "Kafeye özel içecek reçeteleri, tedarikçi bilgileri ve günlük ciro verileri üçüncü kişilerle paylaşılmaz."
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 7 – Değişiklik ve Tadilat Yasağı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Kiraya verenin izniyle yapılan faydalı masraflar, aksi yazılı olarak kararlaştırılmadıkça tahliye sırasında talep edilemez."
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 7 – KİRA ARTIŞI",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Yenilenen her kira yılında kira bedeli, bir önceki yılın TÜFE oniki aylık ortalamasındaki artış oranı ile %10 (yüzde on) ilave refah payı toplamı kadar artırıl…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 11 – ALT KİRA VE ŞİRKET ORTAKLIK YAPISI",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "KİRACI şirketin hisselerinin %50'sinden fazlasının devredilmesi veya yönetim kontrolünün değişmesi halinde, bu durum sözleşmenin ihlali sayılır ve KİRAYA VEREN…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "10",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı tahliye ederken daireyi aynı temizlikte bırakmakla yükümlüdür; aksi takdirde 4.000 TL temizlik ücreti depozitodan kesilir."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "12",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İki kez komşu şikayeti alınması tahliye sebebi sayılır."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "13",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı, 6 aylık süreden önce daireden ayrılmak isterse, içeride bulunduğu ayların ödemelerine ek olarak en az 1 aylık kira bedelini erken çıkış tazminatı olara…"
+        }
+      ]
+    },
+    "regex_rag_llm": {
+      "fp": [
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 4 – Fatura Ödeme ve Gecikme",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 4 - Fatura Ödeme ve Gecikme Faturalar, üzerinde yazılı son ödeme tarihine kadar ödenir. Ödemenin zamanında yapılmaması durumunda, gecikilen her gün için …"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 5 – Hizmetin Durdurulması ve Kısıtlanması",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 5 - Hizmetin Durdurulması ve Kısıtlanması Abone'nin faturasını son ödeme tarihinden itibaren 15 (onbeş) gün içinde ödememesi halinde, önceden SMS veya e-…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 7 – Modem ve Ekipman Kullanımı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 7 - Modem ve Ekipman Kullanımı Abonelik süresince işletmeci tarafından ücretsiz veya kiralama bedeli karşılığında tahsis edilen modem ve fiber optik sonl…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 8 – Arıza Bildirimi ve Giderilmesi",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 8 - Arıza Bildirimi ve Giderilmesi Abone, yaşadığı bağlantı kesintisi veya hız düşüşünü müşteri hizmetleri kanalları üzerinden bildirir. İşletmeci, altya…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 9 – Abone Sorumlulukları ve Güvenli Kullanım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 9 - Abone Sorumlulukları ve Güvenli Kullanım Abone, kendisine tahsis edilen internet hattını üçüncü kişilere ticari amaçla kullandıramaz, şifresiz ve kon…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 10 – Adres Değişikliği (Nakil)",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 10 - Adres Değişikliği (Nakil) Abone, taşınması halinde nakil talebinde bulunabilir. Yeni adreste işletmeciye ait uygun altyapının bulunması halinde hizm…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 11 – Tarife ve Fiyat Değişiklikleri",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Madde 11 - Tarife ve Fiyat Değişiklikleri İşletmeci, taahhütsüz aboneler için hizmet bedellerini ve tarife koşullarını en az 30 (otuz) gün önceden fatura, SMS …"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 12 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 12 - Sözleşmenin Feshi Abone, istediği zaman kimlik teyidi yapılabilecek yazılı bir dilekçe, e-Devlet kapısı veya kayıtlı elektronik posta aracılığıyla f…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 13 – Ekipman İadesi",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 13 - Ekipman İadesi Sözleşmenin feshi halinde abone, kendisine zimmetlenen modem ve aksesuarları en geç 15 (onbeş) gün içinde işletmecinin belirlediği ba…"
+        },
+        {
+          "dosya": "test_abonelik_1",
+          "madde": "Madde 14 – Kişisel Verilerin Korunması",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "Madde 14 - Kişisel Verilerin Korunması İşletmeci, aboneye ait kimlik, adres ve trafik verilerini 6698 sayılı KVKK ve 5809 sayılı Elektronik Haberleşme Kanunu h…"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI MÜŞTERİ, tahsis edilen hattı yalnızca kendi şirket içi operasyonları için kullanabilir. İŞLETMECİ, ağ güve…"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 4 – ÜCRET, STATİK IP VE KURULUM BEDELİ",
+          "kategori": "Otomatik Yenileme",
+          "metin": "MADDE 4 – ÜCRET, STATİK IP VE KURULUM BEDELİ Aylık indirimli taahhütlü hizmet bedeli KDV ve ÖİV dahil 2.400,00 TL'dir (İkibindörtyüz Türk Lirası). Statik IP hi…"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 6 – İŞLETMECİNİN HİZMET SEVİYESİ (SLA)",
+          "kategori": "Otomatik Yenileme",
+          "metin": "MADDE 6 – İŞLETMECİNİN HİZMET SEVİYESİ (SLA) İŞLETMECİ, kurumsal hatlar için aylık %99,5 oranında erişilebilirlik (uptime) hedefi sunar. Planlı bakım çalışmala…"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 8 – CİHAZ VE YÖNETİLEN ROUTER SORUMLULUĞU",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 8 – CİHAZ VE YÖNETİLEN ROUTER SORUMLULUĞU Hizmetin sunulması için MÜŞTERİ'nin sistem odasına yerleştirilen kurumsal fiber dönüştürücü ve yönetilen yönlen…"
+        },
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 17 – SÖZLEŞME DEĞİŞİKLİKLERİ",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "MADDE 17 – SÖZLEŞME DEĞİŞİKLİKLERİ İŞLETMECİ, teknolojik gelişmeler veya mevzuat değişiklikleri nedeniyle sözleşmenin teknik eklerinde ve hizmet şartlarında te…"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "4 – Tesis Kuralları ve Ekipman Kullanımı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "4. Tesis Kuralları ve Ekipman Kullanımı Tesis içinde temiz spor ayakkabısı ve havlu bulundurmak zorunludur. Kullanılan dambıl, plaka ve barların işlem sonrasın…"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "6 – Üyelik Dondurma",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "6. Üyelik Dondurma Üye, bir yıllık sözleşme süresi içerisinde toplam 60 günü aşmamak ve en az 15 günlük dilimler halinde olmak kaydıyla üyeliğini dondurma tale…"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "7 – Üyeliğin Devri",
+          "kategori": "Otomatik Yenileme",
+          "metin": "7. Üyeliğin Devri Üye, kalan üyelik süresini yalnızca işletmenin yazılı onayını almak ve güncel devir işlem ücretini ödemek şartıyla tesise daha önce hiç üye o…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "4 – Eşzamanlı İzleme ve Hane İçi Kullanım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "4. Eşzamanlı İzleme ve Hane İçi Kullanım Seçilen abonelik planı, aynı anda en fazla iki farklı cihazdan içerik izlenmesine olanak tanır. Kullanıcı hesabı yalnı…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "8 – İçerik Kataloğu Değişiklikleri",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "8. İçerik Kataloğu Değişiklikleri Hizmet sağlayıcı, lisans anlaşmalarının sona ermesi, bölgesel yayın hakları veya editoryal tercihler doğrultusunda platformda…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "13 – Ödeme Başarısızlığı",
+          "kategori": "Cezai Şart",
+          "metin": "13. Ödeme Başarısızlığı Kayıtlı ödeme aracından tahsilat yapılamaması halinde sistem belirli aralıklarla yeniden deneme yapar. Ödeme tamamlanana kadar kullanıc…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "16 – Yasaklı Kullanımlar ve Kötüye Kullanım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "16. Yasaklı Kullanımlar ve Kötüye Kullanım Platform arayüzüne, sunucularına veya yazılım altyapısına tersine mühendislik uygulamak, otomatik botlarla veri çekm…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "2 – Hesap Oluşturma ve Ehliyet",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "2. Hesap Oluşturma ve Ehliyet Platforma üye olabilmek için kullanıcının 18 yaşını doldurmuş ve fiil ehliyetine sahip olması şarttır. Kayıt sırasında verilen e-…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "5 – İçerik Lisansı ve Sınırlı Kullanım Hakkı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "5. İçerik Lisansı ve Sınırlı Kullanım Hakkı Platformda yer alan tüm görsel, işitsel ve yazılı eserler üzerindeki fikri mülkiyet hakları hizmet sağlayıcıya veya…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "7 – Çevrimdışı İzleme Özelliği",
+          "kategori": "Otomatik Yenileme",
+          "metin": "7. Çevrimdışı İzleme Özelliği Seçili mobil uygulamalarda sunulan geçici indirme özelliği, içeriklerin yalnızca uygulama içinden ve aktif abonelik süresince izl…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "10 – Faturalandırma Dönemi ve Tahsilat",
+          "kategori": "Otomatik Yenileme",
+          "metin": "10. Faturalandırma Dönemi ve Tahsilat Abonelik ücreti, her ayın aktivasyon gününe tekabül eden tarihte peşin olarak tahsil edilir. Faturalandırma döngüsü aylık…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "14 – İptal ve Cayma",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "14. İptal ve Cayma Kullanıcı, herhangi bir taahhüt veya cezai şart olmaksızın hesap paneli üzerinden aboneliğini dilediği zaman iptal edebilir. İptal işlemi o …"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "14 – İptal ve Cayma",
+          "kategori": "Cezai Şart",
+          "metin": "14. İptal ve Cayma Kullanıcı, herhangi bir taahhüt veya cezai şart olmaksızın hesap paneli üzerinden aboneliğini dilediği zaman iptal edebilir. İptal işlemi o …"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "19 – Kişisel Verilerin İşlenmesi",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "19. Kişisel Verilerin İşlenmesi Kullanıcının izleme geçmişi, cihaz bilgileri, tercihleri ve ödeme kayıtları, 6698 sayılı Kanun kapsamında kişiselleştirilmiş iç…"
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "21 – Sözleşme Tadili",
+          "kategori": "Otomatik Yenileme",
+          "metin": "21. Sözleşme Tadili Hizmet sağlayıcı, yasal mevzuat değişiklikleri veya operasyonel gereksinimler doğrultusunda işbu sözleşmenin hükümlerini güncelleyebilir. G…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 2 – İşçinin Görev ve Sorumlulukları",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 2 - İşçinin Görev ve Sorumlulukları İşçi, kendisine tevdi edilen sevkiyat planlama, müşteri takibi ve raporlama görevlerini özenle yerine getirmekle yükü…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 3 – Deneme Süresi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 3 - Deneme Süresi İşbu sözleşmede taraflar 2 (iki) aylık deneme süresi kararlaştırmışlardır. Deneme süresi içinde taraflar iş sözleşmesini bildirim süres…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 5 – Ücret ve Ödeme Zamanı",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 5 - Ücret ve Ödeme Zamanı İşçinin aylık brüt ücreti 42.000,00 TL (Kırkikibin Türk Lirası) olup, ödemeler yasal kesintiler yapıldıktan sonra her ayın en g…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 5 – Ücret ve Ödeme Zamanı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 5 - Ücret ve Ödeme Zamanı İşçinin aylık brüt ücreti 42.000,00 TL (Kırkikibin Türk Lirası) olup, ödemeler yasal kesintiler yapıldıktan sonra her ayın en g…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 9 – Devamsızlık ve Mazeret Bildirimi",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 9 - Devamsızlık ve Mazeret Bildirimi İşçi, hastalık veya acil mazeret nedeniyle işe gelemeyeceği durumlarda, mesai başlangıcından en az 2 saat önce amiri…"
+        },
+        {
+          "dosya": "test_is_1",
+          "madde": "Madde 14 – Sözleşmenin Feshi",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 14 - Sözleşmenin Feshi Taraflardan her biri, İş Kanunu'nun 17. maddesinde belirtilen bildirim sürelerine uymak kaydıyla iş sözleşmesini feshedebilir. Hak…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ ÇALIŞAN'a aylık net 95.000,00 TL (Doksanbeşbin Türk Lirası) ücret ödenecektir. Yıllık performans primleri tamamen ŞİRK…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI ÇALIŞAN, sözleşme devam ettiği sürece ŞİRKET'in yazılı izni olmaksızın ücretli veya ücretsiz olarak başka bir işverene bağl…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ ŞİRKET'in ÇALIŞAN için sağladığı sertifikasyon, yurt dışı eğitim veya özel uzmanlık programlarının toplam bedeli…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 6 – FAZLA ÇALIŞMA VE ÜCRETE DAHİLİYET",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 6 – FAZLA ÇALIŞMA VE ÜCRETE DAHİLİYET ÇALIŞAN'ın ücreti üst düzey yöneticilik ve yüksek ücret skalasında belirlendiğinden, yılda 270 (ikiyüzyetmiş) saate…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 7 – ÇALIŞMA DÜZENİ VE UZAKTAN ÇALIŞMA",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 7 – ÇALIŞMA DÜZENİ VE UZAKTAN ÇALIŞMA Haftalık çalışma süresi 45 saattir. ŞİRKET'in uygun görmesi halinde hibrit veya uzaktan çalışma modeli uygulanabili…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 10 – FİKRİ VE SINAİ MÜLKİYET HAKLARI",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 10 – FİKRİ VE SINAİ MÜLKİYET HAKLARI ÇALIŞAN'ın iş sözleşmesi süresince, mesai saatleri içinde veya dışında ŞİRKET'in kaynaklarını kullanarak ya da görev…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 12 – KİŞİSEL VERİLERİN İŞLENMESİ VE İZLEME",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "MADDE 12 – KİŞİSEL VERİLERİN İŞLENMESİ VE İZLEME ÇALIŞAN, ŞİRKET tarafından tahsis edilen kurumsal e-posta, bilgisayar ve iletişim araçlarının bilgi güvenliği …"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 14 – İHBAR SÜRELERİ VE FESHİN USULÜ",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "MADDE 14 – İHBAR SÜRELERİ VE FESHİN USULÜ İş sözleşmesinin feshinde kanuni ihbar süreleri uygulanır; ancak ÇALIŞAN'ın kritik proje sorumluluğu göz önüne alınar…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 16 – İADE YÜKÜMLÜLÜĞÜ",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 16 – İADE YÜKÜMLÜLÜĞÜ Sözleşmenin sona erdiği gün ÇALIŞAN, elinde bulunan tüm şifreleri, erişim kartlarını, fiziksel ve dijital dosyaları ile donanımları…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 18 – MÜCBİR SEBEPLER",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 18 – MÜCBİR SEBEPLER Doğal afet, salgın hastalık, savaş veya yasal düzenlemeler nedeniyle işyerinin faaliyetinin durması halinde tarafların yükümlülükler…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "4",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "4. Deneme Süresi: İlk 30 gün deneme süresidir. Bu süre içinde taraflar birbirine önceden haber vermeden ve tazminatsız olarak sözleşmeyi sonlandırabilir."
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "7",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "7. Fazla Saatlerle Çalışma: İşveren, yoğunluk veya diğer çalışanların izinli olduğu durumlarda çalışandan haftalık 24 saatin üzerinde (yasal sınırı aşmamak şar…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "9",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "9. Kasa ve Stok Sorumluluğu: Çalışan, kasa işlemlerinde ve malzeme kullanımında özenli davranır. Kasada veya envanterde kasıt ya da ağır ihmal sonucu açık çıkm…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "13",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "13. Disiplin Kuralları: Mesaiye sürekli geç kalma, müşterilere karşı kaba tutum sergileme veya işyeri kurallarına uymama durumlarında yazılı uyarı verilir. İki…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "14",
+          "kategori": "Otomatik Yenileme",
+          "metin": "14. Sürenin Sona Ermesi: İşbu sözleşme 15.09.2027 tarihinde kendiliğinden sona erer. Tarafların karşılıklı yazılı anlaşması halinde yeni bir sözleşme yapılabil…"
+        },
+        {
+          "dosya": "test_is_3",
+          "madde": "15",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "15. Erken Ayrılma: Çalışan, sözleşme süresi dolmadan ayrılmak isterse mağaza operasyonunun aksamaması için en az 2 hafta önceden yazılı bildirim yapar."
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 3 – Kira Artış Oranı",
+          "kategori": "Otomatik Yenileme",
+          "metin": "Madde 3 - Kira Artış Oranı Kira sözleşmesinin uzaması halinde, yeni kira döneminde uygulanacak kira artışı, Türk Borçlar Kanunu'nun ilgili maddesi uyarınca bir…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 5 – Yan Giderler ve Aidatlar",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 5 - Yan Giderler ve Aidatlar Elektrik, su, doğalgaz ve internet gibi tüketim abonelikleri kiracı tarafından kendi adına alınır ve düzenli ödenir. Apartma…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 8 – Alt Kira ve Devir Yasağı",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 8 - Alt Kira ve Devir Yasağı Kiracı, kiralanan yeri kısmen veya tamamen başkasına devredemez, alt kiraya veremez veya kullanım hakkını üçüncü kişilere bı…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 11 – Acil Durumlar ve Bildirim Yükümlülüğü",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Madde 11 - Acil Durumlar ve Bildirim Yükümlülüğü Kiralanan yerde meydana gelen su baskını, yangın tehlikesi veya yapısal hasar gibi acil durumlar kiracı tarafı…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 12 – Sözleşmenin Feshi ve Tahliye",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Madde 12 - Sözleşmenin Feshi ve Tahliye Kiracı, sözleşme süresi dolmadan kiralananı tahliye etmek isterse, en az 2 (iki) ay önceden yazılı bildirimde bulunmakl…"
+        },
+        {
+          "dosya": "test_kira_1",
+          "madde": "Madde 13 – Muacceliyet",
+          "kategori": "Cezai Şart",
+          "metin": "Madde 13 - Muacceliyet Bir kira yılı içinde iki haklı ihtara sebebiyet verilmesi veya kira bedelinin ödenmemesi durumunda, kiraya veren yasal yollara başvurara…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 5 – KİRA BEDELİ VE STOPAJ",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 5 – KİRA BEDELİ VE STOPAJ Aylık net kira bedeli 65.000,00 TL (Altmışbeşbin Türk Lirası) olup, KİRACI bu bedele tekabül eden brüt tutar üzerinden hesaplan…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 8 – TEMİNAT (DEPOZİTO)",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 8 – TEMİNAT (DEPOZİTO) KİRACI, işbu sözleşmenin imzasıyla birlikte 3 (üç) aylık net kira bedeli tutarında (195.000,00 TL) kesin ve süresiz bir banka temi…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 10 – TADİLAT VE ESKİ HALE GETİRME",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 10 – TADİLAT VE ESKİ HALE GETİRME KİRACI, kiralananın iç dekorasyonunu kendi masraflarıyla yapabilir; ancak binanın statik yapısına, dış cephesine ve ort…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 12 – SİGORTA YÜKÜMLÜLÜĞÜ",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 12 – SİGORTA YÜKÜMLÜLÜĞÜ KİRACI, taşınmaz içerisinde bulundurduğu tüm demirbaş, elektronik cihaz ve üçüncü şahıs mali mesuliyet risklerine karşı sözleşme…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 13 – DENETİM HAKKI",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 13 – DENETİM HAKKI KİRAYA VEREN veya görevlendireceği yetkililer, mesai saatleri içerisinde en az 24 saat önceden bilgi vermek kaydıyla taşınmazın sözleş…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 16 – MÜCBİR SEBEP",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "MADDE 16 – MÜCBİR SEBEP Deprem, savaş, yangın veya resmi makamlarca alınan zorunlu kapatma kararları gibi mücbir sebepler nedeniyle taşınmazın kullanılamaz hal…"
+        },
+        {
+          "dosya": "test_kira_2",
+          "madde": "Madde 16 – MÜCBİR SEBEP",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "MADDE 16 – MÜCBİR SEBEP Deprem, savaş, yangın veya resmi makamlarca alınan zorunlu kapatma kararları gibi mücbir sebepler nedeniyle taşınmazın kullanılamaz hal…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "10",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "10. Temizlik: Daire, kiracıya profesyonel ekip tarafından temizlenmiş olarak teslim edilmiştir. Kiracı tahliye ederken daireyi aynı temizlikte bırakmakla yüküm…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "12",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "12. Komşular ve Sessizlik: Saat 22.00 ile 08.00 arasında yüksek sesli müzik dinlenemez, parti veya kalabalık toplantı düzenlenemez. İki kez komşu şikayeti alın…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "13",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "13. Erken Çıkış: Kiracı, 6 aylık süreden önce daireden ayrılmak isterse, içeride bulunduğu ayların ödemelerine ek olarak en az 1 aylık kira bedelini erken çıkı…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "3",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "3. Faturalar ve Aidat: Elektrik, su, doğalgaz ve yüksek hızlı internet faturaları mülk sahibinin adına kayıtlı kalmaya devam edecek; ancak gelen fatura tutarla…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "3",
+          "kategori": "Otomatik Yenileme",
+          "metin": "3. Faturalar ve Aidat: Elektrik, su, doğalgaz ve yüksek hızlı internet faturaları mülk sahibinin adına kayıtlı kalmaya devam edecek; ancak gelen fatura tutarla…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "4",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "4. Depozito Kullanımı: Alınan depozito hiçbir şekilde son ayın kirasına sayılamaz. Tahliye sonrasında dairede yapılan detaylı incelemede hasar, eksik eşya veya…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "5",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "5. Eşya Sorumluluğu: Dairedeki televizyon, buzdolabı, çamaşır makinesi, bulaşık makinesi, koltuk takımı ve mutfak gereçleri kiracıya zimmetlidir. Olağan yıpran…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "6",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "6. Evcil Hayvan: Dairede kedi, köpek veya benzeri evcil hayvan beslenmesi kesinlikle yasaktır. Bu kuralın ihlali halinde kiracı, profesyonel koltuk/halı yıkama…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "7",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "7. Sigara Kullanımı: Daire içerisinde tütün ve tütün mamulleri kullanılmaz. Sigara kullanımından kaynaklanan koku veya duvar sararması tespit edilmesi durumund…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "8",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "8. Misafir ve Alt Kiralama: Dairede yalnızca sözleşmede adı yazılı kiracı ikamet edebilir. Mülk sahibinin yazılı izni olmadan 3 günden uzun süreli yatılı misaf…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "8",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "8. Misafir ve Alt Kiralama: Dairede yalnızca sözleşmede adı yazılı kiracı ikamet edebilir. Mülk sahibinin yazılı izni olmadan 3 günden uzun süreli yatılı misaf…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "11",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "11. Bakım Bildirimi: Tesisat sızıntısı veya cihaz arızası durumunda kiracı durumu aynı gün fotoğraf veya video ile mülk sahibine bildirir. Kiracı, mülk sahibin…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "14",
+          "kategori": "Otomatik Yenileme",
+          "metin": "14. Süre Uzatımı: Kiracı süreyi uzatmak isterse, bitim tarihinden en az 30 gün önce mülk sahibiyle iletişime geçmelidir. Uzatma ve yeni dönem kira bedeli tamam…"
+        }
+      ],
+      "fn": [
+        {
+          "dosya": "test_abonelik_2",
+          "madde": "Madde 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İŞLETMECİ, ağ güvenliğini tehdit eden aşırı yüklenmelerde, spam gönderimlerinde veya Siber Saldırı (DDoS) tespitlerinde MÜŞTERİ'nin bağlantısını önceden haber …"
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "2 – Ücret Ödemesi ve Gecikme",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödemenin vadesinde yapılmaması durumunda, borç kapatılana dek turnike geçiş sistemi üyeye kapatılır ve kalan tüm taksitler muaccel hale gelir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "4 – Tesis Kuralları ve Ekipman Kullanımı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ekipmanlara kasıtlı zarar veren veya diğer üyelerin güvenliğini tehlikeye atan kişilerin üyeliği tek taraflı iptal edilir."
+        },
+        {
+          "dosya": "test_abonelik_3",
+          "madde": "9 – Çalışma Saatleri ve Bakım",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "On dört günü aşmayan bakım kapatmaları üyelik süresine eklenmez ve ücret iadesi sebebi sayılmaz."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "3 – Hesap Güvenliği ve Şifre Gizliliği",
+          "kategori": "Sorumluluk Reddi / Sınırlama",
+          "metin": "Şifrenin üçüncü kişilerce ele geçirilmesi veya yetkisiz kişilerce hesap üzerinden işlem yapılması halinde doğacak sorumluluk kullanıcıya aittir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "13 – Ödeme Başarısızlığı",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Ödeme tamamlanana kadar kullanıcının içerik izleme yetkisi geçici olarak askıya alınabilir."
+        },
+        {
+          "dosya": "test_abonelik_4",
+          "madde": "16 – Yasaklı Kullanımlar ve Kötüye Kullanım",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "Bu tür durumlarda kullanıcı hesabı kalıcı olarak kapatılır."
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI",
+          "kategori": "Gizlilik / Rekabet Yasağı",
+          "metin": "ÇALIŞAN, sözleşme devam ettiği sürece ŞİRKET'in yazılı izni olmaksızın ücretli veya ücretsiz olarak başka bir işverene bağlı çalışamaz, danışmanlık veremez, ti…"
+        },
+        {
+          "dosya": "test_is_2",
+          "madde": "Madde 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ",
+          "kategori": "Cezai Şart",
+          "metin": "ŞİRKET'in ÇALIŞAN için sağladığı sertifikasyon, yurt dışı eğitim veya özel uzmanlık programlarının toplam bedeli, ÇALIŞAN'ın eğitimin tamamlanmasından itibaren…"
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "10",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı tahliye ederken daireyi aynı temizlikte bırakmakla yükümlüdür; aksi takdirde 4.000 TL temizlik ücreti depozitodan kesilir."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "12",
+          "kategori": "Tek Taraflı Fesih",
+          "metin": "İki kez komşu şikayeti alınması tahliye sebebi sayılır."
+        },
+        {
+          "dosya": "test_kira_3",
+          "madde": "13",
+          "kategori": "Cezai Şart",
+          "metin": "Kiracı, 6 aylık süreden önce daireden ayrılmak isterse, içeride bulunduğu ayların ödemelerine ek olarak en az 1 aylık kira bedelini erken çıkış tazminatı olara…"
+        }
+      ]
+    }
+  },
+  "llm_changes": [
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 7 – Modem ve Ekipman Kullanımı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 8 – Arıza Bildirimi ve Giderilmesi",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 9 – Abone Sorumlulukları ve Güvenli Kullanım",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 10 – Adres Değişikliği (Nakil)",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 11 – Tarife ve Fiyat Değişiklikleri",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 13 – Ekipman İadesi",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_1",
+      "madde": "Madde 14 – Kişisel Verilerin Korunması",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 4 – ÜCRET, STATİK IP VE KURULUM BEDELİ",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 6 – İŞLETMECİNİN HİZMET SEVİYESİ (SLA)",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 8 – CİHAZ VE YÖNETİLEN ROUTER SORUMLULUĞU",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 9 – TRAFİK KULLANIMI VE ADİL KULLANIM ESASLARI",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 12 – VERGİ VE YASAL YÜKÜMLÜLÜKLER",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_abonelik_2",
+      "madde": "Madde 17 – SÖZLEŞME DEĞİŞİKLİKLERİ",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_3",
+      "madde": "4 – Tesis Kuralları ve Ekipman Kullanımı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_3",
+      "madde": "6 – Üyelik Dondurma",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_3",
+      "madde": "7 – Üyeliğin Devri",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_3",
+      "madde": "8 – Erken Fesih ve İade Koşulları",
+      "kategori": "Cezai Şart",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "4 – Eşzamanlı İzleme ve Hane İçi Kullanım",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "5 – İçerik Lisansı ve Sınırlı Kullanım Hakkı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "7 – Çevrimdışı İzleme Özelliği",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "8 – İçerik Kataloğu Değişiklikleri",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "10 – Faturalandırma Dönemi ve Tahsilat",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "12 – Fiyat ve Paket Değişiklikleri",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "13 – Ödeme Başarısızlığı",
+      "kategori": "Cezai Şart",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "14 – İptal ve Cayma",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "16 – Yasaklı Kullanımlar ve Kötüye Kullanım",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "19 – Kişisel Verilerin İşlenmesi",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "21 – Sözleşme Tadili",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_abonelik_4",
+      "madde": "22 – Sorumluluğun Sınırlandırılması",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_is_1",
+      "madde": "Madde 2 – İşçinin Görev ve Sorumlulukları",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_1",
+      "madde": "Madde 5 – Ücret ve Ödeme Zamanı",
+      "kategori": "Cezai Şart",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_1",
+      "madde": "Madde 5 – Ücret ve Ödeme Zamanı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_1",
+      "madde": "Madde 9 – Devamsızlık ve Mazeret Bildirimi",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_1",
+      "madde": "Madde 11 – Gizlilik",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 5 – ÜCRET, PRİM VE ÜCRET GİZLİLİĞİ",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 6 – FAZLA ÇALIŞMA VE ÜCRETE DAHİLİYET",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 7 – ÇALIŞMA DÜZENİ VE UZAKTAN ÇALIŞMA",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 8 – BAŞKA İŞTE ÇALIŞMA YASAĞI",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 10 – FİKRİ VE SINAİ MÜLKİYET HAKLARI",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 11 – GİZLİLİK VE BİLGİ GÜVENLİĞİ (NDA)",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 12 – KİŞİSEL VERİLERİN İŞLENMESİ VE İZLEME",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 13 – EĞİTİM GİDERLERİ VE HİZMET TAAHHÜDÜ",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 14 – İHBAR SÜRELERİ VE FESHİN USULÜ",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 16 – İADE YÜKÜMLÜLÜĞÜ",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_2",
+      "madde": "Madde 18 – MÜCBİR SEBEPLER",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "4",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "7",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "9",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "11",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "13",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "14",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_is_3",
+      "madde": "15",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 3 – Kira Artış Oranı",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 5 – Yan Giderler ve Aidatlar",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 7 – Değişiklik ve Tadilat Yasağı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 8 – Alt Kira ve Devir Yasağı",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 11 – Acil Durumlar ve Bildirim Yükümlülüğü",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_1",
+      "madde": "Madde 12 – Sözleşmenin Feshi ve Tahliye",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 5 – KİRA BEDELİ VE STOPAJ",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 7 – KİRA ARTIŞI",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 8 – TEMİNAT (DEPOZİTO)",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 10 – TADİLAT VE ESKİ HALE GETİRME",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 11 – ALT KİRA VE ŞİRKET ORTAKLIK YAPISI",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "isabet"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 12 – SİGORTA YÜKÜMLÜLÜĞÜ",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 13 – DENETİM HAKKI",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_2",
+      "madde": "Madde 16 – MÜCBİR SEBEP",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "3",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "3",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "4",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "5",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "6",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "7",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "8",
+      "kategori": "Gizlilik / Rekabet Yasağı",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "8",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "10",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "11",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "12",
+      "kategori": "Sorumluluk Reddi / Sınırlama",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "13",
+      "kategori": "Tek Taraflı Fesih",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    },
+    {
+      "dosya": "test_kira_3",
+      "madde": "14",
+      "kategori": "Otomatik Yenileme",
+      "islem": "ekledi",
+      "sonuc": "hata"
+    }
+  ]
+}

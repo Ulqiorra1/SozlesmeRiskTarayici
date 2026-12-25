@@ -43,6 +43,15 @@ Yeniden üretmek: `python -m src.evaluation.onceki_sonra --old docs/degerlendirm
 
 Yeniden üretmek: `python -m src.evaluation.c_olcum` (kayıtlı cevapları `data/results/c_olcum/` altından sürdürür; baştan ölçmek için o dosyayı silin).
 
+## Test kümesi ölçümü
+
+| Dosya | Ne |
+|---|---|
+| `10_test_olcum.md/.json` | 10 sentetik sözleşmede A / B / C: aralıklar, McNemar, kategori, dev–test farkı, LLM'in ekledikleri, yanlış alarm ve kaçanların tam listesi |
+| `10_test_yanitlar.jsonl` | Test ölçümündeki ham LLM cevapları |
+
+Sözleşmeler sentetik, etiketler yapay zekâ desteklidir; gerçek sözleşmelere genellenemez. Yeniden üretmek: `python cli.py evaluate --set test --llm-checkpoint data/results/c_olcum/test_yanitlar.jsonl --update-readme`, ardından `python -m src.evaluation.test_olcum`.
+
 ## RAG getirme kalitesi
 
 | Dosya | Ne |

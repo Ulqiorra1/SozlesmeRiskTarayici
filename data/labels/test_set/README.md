@@ -1,8 +1,9 @@
 # Bağımsız test kümesi: etiketleme yönergesi
 
 Bu klasör, sistemin **hiç görmediği** sözleşmelerde ne kadar başarılı olduğunu ölçmek içindir.
-Buradaki sözleşmeleri ve etiketleri **siz ve sözlüğü görmemiş bir arkadaşınız** ekleyeceksiniz;
-yazılım geliştirici (ve bu yönerge) buraya sözleşme ya da etiket **koymaz**.
+**Güncel durum:** klasörde 10 sözleşme ve etiketleri var. Sözleşmeleri yapay zekâ üretti; iki yapay zekâ
+birbirinden ayrı etiketledi, ayrıştıkları birimlerde kararı öğrenci verdi (bkz. `annotators/uyum.md`). Bu, aşağıda
+anlatılan iki insan etiketleyicili süreç **değildir**; sonuçlar gerçek sözleşmelere genellenemez.
 
 > ⚠️ **Bağımsızlık kuralları (ölçümün geçerliliği buna bağlıdır)**
 > 1. Etiketlerken `data/risk_lexicon.json`'a, `src/workflow/scanner.py`'ye, sistemin çıktısına ve
@@ -11,7 +12,7 @@ yazılım geliştirici (ve bu yönerge) buraya sözleşme ya da etiket **koymaz*
 > 3. Test sonuçlarına bakıp sözlüğe kural eklemeyin, eşik değiştirmeyin. Eklerseniz o sözleşmeler "yanmış" olur:
 >    değişiklik sonrası ölçüm için yeni sözleşmeler etiketleyin. (Eşikler dev'de dondurulduktan sonra sözlük
 >    değişmişse rapor bunu en üstte uyarı olarak yazar.)
-> 4. Eşikler yalnızca **dev** kümesinde (6 sentetik sözleşme) seçilir; bu klasörde seçilmez.
+> 4. Eşikler yalnızca **dev** kümesinde (9 sentetik sözleşme: 6 sözleşme ve 3 ek dosya) seçilir; bu klasörde seçilmez.
 
 ## 1. Klasör düzeni
 

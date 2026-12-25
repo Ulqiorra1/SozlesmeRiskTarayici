@@ -122,12 +122,13 @@ def test_empty_or_missing_test_dir_is_empty(tmp_path):
     assert testset.load_test_set(tmp_path) == []
 
 
-def test_repo_test_set_has_structure_but_no_contracts():
-    """Yapı hazır, ama geliştirici buraya sözleşme/etiket koymaz."""
+def test_repo_test_set_is_valid_and_documented():
+    """Depodaki test kümesi: 10 sentetik sözleşme; etiketlerin nasıl üretildiği yazılı."""
     d = config.TEST_SET_DIR
     assert (d / "README.md").exists() and (d / "photos").is_dir()
-    assert not list(d.glob("*.txt")) and not [c for c in d.glob("*.csv") if not c.name.startswith("_")]
-    assert testset.load_test_set(d) == []
+    docs = testset.load_test_set(d)
+    assert len(docs) == 10 and sum(testset.support_by_category(docs).values()) == 44
+    assert "yapay zekâ" in (d / "annotators" / "uyum.md").read_text(encoding="utf-8")
     readme = (d / "README.md").read_text(encoding="utf-8")
     for cat in config.CATEGORIES:
         assert cat in readme
@@ -569,7 +570,7 @@ def test_update_readme_replaces_marked_blocks_only(tmp_path, thr):
     assert evaluate.update_readme(report, readme) == ["test"]
     text = readme.read_text(encoding="utf-8")
     assert text.startswith("önce\n") and text.rstrip().endswith("sonra") and "ESKİ" not in text
-    assert "TEST (bağımsız) kümesi" in text and "Destek" in text
+    assert "TEST (ayrı tutulan, sentetik) kümesi" in text and "Destek" in text
 
 
 def test_repo_readme_results_come_from_markers():

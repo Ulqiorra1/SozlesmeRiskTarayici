@@ -69,6 +69,14 @@ MODE_ORDER = ["regex", "regex_rag", "regex_rag_llm"]
 SHORT = {"regex": "A", "regex_rag": "B", "regex_rag_llm": "C"}
 
 
+# Test kümesinin ne olduğu (ayrıntı: data/labels/test_set/annotators/uyum.md)
+TEST_SCOPE_NOTE = (
+    "> **Kapsam:** test sözleşmeleri **sentetiktir** (yapay zekâ üretti), etiketler **yapay zekâ desteklidir** (iki "
+    "yapay zekâ ayrı ayrı etiketledi, ayrıştıkları birimlerde kararı öğrenci verdi). Küme sözlük ve eşikler için "
+    "kullanılmadı; yine de sonuçlar **gerçek sözleşmelere genellenemez** ve bağımsız insan etiketlemesi değildir."
+)
+
+
 def mode_label(mode: str) -> str:
     return config.MODE_LABELS[mode]
 
@@ -620,7 +628,9 @@ def render_markdown(report: dict[str, Any], level: int = 1) -> str:
     veto = th["llm_veto_max_score"]
     veto_txt = str(veto) if veto is not None else "seçilmedi (dev'de LLM yoktu)"
     bs = meta["bootstrap"]
-    lines = [h(0, f"Değerlendirme sonuçları — {'DEV (geliştirme, sentetik)' if is_dev else 'TEST (bağımsız)'} kümesi"), ""]
+    lines = [h(0, f"Değerlendirme sonuçları — {'DEV (geliştirme, sentetik)' if is_dev else 'TEST (ayrı tutulan, sentetik)'} kümesi"), ""]
+    if not is_dev and res.get("n_docs"):
+        lines += [TEST_SCOPE_NOTE, ""]
     lines += [
         f"Tarih: {meta['timestamp']} · Belge: {res.get('n_docs', 0)} · Etiketli birim: {res.get('n_gold_units', 0)} · "
         f"Hiçbir gold ile eşleşmeyen sistem maddesi (yanlış alarm havuzu): {res.get('n_orphan_units', 0)} · "
