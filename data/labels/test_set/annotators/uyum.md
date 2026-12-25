@@ -1,7 +1,7 @@
 # Etiketleyiciler arası uyum
 
 - 10 sözleşme, 178 madde. Sözleşme metinleri **yapay zekâ ile üretilmiştir**, gerçek sözleşme değildir.
-- Etiketleyici 1 ve 2 **yapay zekâdır** (adlar: [doldurulacak]). İkisine de aynı yönerge ve aynı istem verildi; sözlüğü ve sistem çıktısını görmediler.
+- Etiketleyici 1 ve 2 **yapay zekâdır** (Etiketleyici 1 = ChatGPT, Etiketleyici 2 = Gemini). İkisine de aynı yönerge ve aynı istem verildi; sözlüğü ve sistem çıktısını görmediler.
 - Uyum birimi: madde x kategori (178 x 5 = 890 karar). **Cohen kappa = 0.850**. İki yapay zekâ arasındaki uyumdur, insanlar arası uyum değildir.
 - Ortak 36, yalnızca 1. 10, yalnızca 2. 2. Ayrışan 12 birimde kararı öğrenci verdi (8 riskli, 4 değil). Bu kararlar sistem çıktısı görülmeden verildi.
 
